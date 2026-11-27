@@ -13,7 +13,10 @@ Debug (with sanitizers) and Release, and the documentation describes it.
 | 5 | Surprise draw | Never the current look; fair by a chi-square test; nothing to draw is reported; same seed, same draws | Done |
 | 6a | Camera session rules | Configured once; every failure reported; capture never waits past its deadline; late photos ignored safely; camera released exactly once; no data races (ThreadSanitizer) | Done |
 | 6b | libcamera backend | On the CardputerZero: 2 MP I420 stills, repeated stills, reopen after release, safe stop in every state, no callback after stop | Done (a visual check in good light is still pending) |
-| 7 | Viewfinder and shutter screens | Keyboard-only use at 320×170, light and dark themes | Next |
+| 7a | Camera screen state | Natural first, looks wrap around, surprise only among real looks, one shot at a time, looks locked while shooting | Done |
+| 7b | Washi/sumi/rainbow theme in the app | Simulator screenshots in light and dark mode | Next |
+| 7c | Camera screen | Keyboard-only use at 320×170; the desktop viewfinder is a labelled simulation | Planned |
+| 6c | Live viewfinder stream | The device streams preview frames into the screen | Planned |
 | 8 | Save photos | JPEG with the look applied, saved to `~/Pictures/KeyringCam/` | Planned |
 | 9 | Device package and store listing | The package passes the store's validation | Planned |
 

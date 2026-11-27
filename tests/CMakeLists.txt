@@ -19,11 +19,13 @@ add_executable(${PROJECT_NAME}_tests
     looks/test_look_library.cpp
     looks/test_preview_table.cpp
     looks/test_surprise.cpp
+    ui/test_camera_model.cpp
 )
 target_link_libraries(${PROJECT_NAME}_tests
     PRIVATE
         ${PROJECT_NAME}_camera
         ${PROJECT_NAME}_looks
+        ${PROJECT_NAME}_ui_model
         doctest::doctest
 )
 target_include_directories(${PROJECT_NAME}_tests

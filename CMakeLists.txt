@@ -648,6 +648,19 @@ target_include_directories(${PROJECT_NAME}_looks
 )
 keyringcam_strict(${PROJECT_NAME}_looks)
 
+add_library(${PROJECT_NAME}_ui_model STATIC
+    src/ui/camera_model.cpp
+)
+target_include_directories(${PROJECT_NAME}_ui_model
+    PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+target_link_libraries(${PROJECT_NAME}_ui_model
+    PUBLIC
+        ${PROJECT_NAME}_looks
+)
+keyringcam_strict(${PROJECT_NAME}_ui_model)
+
 find_package(Threads REQUIRED)
 add_library(${PROJECT_NAME}_camera STATIC
     src/camera/camera_session.cpp
