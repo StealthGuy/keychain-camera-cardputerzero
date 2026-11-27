@@ -7,8 +7,8 @@ Debug (with sanitizers) and Release, and the documentation describes it.
 | --- | --- | --- | --- |
 | 0 | Repository, CI, docs, quality gates | Builds, tests, formatting and docs are checked automatically | Done |
 | 1 | `.cube` parser | Valid files load; every broken file gives a line-numbered error | Done |
-| 2 | Apply a look to a colour | Identity LUTs change nothing; interpolation between points is exact | Next |
-| 3 | Fast preview table | Viewfinder colours match the full-quality path within rounding | Planned |
+| 2 | Apply a look to a colour | Identity LUTs change nothing; grid points and affine looks are exact; inputs and outputs are clamped | Done |
+| 3 | Fast preview table | Viewfinder colours match the full-quality path within rounding | Next |
 | 4 | Look library | Built-in and user `.cube` files are found; broken files are listed, not fatal | Planned |
 | 5 | Surprise draw | The draw is fair, never repeats the current look, and is reproducible in tests | Planned |
 | 6 | Camera service | Configured once; failures are reported, never hang; clean exit on `ESC` or signal | Planned |

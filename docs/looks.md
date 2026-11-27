@@ -5,8 +5,8 @@ table in the `.cube` text format. DaVinci Resolve, many photo editors and most f
 use this format.
 
 !!! info "Status"
-    The `.cube` parser is done and covered by unit tests. Loading looks from a folder, applying them
-    and the surprise draw are next on the [roadmap](roadmap.md).
+    Reading `.cube` files and applying them to a colour are done and covered by unit tests.
+    Loading looks from a folder and the surprise draw are next on the [roadmap](roadmap.md).
 
 ## What a `.cube` file looks like
 
@@ -59,6 +59,21 @@ Keyring Cam never guesses. If a file breaks a rule, it reports the line and the 
 | Rows are missing | `expected 35937 data rows for LUT_3D_SIZE 33, found 35900` |
 | A 1D LUT | line 3: `1D LUTs are not supported, only LUT_3D_SIZE` |
 | A keyword after the data | line 40: `keyword TITLE after the data rows` |
+
+## How a look is applied
+
+Each pixel's colour is looked up in the table with **trilinear interpolation**. Keyring Cam finds
+the small cube of eight grid points around the colour and blends them by distance. This means:
+
+- a colour that falls exactly on a grid point gets exactly the value written in the file;
+- an identity LUT changes nothing, and any affine colour adjustment (brightness, contrast, channel
+  mixing) is reproduced exactly at every point;
+- input values outside `0..1` are clamped to the edge, and a missing value (NaN) counts as `0`;
+- results outside `0..1` are clamped too, because a photo cannot store them.
+
+Some editors use tetrahedral interpolation instead, so a strong look can differ slightly from how it
+appears in those editors. Trilinear was chosen because it is simple to verify. Tetrahedral can be
+added later, if real looks show a visible difference.
 
 ## Only use looks you may share
 

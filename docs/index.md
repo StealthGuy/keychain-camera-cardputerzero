@@ -14,7 +14,7 @@ things, and each of them is covered by tests:
 - **Bring your own looks**: any 3D `.cube` file you add joins the draw.
 
 !!! warning "Early development"
-    Keyring Cam is not a usable camera yet. Today the [`.cube` parser](looks.md) is done and tested.
+    Keyring Cam is not a usable camera yet. Today [reading and applying `.cube` looks](looks.md) is done and tested.
     The [roadmap](roadmap.md) shows what comes next.
 
 ## Where to go next
