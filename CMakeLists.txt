@@ -629,5 +629,25 @@ target_link_libraries(${PROJECT_NAME}
         ${PROJECT_NAME}_viewmodel
 )
 
+# ====================================================
+# Keyring Cam: looks (pure C++17, no LVGL) and unit tests
+# ====================================================
+include(cmake/keyringcam-quality.cmake)
+
+add_library(${PROJECT_NAME}_looks STATIC
+    src/looks/cube_lut.cpp
+)
+target_include_directories(${PROJECT_NAME}_looks
+    PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+keyringcam_strict(${PROJECT_NAME}_looks)
+
+option(KEYRINGCAM_BUILD_TESTS "Build the Keyring Cam unit tests" ${USE_DESKTOP})
+if(KEYRINGCAM_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
+
 # Package deb
 include(cmake/cm0-package.cmake)

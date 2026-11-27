@@ -148,3 +148,7 @@ temp/
 
 # TODOS
 TODO
+
+# Keyring Cam developer environment and generated docs
+.venv/
+/site/

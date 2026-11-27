@@ -226,6 +226,62 @@
                     "name": "cp0-cross-deb"
                 }
             ]
+        },
+        {
+            "name": "linux-x86-64-test",
+            "displayName": "Configure, build and test on Linux (Debug)",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "linux-x86-64"
+                },
+                {
+                    "type": "build",
+                    "name": "linux-x86-64-dbg"
+                },
+                {
+                    "type": "test",
+                    "name": "linux-x86-64-dbg"
+                }
+            ]
+        },
+        {
+            "name": "linux-x86-64-test-rel",
+            "displayName": "Configure, build and test on Linux (Release)",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "linux-x86-64"
+                },
+                {
+                    "type": "build",
+                    "name": "linux-x86-64-rel"
+                },
+                {
+                    "type": "test",
+                    "name": "linux-x86-64-rel"
+                }
+            ]
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "linux-x86-64-dbg",
+            "displayName": "Linux unit tests (Debug, ASan+UBSan)",
+            "configurePreset": "linux-x86-64",
+            "configuration": "Debug",
+            "output": {
+                "outputOnFailure": true
+            }
+        },
+        {
+            "name": "linux-x86-64-rel",
+            "displayName": "Linux unit tests (Release)",
+            "configurePreset": "linux-x86-64",
+            "configuration": "Release",
+            "output": {
+                "outputOnFailure": true
+            }
         }
     ]
 }
