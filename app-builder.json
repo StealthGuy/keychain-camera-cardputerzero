@@ -10,8 +10,10 @@
       "TODO: pick 1-2 real categories from docs/APP_BUILDER_JSON.md"
     ],
     "screenshots": [
-      "screenshot/app-simulator-dark-darwin.png",
-      "screenshot/app-simulator-light-darwin.png"
+      "docs/assets/screenshots/keyringcam-natural-light.png",
+      "docs/assets/screenshots/keyringcam-warm-light.png",
+      "docs/assets/screenshots/keyringcam-mono-dark.png",
+      "docs/assets/screenshots/keyringcam-pop-dark.png"
     ],
     "icon": "assets/images/keyringcam_256.png",
     "license": "TODO: an SPDX id, e.g. MIT",

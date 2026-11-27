@@ -12,6 +12,7 @@
 #include "logger.h"
 #include "linux_input.h"
 #include "screenshot_service.h"
+#include "looks/look_library.h"
 #include "screen_manager.h"
 #include "base_viewmodel.h"
 #include "theme.h"
@@ -83,6 +84,43 @@ std::string writable_config_path() {
     }
     return APP_CONFIG_FILE;
 #endif
+}
+
+// The user's own looks live in $XDG_CONFIG_HOME/keyringcam/looks or ~/.config/keyringcam/looks.
+std::filesystem::path user_looks_folder() {
+    for (const char* variable : {"XDG_CONFIG_HOME", "HOME"}) {
+        const char* value = std::getenv(variable);
+        if (value == nullptr || value[0] != '/') {
+            continue;
+        }
+        const std::filesystem::path root(value);
+        return variable[0] == 'X' ? root / "keyringcam" / "looks" : root / ".config" / "keyringcam" / "looks";
+    }
+    return {};
+}
+
+// Built-in looks first, then the user's folder, whose looks replace built-ins with the same id.
+std::vector<keyringcam::looks::Look> load_app_looks(const AssetManager& assets) {
+    std::vector<std::filesystem::path> folders;
+    for (const auto& root : assets.roots()) {
+        std::error_code error;
+        if (std::filesystem::is_directory(root / "looks", error)) {
+            folders.push_back(root / "looks");
+            break;
+        }
+    }
+    if (const auto user_folder = user_looks_folder(); !user_folder.empty()) {
+        folders.push_back(user_folder);
+    }
+    auto library = keyringcam::looks::load_looks(folders);
+    for (const auto& problem : library.problems) {
+        LOG_WARN("look skipped: {} (line {}): {}",
+                 problem.path.string(),
+                 problem.error.line,
+                 problem.error.message);
+    }
+    LOG_INFO("{} looks loaded", library.looks.size());
+    return std::move(library.looks);
 }
 
 void persist_dark_mode_observer(lv_observer_t* observer, lv_subject_t* subject) {
@@ -172,7 +210,7 @@ private:
         const bool is_escape = key == LV_KEY_ESC;
         const bool is_home_exit_key =
             key == '4' &&
-            ((!long_pressed && view_model_.current_page() == model::AppPage::Apple) ||
+            ((!long_pressed && view_model_.current_page() == model::AppPage::Camera) ||
              (long_pressed && exit_key_pressed_ == key));
         if (!is_escape && !is_home_exit_key) {
             return false;
@@ -186,7 +224,7 @@ private:
         }
         else {
             exit_key_pressed_ = key;
-            exit_armed_ = view_model_.current_page() == model::AppPage::Apple;
+            exit_armed_ = view_model_.current_page() == model::AppPage::Camera;
             if (exit_armed_) {
                 toast_->show_persistent_highlighted("Hold ",
                                                     "ESC",
@@ -204,9 +242,6 @@ private:
 
         if (exit_armed_) {
             toast_->hide();
-        } else if (key == LV_KEY_ESC &&
-                   view_model_.current_page() == model::AppPage::Butter) {
-            view_model_.show_apple_page();
         }
         exit_key_pressed_ = 0;
         exit_armed_ = false;
@@ -280,6 +315,7 @@ int Application::run() {
     }
 
     viewmodel::BaseViewModel view_model;
+    view_model.set_looks(load_app_looks(assets));
     const std::string user_config_path = writable_config_path();
     std::string loaded_config_path = APP_CONFIG_FILE;
     if (user_config_path != APP_CONFIG_FILE) {
@@ -334,6 +370,12 @@ int Application::run() {
     // Development aid: KEYRINGCAM_SCREENSHOT_AND_QUIT=1 saves one screenshot of the first
     // screen to ~/Pictures/Screenshots once it has settled, then exits.
     const bool screenshot_and_quit = std::getenv("KEYRINGCAM_SCREENSHOT_AND_QUIT") != nullptr;
+    // KEYRINGCAM_SCREENSHOT_NEXT=<n> moves n looks forward first, to capture a look.
+    if (const char* steps = std::getenv("KEYRINGCAM_SCREENSHOT_NEXT"); screenshot_and_quit && steps) {
+        for (int i = std::atoi(steps); i > 0; --i) {
+            view_model.next_look();
+        }
+    }
     int loops_until_screenshot = 100;  // about half a second at 5 ms per loop
 #endif
     auto* quit_observer = lv_subject_add_observer(view_model.quit_requested_subject(),

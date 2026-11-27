@@ -5,6 +5,11 @@
 <h1 align="center">Keyring Cam</h1>
 
 <p align="center">
+  <img src="docs/assets/screenshots/keyringcam-warm-light.png" alt="Keyring Cam screen with the Warm Afternoon look" width="320">
+  <img src="docs/assets/screenshots/keyringcam-pop-dark.png" alt="Keyring Cam screen with the Pop look in dark mode" width="320">
+</p>
+
+<p align="center">
   <strong>A tiny rainbow camera for the M5Stack CardputerZero.</strong><br>
   Point, shoot, and let a surprise film look decide how the memory feels.
 </p>
@@ -32,7 +37,7 @@ It does very few things on purpose, and each one is covered by tests.
 
 > [!IMPORTANT]
 > **Keyring Cam is in early development and is not a usable camera yet.**
-> What works today is the look engine: loading `.cube` looks from folders, applying them to colours and to a fast viewfinder table, and the surprise draw, plus the camera itself: the libcamera driver takes 2 MP photos on the CardputerZero, checked by contract tests on the device. There is no user interface yet.
+> What works today is the look engine: loading `.cube` looks from folders, applying them to colours and to a fast viewfinder table, and the surprise draw, plus the camera itself: the libcamera driver takes 2 MP photos on the CardputerZero, checked by contract tests on the device. The camera screen works in the simulator; its viewfinder still shows a labelled test scene, and photos are not saved yet.
 > The [roadmap](docs/roadmap.md) lists what is planned and in which order.
 
 ## How do I install it?
@@ -93,6 +98,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 | Page | What you will find |
 | --- | --- |
 | [Install](docs/install.md) | Simulator and on-device installation |
+| [Using Keyring Cam](docs/usage.md) | The screen and its keys |
 | [Looks](docs/looks.md) | The `.cube` format accepted by Keyring Cam |
 | [Design](docs/design.md) | Colours, principles and the technical decisions behind them |
 | [Roadmap](docs/roadmap.md) | What is done, what comes next |

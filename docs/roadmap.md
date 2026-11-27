@@ -15,8 +15,8 @@ Debug (with sanitizers) and Release, and the documentation describes it.
 | 6b | libcamera backend | On the CardputerZero: 2 MP I420 stills, repeated stills, reopen after release, safe stop in every state, no callback after stop | Done (a visual check in good light is still pending) |
 | 7a | Camera screen state | Natural first, looks wrap around, surprise only among real looks, one shot at a time, looks locked while shooting | Done |
 | 7b | Washi/sumi/rainbow theme in the app | Body text passes WCAG AA contrast on every surface in both modes; checked in simulator screenshots | Done |
-| 7c | Camera screen | Keyboard-only use at 320×170; the desktop viewfinder is a labelled simulation | Next |
-| 6c | Live viewfinder stream | The device streams preview frames into the screen | Planned |
+| 7c | Camera screen | The view model turns every key into the right screen text; screens checked by screenshots; the viewfinder is a labelled simulation | Done |
+| 6c | Live viewfinder stream | The device streams preview frames into the screen | Next |
 | 8 | Save photos | JPEG with the look applied, saved to `~/Pictures/KeyringCam/` | Planned |
 | 9 | Device package and store listing | The package passes the store's validation | Planned |
 

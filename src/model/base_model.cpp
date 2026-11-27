@@ -12,10 +12,6 @@ const char* BaseModel::app_title() const {
     return "Keyring Cam";
 }
 
-const char* BaseModel::greeting() const {
-    return "Hello World";
-}
-
 bool BaseModel::dark_mode() const {
     return dark_mode_;
 }
@@ -35,10 +31,6 @@ AppPage BaseModel::current_page() const {
 
 void BaseModel::set_current_page(AppPage page) {
     current_page_ = page;
-}
-
-void BaseModel::toggle_page() {
-    current_page_ = current_page_ == AppPage::Apple ? AppPage::Butter : AppPage::Apple;
 }
 
 } // namespace model

@@ -42,6 +42,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Install: install.md
+  - Using Keyring Cam: usage.md
   - Looks: looks.md
   - Design: design.md
   - Roadmap: roadmap.md

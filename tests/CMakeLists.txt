@@ -22,12 +22,14 @@ add_executable(${PROJECT_NAME}_tests
     looks/test_surprise.cpp
     ui/test_camera_model.cpp
     view/test_palette.cpp
+    viewmodel/test_camera_viewmodel.cpp
 )
 target_link_libraries(${PROJECT_NAME}_tests
     PRIVATE
         ${PROJECT_NAME}_camera
         ${PROJECT_NAME}_looks
         ${PROJECT_NAME}_ui_model
+        ${PROJECT_NAME}_viewmodel
         doctest::doctest
 )
 target_compile_definitions(${PROJECT_NAME}_tests
