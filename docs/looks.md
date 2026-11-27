@@ -5,8 +5,9 @@ table in the `.cube` text format. DaVinci Resolve, many photo editors and most f
 use this format.
 
 !!! info "Status"
-    Reading `.cube` files and applying them to a colour are done and covered by unit tests.
-    Loading looks from a folder and the surprise draw are next on the [roadmap](roadmap.md).
+    Reading `.cube` files, loading them from folders and applying them are done and covered by unit
+    tests. The surprise draw is next on the [roadmap](roadmap.md). The app does not use any of this
+    on screen yet.
 
 ## What a `.cube` file looks like
 
@@ -59,6 +60,23 @@ Keyring Cam never guesses. If a file breaks a rule, it reports the line and the 
 | Rows are missing | `expected 35937 data rows for LUT_3D_SIZE 33, found 35900` |
 | A 1D LUT | line 3: `1D LUTs are not supported, only LUT_3D_SIZE` |
 | A keyword after the data | line 40: `keyword TITLE after the data rows` |
+
+## How looks are found
+
+Keyring Cam reads looks from a list of folders: first its built-in looks, then your own folder. The
+exact folder locations are set when the camera screens are built (step 7 of the
+[roadmap](roadmap.md)). The loading rules are done and tested:
+
+- every file ending in `.cube` (in any case: `.CUBE` works too) directly inside a folder is a look;
+  subfolders are not searched;
+- the file name without the extension is the look's **id**; its `TITLE`, if present, is the name you
+  see, otherwise the id is shown;
+- a look in your folder **replaces a built-in look with the same id**, so you can customise one by
+  copying it under the same file name;
+- a file that cannot be read, is larger than 16 MB, or breaks a rule above is **listed as a
+  problem** with its path and line. It does not stop the other looks from loading, and it does not
+  replace a built-in look;
+- looks are listed in order of id.
 
 ## How a look is applied
 

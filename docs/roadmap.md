@@ -9,8 +9,8 @@ Debug (with sanitizers) and Release, and the documentation describes it.
 | 1 | `.cube` parser | Valid files load; every broken file gives a line-numbered error | Done |
 | 2 | Apply a look to a colour | Identity LUTs change nothing; grid points and affine looks are exact; inputs and outputs are clamped | Done |
 | 3 | Fast preview table | Every one of the 65,536 screen colours matches the full-quality path; RGB565 round trips are lossless | Done |
-| 4 | Look library | Built-in and user `.cube` files are found; broken files are listed, not fatal | Next |
-| 5 | Surprise draw | The draw is fair, never repeats the current look, and is reproducible in tests | Planned |
+| 4 | Look library | Built-in and user `.cube` files are found; user looks replace built-ins; broken, unreadable and oversized files are listed, not fatal | Done |
+| 5 | Surprise draw | The draw is fair, never repeats the current look, and is reproducible in tests | Next |
 | 6 | Camera service | Configured once; failures are reported, never hang; clean exit on `ESC` or signal | Planned |
 | 7 | Viewfinder and shutter screens | Keyboard-only use at 320×170, light and dark themes | Planned |
 | 8 | Save photos | JPEG with the look applied, saved to `~/Pictures/KeyringCam/` | Planned |

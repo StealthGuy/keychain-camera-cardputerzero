@@ -15,6 +15,7 @@ add_executable(${PROJECT_NAME}_tests
     looks/test_apply_lut.cpp
     looks/test_colour.cpp
     looks/test_cube_lut.cpp
+    looks/test_look_library.cpp
     looks/test_preview_table.cpp
 )
 target_link_libraries(${PROJECT_NAME}_tests
