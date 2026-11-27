@@ -664,6 +664,25 @@ target_link_libraries(${PROJECT_NAME}_ui_model
 keyringcam_strict(${PROJECT_NAME}_ui_model)
 
 find_package(Threads REQUIRED)
+
+if(USE_DESKTOP)
+    set(KEYRINGCAM_JPEG ${JPEG_TARGET})
+else()
+    set(KEYRINGCAM_JPEG CM0::JPEG)
+endif()
+add_library(${PROJECT_NAME}_photo STATIC
+    src/photo/photo.cpp
+)
+target_include_directories(${PROJECT_NAME}_photo
+    PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+target_link_libraries(${PROJECT_NAME}_photo
+    PUBLIC
+        ${PROJECT_NAME}_looks
+        ${KEYRINGCAM_JPEG}
+)
+keyringcam_strict(${PROJECT_NAME}_photo)
 add_library(${PROJECT_NAME}_camera STATIC
     src/camera/camera_session.cpp
 )

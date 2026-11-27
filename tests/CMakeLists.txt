@@ -20,6 +20,7 @@ add_executable(${PROJECT_NAME}_tests
     looks/test_look_library.cpp
     looks/test_preview_table.cpp
     looks/test_surprise.cpp
+    photo/test_photo.cpp
     ui/test_camera_model.cpp
     view/test_palette.cpp
     viewmodel/test_camera_viewmodel.cpp
@@ -30,6 +31,7 @@ target_link_libraries(${PROJECT_NAME}_tests
         ${PROJECT_NAME}_looks
         ${PROJECT_NAME}_ui_model
         ${PROJECT_NAME}_viewmodel
+        ${PROJECT_NAME}_photo
         doctest::doctest
 )
 target_compile_definitions(${PROJECT_NAME}_tests

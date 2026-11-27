@@ -141,7 +141,7 @@ Checks: >-
   -readability-use-concise-preprocessor-directives,
 WarningsAsErrors: '*'
 # Report only Keyring Cam's own headers; template headers keep their upstream style.
-HeaderFilterRegex: '.*/(src/(looks|camera|ui)|tests)/.*'
+HeaderFilterRegex: '.*/(src/(looks|camera|ui|photo)|tests)/.*'
 FormatStyle: '{ BasedOnStyle: google, IndentWidth: 2, UseTab: Never, BinPackParameters: false, BinPackArguments: false, PackConstructorInitializers: Never, AllowAllArgumentsOnNextLine: false ,AllowAllParametersOfDeclarationOnNextLine: false }'
 CheckOptions:
   - key:             google-readability-function-size.StatementThreshold

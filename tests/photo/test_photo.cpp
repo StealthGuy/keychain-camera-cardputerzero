@@ -1,0 +1,226 @@
+// SPDX-License-Identifier: MIT
+
+#include <doctest/doctest.h>
+
+#include <atomic>
+#include <chrono>
+#include <cstdio>
+#include <ctime>
+#include <filesystem>
+#include <string>
+#include <variant>
+#include <vector>
+
+#include "photo/jpeg.h"
+#include "photo/photo.h"
+
+namespace fs = std::filesystem;
+using keyringcam::camera::Frame;
+using keyringcam::looks::CubeLut;
+using keyringcam::photo::Image;
+
+namespace {
+
+// An I420 frame of one colour.
+Frame flat_frame(int width, int height, std::uint8_t y, std::uint8_t u, std::uint8_t v) {
+  const auto luma   = static_cast<std::size_t>(width) * static_cast<std::size_t>(height);
+  const auto chroma = luma / 4;
+  Frame frame{{width, height}, std::vector<std::uint8_t>(luma, y)};
+  frame.bytes.insert(frame.bytes.end(), chroma, u);
+  frame.bytes.insert(frame.bytes.end(), chroma, v);
+  return frame;
+}
+
+// Converts and fails the test if the frame is rejected.
+Image convert(const Frame& frame) {
+  const std::optional<Image> image = keyringcam::photo::i420_to_rgb(frame);
+  REQUIRE(image.has_value());
+  return image.value_or(Image{});
+}
+
+std::tm fixed_time() {
+  std::tm when{};
+  when.tm_year = 2026 - 1900;
+  when.tm_mon  = 10;  // November
+  when.tm_mday = 28;
+  when.tm_hour = 9;
+  when.tm_min  = 5;
+  when.tm_sec  = 7;
+  return when;
+}
+
+class TempDir {
+ public:
+  TempDir() {
+    static std::atomic<int> counter{0};
+    const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
+    path_ = fs::temp_directory_path() /
+            ("keyringcam-photo-" + std::to_string(stamp) + "-" + std::to_string(counter++));
+    fs::create_directories(path_);
+  }
+  ~TempDir() {
+    std::error_code ignored;
+    fs::remove_all(path_, ignored);
+  }
+  TempDir(const TempDir&)            = delete;
+  TempDir& operator=(const TempDir&) = delete;
+  const fs::path& path() const { return path_; }
+
+ private:
+  fs::path path_;
+};
+
+void touch(const fs::path& path) {
+  FILE* file = std::fopen(path.c_str(), "w");
+  REQUIRE(file != nullptr);
+  std::fclose(file);
+}
+
+// Decodes a JPEG file back to RGB, to check what was written.
+Image read_jpeg(const fs::path& path) {
+  Image image;
+  FILE* file = std::fopen(path.c_str(), "rb");
+  REQUIRE(file != nullptr);
+  jpeg_decompress_struct info{};
+  jpeg_error_mgr error{};
+  info.err = jpeg_std_error(&error);
+  jpeg_create_decompress(&info);
+  jpeg_stdio_src(&info, file);
+  jpeg_read_header(&info, TRUE);
+  jpeg_start_decompress(&info);
+  image.width  = static_cast<int>(info.output_width);
+  image.height = static_cast<int>(info.output_height);
+  image.rgb.resize(static_cast<std::size_t>(image.width) * static_cast<std::size_t>(image.height) *
+                   3);
+  while (info.output_scanline < info.output_height) {
+    JSAMPROW row = image.rgb.data() + static_cast<std::size_t>(info.output_scanline) *
+                                          static_cast<std::size_t>(image.width) * 3U;
+    jpeg_read_scanlines(&info, &row, 1);
+  }
+  jpeg_finish_decompress(&info);
+  jpeg_destroy_decompress(&info);
+  std::fclose(file);
+  return image;
+}
+
+}  // namespace
+
+TEST_CASE("white and black convert exactly") {
+  const Image white = convert(flat_frame(4, 2, 255, 128, 128));
+  CHECK(white.width == 4);
+  CHECK(white.height == 2);
+  CHECK(white.rgb == std::vector<std::uint8_t>(24, 255));
+
+  const Image black = convert(flat_frame(2, 2, 0, 128, 128));
+  CHECK(black.rgb == std::vector<std::uint8_t>(12, 0));
+}
+
+TEST_CASE("colours follow full-range BT.601") {
+  // Y=81, U=90, V=240 is a saturated red: R 238, G 14, B 14.
+  const Image red = convert(flat_frame(2, 2, 81, 90, 240));
+  CHECK(red.rgb[0] == doctest::Approx(238).epsilon(0.01));
+  CHECK(static_cast<int>(red.rgb[1]) == doctest::Approx(14).epsilon(0.1));
+  CHECK(static_cast<int>(red.rgb[2]) == doctest::Approx(14).epsilon(0.1));
+}
+
+TEST_CASE("each 2x2 block shares one chroma sample") {
+  // 4x2 frame: left block neutral, right block red.
+  Frame frame{{4, 2}, std::vector<std::uint8_t>(8, 128)};
+  frame.bytes.insert(frame.bytes.end(), {128, 90});   // U for left, right block
+  frame.bytes.insert(frame.bytes.end(), {128, 240});  // V for left, right block
+  const Image image = convert(frame);
+  const auto pixel  = [&](int x, int y) {
+    return &image.rgb[(static_cast<std::size_t>(y) * 4 + static_cast<std::size_t>(x)) * 3];
+  };
+  CHECK(pixel(1, 1)[0] == pixel(1, 1)[2]);  // grey
+  CHECK(pixel(2, 0)[0] > pixel(2, 0)[2]);   // red
+  CHECK(pixel(3, 1)[0] > pixel(3, 1)[2]);
+}
+
+TEST_CASE("a frame whose size does not match is rejected") {
+  Frame frame = flat_frame(4, 2, 0, 128, 128);
+  frame.bytes.pop_back();
+  CHECK_FALSE(keyringcam::photo::i420_to_rgb(frame).has_value());
+}
+
+TEST_CASE("a look is applied to every pixel") {
+  // Swap red and blue.
+  CubeLut swap;
+  swap.size = 2;
+  for (int b = 0; b < 2; ++b) {
+    for (int g = 0; g < 2; ++g) {
+      for (int r = 0; r < 2; ++r) {
+        swap.table.push_back({static_cast<float>(b), static_cast<float>(g), static_cast<float>(r)});
+      }
+    }
+  }
+  Image image{2, 1, {200, 100, 10, 0, 50, 255}};
+  keyringcam::photo::apply_look(image, swap);
+  CHECK(image.rgb == std::vector<std::uint8_t>{10, 100, 200, 255, 50, 0});
+}
+
+TEST_CASE("a JPEG is written and reads back with the same size and colour") {
+  const TempDir dir;
+  const Image image{16, 8, std::vector<std::uint8_t>(16 * 8 * 3, 0)};
+  Image orange = image;
+  for (std::size_t i = 0; i < orange.rgb.size(); i += 3) {
+    orange.rgb[i]     = 240;
+    orange.rgb[i + 1] = 140;
+    orange.rgb[i + 2] = 30;
+  }
+  const fs::path path = dir.path() / "orange.jpg";
+
+  REQUIRE_FALSE(keyringcam::photo::write_jpeg(path, orange, 90).has_value());
+
+  const Image back = read_jpeg(path);
+  CHECK(back.width == 16);
+  CHECK(back.height == 8);
+  CHECK(static_cast<int>(back.rgb[0]) == doctest::Approx(240).epsilon(0.03));
+  CHECK(static_cast<int>(back.rgb[1]) == doctest::Approx(140).epsilon(0.05));
+}
+
+TEST_CASE("writing to an impossible path reports an error") {
+  const Image image{2, 2, std::vector<std::uint8_t>(12, 0)};
+  CHECK(keyringcam::photo::write_jpeg("/nonexistent-folder/x.jpg", image, 90).has_value());
+}
+
+TEST_CASE("photo names come from the time and never overwrite") {
+  const TempDir dir;
+  const fs::path first = keyringcam::photo::next_photo_path(dir.path(), fixed_time());
+  CHECK(first == dir.path() / "KC_20261128_090507.jpg");
+
+  touch(first);
+  const fs::path second = keyringcam::photo::next_photo_path(dir.path(), fixed_time());
+  CHECK(second == dir.path() / "KC_20261128_090507_2.jpg");
+
+  touch(second);
+  CHECK(keyringcam::photo::next_photo_path(dir.path(), fixed_time()) ==
+        dir.path() / "KC_20261128_090507_3.jpg");
+}
+
+TEST_CASE("saving a photo creates the folder and a readable JPEG with the look") {
+  const TempDir dir;
+  const fs::path folder = dir.path() / "Pictures" / "KeyringCam";
+  CubeLut black;  // maps everything to black
+  black.size = 2;
+  black.table.assign(8, {0.0F, 0.0F, 0.0F});
+
+  const auto saved =
+      keyringcam::photo::save_photo(flat_frame(16, 8, 255, 128, 128), &black, folder, fixed_time());
+
+  REQUIRE(std::holds_alternative<fs::path>(saved));
+  const fs::path& path = std::get<fs::path>(saved);
+  CHECK(path.parent_path() == folder);
+  const Image back = read_jpeg(path);
+  CHECK(back.width == 16);
+  CHECK(back.rgb[0] < 8);  // white became black
+}
+
+TEST_CASE("saving reports a bad frame instead of writing a file") {
+  const TempDir dir;
+  Frame broken = flat_frame(4, 2, 0, 128, 128);
+  broken.bytes.resize(3);
+  const auto saved = keyringcam::photo::save_photo(broken, nullptr, dir.path(), fixed_time());
+  CHECK(std::holds_alternative<std::string>(saved));
+  CHECK(fs::is_empty(dir.path()));
+}
