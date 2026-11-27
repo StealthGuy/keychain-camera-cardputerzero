@@ -173,3 +173,22 @@ TEST_CASE("parses a full-size 33-point LUT, the most common size") {
   CHECK(lut.table.back().r == doctest::Approx(1.0));
   CHECK(lut.table[1].r == doctest::Approx(1.0 / 32.0));
 }
+
+// Keep in sync with the example in docs/looks.md.
+TEST_CASE("the example in the documentation is valid") {
+  const CubeLut lut = expect_lut(
+      "# My first look\n"
+      "TITLE \"Sunny Afternoon\"\n"
+      "LUT_3D_SIZE 2\n"
+      "\n"
+      "0.00 0.00 0.00\n"
+      "1.00 0.05 0.00\n"
+      "0.00 0.95 0.00\n"
+      "1.00 1.00 0.10\n"
+      "0.00 0.00 0.90\n"
+      "1.00 0.00 0.95\n"
+      "0.00 0.90 1.00\n"
+      "1.00 1.00 1.00\n");
+  CHECK(lut.title == "Sunny Afternoon");
+  CHECK(lut.table.size() == 8);
+}

@@ -1,0 +1,58 @@
+# Design
+
+## Principles
+
+1. **Few features, done perfectly.** Every feature has tests, and anything not on the
+   [roadmap](roadmap.md) waits for a discussion.
+2. **Never freeze, never lie.** If something fails, say what and where. The app never hangs,
+   and it never pretends hardware works when it does not.
+3. **Simple graphics.** Flat shapes, two neutral colours and one rainbow. No textures, gradients or
+   skeuomorphic camera dials.
+
+## Colours
+
+The identity mixes Japanese paper and ink with the rainbow stripes of 1970s and 1980s instant and
+pocket cameras. These are generic retro colours. Keyring Cam uses no logos, names or trade dress
+of real camera or film brands.
+
+| Swatch | Name | Hex | Use |
+| --- | --- | --- | --- |
+| <span class="kc-swatch" style="background:#F5EFE3"></span> | Washi (paper) | `#F5EFE3` | Light background |
+| <span class="kc-swatch" style="background:#1E1C1A"></span> | Sumi (ink) | `#1E1C1A` | Text, camera body, dark background |
+| <span class="kc-swatch" style="background:#E63B2E"></span> | Aka (red) | `#E63B2E` | Ribbon, shutter, errors |
+| <span class="kc-swatch" style="background:#F39237"></span> | Daidai (orange) | `#F39237` | Ribbon |
+| <span class="kc-swatch" style="background:#F7C844"></span> | Kiiro (yellow) | `#F7C844` | Ribbon, focus highlight in dark mode |
+| <span class="kc-swatch" style="background:#43A35B"></span> | Midori (green) | `#43A35B` | Ribbon, success |
+| <span class="kc-swatch" style="background:#2C7FB8"></span> | Ao (blue) | `#2C7FB8` | Ribbon, lens |
+
+The rainbow ribbon is the only decoration: five equal horizontal stripes in the order above.
+Text is always ink on paper or paper on ink. Rainbow colours are never used for body text,
+because several of them are too light to read on paper.
+
+## Technical decisions
+
+### The camera is configured once
+
+The CardputerZero has 512 MB of RAM, and only 64 MB is reserved for camera and graphics buffers
+(`cma-64` in `config.txt`). With the launcher and desktop running, very little of it is free.
+
+Some camera apps switch the sensor into a different mode for every photo and ask for large new
+buffers each time. When that request fails, they can hang until the system kills them.
+Keyring Cam avoids this by design:
+
+- It sets up the viewfinder and the photo stream **once**, at start-up.
+- If the memory is not available, it shows a clear error. It does not retry blindly.
+- Photos are **1640×1232 (2 MP)**: the sensor's binned full-field mode. That needs a fraction of the
+  memory of 8 MP, and it suits the keychain-camera spirit.
+
+### Logic without hardware is plain C++
+
+Anything that can be computed without a screen or a camera lives in small plain-C++ libraries
+(starting with `src/looks/`). They have no LVGL and no global state, and they report errors as
+values. That makes them fast to test and safe to run under AddressSanitizer and UBSan.
+
+### Strict rules only for our code
+
+The project is built on the M5Stack template. Keyring Cam code is compiled with warnings as errors,
+sanitizers and clang-tidy. The template code is left as it is, so that updates from the template
+merge cleanly.

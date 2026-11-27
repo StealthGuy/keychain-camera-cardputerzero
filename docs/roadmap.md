@@ -1,0 +1,20 @@
+# Roadmap
+
+Features are built one at a time, test-first, in this order. A step is done when its tests pass in
+Debug (with sanitizers) and Release, and the documentation describes it.
+
+| # | Step | What the tests prove | Status |
+| --- | --- | --- | --- |
+| 0 | Repository, CI, docs, quality gates | Builds, tests, formatting and docs are checked automatically | Done |
+| 1 | `.cube` parser | Valid files load; every broken file gives a line-numbered error | Done |
+| 2 | Apply a look to a colour | Identity LUTs change nothing; interpolation between points is exact | Next |
+| 3 | Fast preview table | Viewfinder colours match the full-quality path within rounding | Planned |
+| 4 | Look library | Built-in and user `.cube` files are found; broken files are listed, not fatal | Planned |
+| 5 | Surprise draw | The draw is fair, never repeats the current look, and is reproducible in tests | Planned |
+| 6 | Camera service | Configured once; failures are reported, never hang; clean exit on `ESC` or signal | Planned |
+| 7 | Viewfinder and shutter screens | Keyboard-only use at 320×170, light and dark themes | Planned |
+| 8 | Save photos | JPEG with the look applied, saved to `~/Pictures/KeyringCam/` | Planned |
+| 9 | Device package and store listing | The package passes the store's validation | Planned |
+
+Ideas that are not on this list are welcome as issues. Adding one means removing or postponing
+something else.

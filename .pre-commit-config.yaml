@@ -1,0 +1,23 @@
+# Run on every commit with: .venv/bin/pre-commit install
+# Run on demand with:       .venv/bin/pre-commit run --all-files
+# Only files owned by Keyring Cam are checked. Template files keep their
+# upstream formatting so that merges from the template stay clean.
+files: ^(src/looks/|tests/|docs/|\.github/|cmake/keyringcam-|README\.md|CONTRIBUTING\.md|mkdocs\.yml|requirements-dev\.txt|app-builder\.json|\.pre-commit-config\.yaml|\.clang-format|\.clang-tidy|\.editorconfig)
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: [--unsafe]  # mkdocs.yml uses !!python tags
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=512]
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v23.1.5
+    hooks:
+      - id: clang-format
+        types_or: [c++, c]

@@ -13,7 +13,7 @@
       "screenshot/app-simulator-dark-darwin.png",
       "screenshot/app-simulator-light-darwin.png"
     ],
-    "icon": "assets/images/keyringcam.png",
+    "icon": "assets/images/keyringcam_256.png",
     "license": "TODO: an SPDX id, e.g. MIT",
     "source_repo": "TODO: your public source repository URL",
     "author": {
