@@ -662,7 +662,31 @@ target_link_libraries(${PROJECT_NAME}_camera
 )
 keyringcam_strict(${PROJECT_NAME}_camera)
 
-option(KEYRINGCAM_BUILD_TESTS "Build the Keyring Cam unit tests" ${USE_DESKTOP})
+# The real camera driver exists only on the device; desktop builds use fakes in tests.
+if(NOT USE_DESKTOP)
+    cm0_find_header(LIBCAMERA_INCLUDE_DIR libcamera/camera.h "${CM0_SYSROOT}/usr/include")
+    cm0_find_library(LIBCAMERA_LIBRARY camera)
+    cm0_find_library(LIBCAMERA_BASE_LIBRARY camera-base)
+    if(NOT LIBCAMERA_INCLUDE_DIR OR NOT LIBCAMERA_LIBRARY OR NOT LIBCAMERA_BASE_LIBRARY)
+        message(FATAL_ERROR "Missing libcamera header/library in BSP sysroot: ${CM0_SYSROOT}")
+    endif()
+    cm0_add_imported_library(CM0::LibcameraBase "${LIBCAMERA_BASE_LIBRARY}" "${LIBCAMERA_INCLUDE_DIR}")
+    cm0_add_imported_library(CM0::Libcamera "${LIBCAMERA_LIBRARY}" "${LIBCAMERA_INCLUDE_DIR}")
+
+    add_library(${PROJECT_NAME}_camera_libcamera STATIC
+        src/camera/libcamera_backend.cpp
+    )
+    target_link_libraries(${PROJECT_NAME}_camera_libcamera
+        PUBLIC
+            ${PROJECT_NAME}_camera
+        PRIVATE
+            CM0::Libcamera
+            CM0::LibcameraBase
+    )
+    keyringcam_strict(${PROJECT_NAME}_camera_libcamera)
+endif()
+
+option(KEYRINGCAM_BUILD_TESTS "Build the Keyring Cam tests (device builds also get the camera contract tests)" ON)
 if(KEYRINGCAM_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)

@@ -32,5 +32,20 @@ target_include_directories(${PROJECT_NAME}_tests
 )
 keyringcam_strict(${PROJECT_NAME}_tests)
 
-# One CTest entry per doctest TEST_CASE, so failures are reported by name.
-doctest_discover_tests(${PROJECT_NAME}_tests)
+if(CMAKE_CROSSCOMPILING)
+    # Test binaries for the CardputerZero cannot run here: copy them to the device and run
+    # them there (see CONTRIBUTING.md). The device also gets the real-camera contract tests.
+    add_executable(${PROJECT_NAME}_device_tests
+        test_main.cpp
+        device/test_libcamera_backend.cpp
+    )
+    target_link_libraries(${PROJECT_NAME}_device_tests
+        PRIVATE
+            ${PROJECT_NAME}_camera_libcamera
+            doctest::doctest
+    )
+    keyringcam_strict(${PROJECT_NAME}_device_tests)
+else()
+    # One CTest entry per doctest TEST_CASE, so failures are reported by name.
+    doctest_discover_tests(${PROJECT_NAME}_tests)
+endif()

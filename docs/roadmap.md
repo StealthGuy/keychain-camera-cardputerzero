@@ -12,8 +12,8 @@ Debug (with sanitizers) and Release, and the documentation describes it.
 | 4 | Look library | Built-in and user `.cube` files are found; user looks replace built-ins; broken, unreadable and oversized files are listed, not fatal | Done |
 | 5 | Surprise draw | Never the current look; fair by a chi-square test; nothing to draw is reported; same seed, same draws | Done |
 | 6a | Camera session rules | Configured once; every failure reported; capture never waits past its deadline; late photos ignored safely; camera released exactly once; no data races (ThreadSanitizer) | Done |
-| 6b | libcamera backend | The real camera honours the backend contract on the CardputerZero | Next |
-| 7 | Viewfinder and shutter screens | Keyboard-only use at 320×170, light and dark themes | Planned |
+| 6b | libcamera backend | On the CardputerZero: 2 MP I420 stills, repeated stills, reopen after release, safe stop in every state, no callback after stop | Done (a visual check in good light is still pending) |
+| 7 | Viewfinder and shutter screens | Keyboard-only use at 320×170, light and dark themes | Next |
 | 8 | Save photos | JPEG with the look applied, saved to `~/Pictures/KeyringCam/` | Planned |
 | 9 | Device package and store listing | The package passes the store's validation | Planned |
 

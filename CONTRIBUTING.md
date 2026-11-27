@@ -47,6 +47,22 @@ Tests live in `tests/`, mirroring `src/` (for example `tests/looks/` tests `src/
 They use [doctest](https://github.com/doctest/doctest). Each `TEST_CASE` shows up in CTest
 under its own name.
 
+### On the CardputerZero
+
+Device builds compile the same unit tests for ARM, plus contract tests that drive the real camera
+(`tests/device/`). Run them on the device with the camera free (no camera app open):
+
+```bash
+cmake --preset cp0-cross -DKEYRINGCAM_BUILD_TESTS=ON
+cmake --build --preset cp0-cross-rel --target keyringcam_tests keyringcam_device_tests
+scp build/cp0-cross/tests/Release/keyringcam_*tests pi@<device-ip>:/tmp/
+ssh pi@<device-ip> '/tmp/keyringcam_tests && /tmp/keyringcam_device_tests'
+```
+
+To look at a real photo, add `KEYRINGCAM_SAVE_STILL=/tmp/still.yuv` before
+`keyringcam_device_tests`. Then convert it on your PC with
+`magick -size 1640x1232 -depth 8 -sampling-factor 4:2:0 -colorspace sRGB yuv:still.yuv still.png`.
+
 ### The test-driven workflow
 
 1. **Red.** Write the smallest test that describes the behaviour, run it and watch it fail.

@@ -58,7 +58,13 @@ driver:
 - the camera is released exactly once, however the app exits.
 
 These rules are tested on a PC with a scripted fake camera, under AddressSanitizer and
-ThreadSanitizer. The real libcamera driver has to follow the same contract.
+ThreadSanitizer. The libcamera driver is checked against the same contract on the CardputerZero
+itself.
+
+That device testing found one thing no documentation had mentioned. After the camera starts,
+libcamera hands back a few **startup frames**, taken while exposure and white balance are still
+settling. They are marked as such and are not photos yet. The driver simply asks again until a
+settled frame arrives, and the session's deadline still limits the wait.
 
 ### The viewfinder uses a precomputed table
 
