@@ -81,6 +81,10 @@ Never weaken or delete a test to make a change pass.
 | clang-tidy | Static analysis; every warning is an error | see below |
 | Compiler | `-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror` | always on for Keyring Cam code |
 
+To capture the simulator screen (for example for documentation), run
+`KEYRINGCAM_SCREENSHOT_AND_QUIT=1 ./build/linux-x86-64/Debug/keyringcam`. It saves a 320×170 PNG
+to `~/Pictures/Screenshots` and exits.
+
 Run clang-tidy as part of the build:
 
 ```bash

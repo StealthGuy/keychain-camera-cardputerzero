@@ -36,35 +36,40 @@ constexpr const char* ICON_BAT_CHARGING       = "\uE0BC";
 
 namespace color {
 
-// Naive UI common color tokens, flattened to solid RGB values for LVGL.
+// Keyring Cam palette (docs/design.md): washi paper, sumi ink and a rainbow ribbon.
+// Text contrast is guarded by tests/view/test_palette.cpp.
+
+// The five ribbon stripes, top to bottom: aka, daidai, kiiro, midori, ao.
+constexpr uint32_t kRibbon[5] = {0xe63b2e, 0xf39237, 0xf7c844, 0x43a35b, 0x2c7fb8};
+
 namespace light {
-constexpr uint32_t kPrimary      = 0x18a058;
-constexpr uint32_t kInfo         = 0x2080f0;
-constexpr uint32_t kSuccess      = 0x18a058;
-constexpr uint32_t kWarning      = 0xf0a020;
-constexpr uint32_t kError        = 0xd03050;
-constexpr uint32_t kBody         = 0xffffff;
-constexpr uint32_t kCard         = 0xffffff;
-constexpr uint32_t kAction       = 0xfafafc;
-constexpr uint32_t kButton       = 0xf5f5f5;
-constexpr uint32_t kBorder       = 0xe0e0e6;
-constexpr uint32_t kTextPrimary  = 0x1f2225;
-constexpr uint32_t kTextDisabled = 0xc2c2c2;
+constexpr uint32_t kPrimary      = 0xe63b2e;  // aka: shutter and selection
+constexpr uint32_t kInfo         = 0x2c7fb8;  // ao
+constexpr uint32_t kSuccess      = 0x43a35b;  // midori
+constexpr uint32_t kWarning      = 0xf39237;  // daidai
+constexpr uint32_t kError        = 0xb3261e;  // deep aka, readable on paper
+constexpr uint32_t kBody         = 0xf5efe3;  // washi
+constexpr uint32_t kCard         = 0xebe3d3;
+constexpr uint32_t kAction       = 0xe6dcc8;  // bars
+constexpr uint32_t kButton       = 0xebe3d3;
+constexpr uint32_t kBorder       = 0xd6ccb8;
+constexpr uint32_t kTextPrimary  = 0x1e1c1a;  // sumi
+constexpr uint32_t kTextDisabled = 0xa89f90;
 } // namespace light
 
 namespace dark {
-constexpr uint32_t kPrimary      = 0x63e2b7;
-constexpr uint32_t kInfo         = 0x70c0e8;
-constexpr uint32_t kSuccess      = 0x63e2b7;
-constexpr uint32_t kWarning      = 0xf2c97d;
-constexpr uint32_t kError        = 0xe88080;
-constexpr uint32_t kBody         = 0x101014;
-constexpr uint32_t kCard         = 0x18181c;
-constexpr uint32_t kAction       = 0x0f0f0f;
-constexpr uint32_t kButton       = 0x141414;
-constexpr uint32_t kBorder       = 0x3d3d3d;
-constexpr uint32_t kTextPrimary  = 0xe6e6e6;
-constexpr uint32_t kTextDisabled = 0x616161;
+constexpr uint32_t kPrimary      = 0xe63b2e;  // aka
+constexpr uint32_t kInfo         = 0x7fb6e0;
+constexpr uint32_t kSuccess      = 0x5dbb73;
+constexpr uint32_t kWarning      = 0xf39237;
+constexpr uint32_t kError        = 0xff6b5e;
+constexpr uint32_t kBody         = 0x1e1c1a;  // sumi
+constexpr uint32_t kCard         = 0x2a2724;
+constexpr uint32_t kAction       = 0x121110;  // bars
+constexpr uint32_t kButton       = 0x2a2724;
+constexpr uint32_t kBorder       = 0x4a4640;
+constexpr uint32_t kTextPrimary  = 0xece6da;  // washi-tinted text
+constexpr uint32_t kTextDisabled = 0x8f887c;
 } // namespace dark
 
 } // namespace color

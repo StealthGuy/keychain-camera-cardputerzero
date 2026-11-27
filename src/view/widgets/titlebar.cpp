@@ -97,6 +97,17 @@ void TitleBar::build() {
     lv_obj_clear_flag(core_obj_, LV_OBJ_FLAG_SCROLLABLE);
     reactive::bind_theme(core_obj_, view_model_.dark_mode_subject(), reactive::ThemeRole::Bar);
 
+    // Keyring Cam's rainbow ribbon: five 1 px stripes along the bottom of the bar.
+    for (int stripe = 0; stripe < 5; ++stripe) {
+        auto* line = lv_obj_create(core_obj_);
+        lv_obj_remove_style_all(line);
+        lv_obj_set_size(line, LV_PCT(100), 1);
+        lv_obj_align(line, LV_ALIGN_BOTTOM_MID, 0, stripe - 4);
+        lv_obj_set_style_bg_color(line, lv_color_hex(view::color::kRibbon[stripe]), 0);
+        lv_obj_set_style_bg_opa(line, LV_OPA_COVER, 0);
+        lv_obj_clear_flag(line, LV_OBJ_FLAG_SCROLLABLE);
+    }
+
     auto* title = lv_label_create(core_obj_);
     lv_label_bind_text(title, view_model_.title_subject(), nullptr);
     lv_label_set_long_mode(title, LV_LABEL_LONG_DOT);

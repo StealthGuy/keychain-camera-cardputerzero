@@ -330,6 +330,12 @@ int Application::run() {
                                                         &dark_mode_persistence);
 
     bool running = true;
+#if USE_DESKTOP
+    // Development aid: KEYRINGCAM_SCREENSHOT_AND_QUIT=1 saves one screenshot of the first
+    // screen to ~/Pictures/Screenshots once it has settled, then exits.
+    const bool screenshot_and_quit = std::getenv("KEYRINGCAM_SCREENSHOT_AND_QUIT") != nullptr;
+    int loops_until_screenshot = 100;  // about half a second at 5 ms per loop
+#endif
     auto* quit_observer = lv_subject_add_observer(view_model.quit_requested_subject(),
                                                   quit_requested_observer,
                                                   &running);
@@ -343,6 +349,17 @@ int Application::run() {
     ) {
         lv_timer_handler();
         lv_delay_ms(5);
+#if USE_DESKTOP
+        if (screenshot_and_quit && --loops_until_screenshot == 0) {
+            const auto result = platform::screenshot::capture_active_screen();
+            if (result.success) {
+                LOG_INFO("screenshot saved: {}", result.path);
+            } else {
+                LOG_WARN("screenshot failed: {}", result.error);
+            }
+            running = false;
+        }
+#endif
     }
 
     if (quit_observer) {

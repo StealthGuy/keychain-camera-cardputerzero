@@ -20,6 +20,7 @@ add_executable(${PROJECT_NAME}_tests
     looks/test_preview_table.cpp
     looks/test_surprise.cpp
     ui/test_camera_model.cpp
+    view/test_palette.cpp
 )
 target_link_libraries(${PROJECT_NAME}_tests
     PRIVATE
