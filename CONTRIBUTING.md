@@ -75,6 +75,8 @@ cmake --preset linux-x86-64 -DKEYRINGCAM_CLANG_TIDY=OFF   # back to fast builds
 Conventions:
 
 - C++17, names in `lower_case`, types in `CamelCase`, constants in `UPPER_CASE`.
+- Randomness is passed in as a generator, never created inside logic. Tests seed it with a
+  constant so they are reproducible; `tests/.clang-tidy` allows exactly that, and nothing else.
 - Logic that needs no screen or hardware goes in a plain C++ library such as `src/looks/`:
   no LVGL, no globals, no exceptions for expected errors (return a result instead).
 - UI code follows the template's MVVM layers: `model/`, `viewmodel/`, `view/`.

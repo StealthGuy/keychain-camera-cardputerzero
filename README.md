@@ -32,7 +32,7 @@ It does very few things on purpose, and each one is covered by tests.
 
 > [!IMPORTANT]
 > **Keyring Cam is in early development and is not a usable camera yet.**
-> What works today is the look engine: loading `.cube` looks from folders and applying them to colours and to a fast viewfinder table, fully covered by unit tests.
+> What works today is the look engine: loading `.cube` looks from folders, applying them to colours and to a fast viewfinder table, and the surprise draw, fully covered by unit tests.
 > The [roadmap](docs/roadmap.md) lists what is planned and in which order.
 
 ## How do I install it?

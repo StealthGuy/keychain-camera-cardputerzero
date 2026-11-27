@@ -640,6 +640,7 @@ add_library(${PROJECT_NAME}_looks STATIC
     src/looks/cube_lut.cpp
     src/looks/look_library.cpp
     src/looks/preview_table.cpp
+    src/looks/surprise.cpp
 )
 target_include_directories(${PROJECT_NAME}_looks
     PUBLIC

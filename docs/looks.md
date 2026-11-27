@@ -5,9 +5,9 @@ table in the `.cube` text format. DaVinci Resolve, many photo editors and most f
 use this format.
 
 !!! info "Status"
-    Reading `.cube` files, loading them from folders and applying them are done and covered by unit
-    tests. The surprise draw is next on the [roadmap](roadmap.md). The app does not use any of this
-    on screen yet.
+    Reading `.cube` files, loading them from folders, applying them and the surprise draw are done
+    and covered by unit tests. The app does not use any of this on screen yet: the camera comes next
+    on the [roadmap](roadmap.md).
 
 ## What a `.cube` file looks like
 
@@ -77,6 +77,16 @@ exact folder locations are set when the camera screens are built (step 7 of the
   problem** with its path and line. It does not stop the other looks from loading, and it does not
   replace a built-in look;
 - looks are listed in order of id.
+
+## Surprise me
+
+The surprise key works like opening a blind box: it picks one of your looks at random.
+
+- It **never gives you the look you already have**, and every other look has exactly the same chance.
+- With a single look there is nothing else to draw. The draw reports exactly that, so the app can
+  say so instead of pretending to surprise you.
+- The fairness is tested statistically: tens of thousands of draws must pass a chi-square test, and
+  a deliberately biased draw fails it.
 
 ## How a look is applied
 
