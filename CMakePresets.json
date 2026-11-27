@@ -117,6 +117,20 @@
             "environment": {
                 "VCPKG_DEFAULT_HOST_TRIPLET": "x64-mingw-dynamic"
             }
+        },
+        {
+            "name": "linux-x86-64-tsan",
+            "displayName": "Linux Desktop with ThreadSanitizer",
+            "description": "Debug build for finding data races; cannot be combined with AddressSanitizer",
+            "inherits": [
+                "linux-x86-64"
+            ],
+            "cacheVariables": {
+                "CMAKE_CONFIGURATION_TYPES": "Debug",
+                "KEYRINGCAM_SANITIZE": "OFF",
+                "CMAKE_CXX_FLAGS": "-fsanitize=thread -g",
+                "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=thread"
+            }
         }
     ],
     "buildPresets": [
@@ -189,6 +203,11 @@
             "name": "win32-mingw64-rel",
             "configurePreset": "win32-mingw64",
             "configuration": "Release"
+        },
+        {
+            "name": "linux-x86-64-tsan",
+            "configurePreset": "linux-x86-64-tsan",
+            "configuration": "Debug"
         }
     ],
     "packagePresets": [
@@ -262,6 +281,24 @@
                     "name": "linux-x86-64-rel"
                 }
             ]
+        },
+        {
+            "name": "linux-x86-64-test-tsan",
+            "displayName": "Configure, build and test on Linux (ThreadSanitizer)",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "linux-x86-64-tsan"
+                },
+                {
+                    "type": "build",
+                    "name": "linux-x86-64-tsan"
+                },
+                {
+                    "type": "test",
+                    "name": "linux-x86-64-tsan"
+                }
+            ]
         }
     ],
     "testPresets": [
@@ -281,6 +318,18 @@
             "configuration": "Release",
             "output": {
                 "outputOnFailure": true
+            }
+        },
+        {
+            "name": "linux-x86-64-tsan",
+            "displayName": "Linux unit tests (ThreadSanitizer)",
+            "configurePreset": "linux-x86-64-tsan",
+            "configuration": "Debug",
+            "output": {
+                "outputOnFailure": true
+            },
+            "environment": {
+                "TSAN_OPTIONS": "halt_on_error=1"
             }
         }
     ]

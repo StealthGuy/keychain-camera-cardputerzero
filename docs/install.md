@@ -23,9 +23,10 @@ bottom bar, `ESC` goes back.
 
 ## On the CardputerZero
 
-!!! note "Not verified yet"
-    The steps below are the template's packaging flow. Keyring Cam has not been built for the device
-    yet. This page will be updated once the device build is verified.
+!!! note "Partly verified"
+    The cross build compiles (`cmake --preset cp0-cross` and `cmake --build --preset cp0-cross-rel`).
+    Creating the package, installing it and running it on a CardputerZero have not been tried yet.
+    This page will be updated once they have.
 
 The device build cross-compiles on your PC and produces a Debian package:
 

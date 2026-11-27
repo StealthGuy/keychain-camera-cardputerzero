@@ -31,11 +31,12 @@ For builds that run on the CardputerZero itself, also install the cross compiler
 ## Run the tests
 
 ```bash
-cmake --workflow --preset linux-x86-64-test       # Debug, with AddressSanitizer and UBSan
-cmake --workflow --preset linux-x86-64-test-rel   # Release, the optimised code that ships
+cmake --workflow --preset linux-x86-64-test        # Debug, with AddressSanitizer and UBSan
+cmake --workflow --preset linux-x86-64-test-rel    # Release, the optimised code that ships
+cmake --workflow --preset linux-x86-64-test-tsan   # ThreadSanitizer, for code that uses threads
 ```
 
-Both must pass. While you work, rebuild and rerun only the tests you care about:
+All three must pass. While you work, rebuild and rerun only the tests you care about:
 
 ```bash
 cmake --build --preset linux-x86-64-dbg --target keyringcam_tests

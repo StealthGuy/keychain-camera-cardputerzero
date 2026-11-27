@@ -33,6 +33,8 @@ jobs:
             workflow: linux-x86-64-test
           - config: Release
             workflow: linux-x86-64-test-rel
+          - config: ThreadSanitizer
+            workflow: linux-x86-64-test-tsan
     steps:
       - name: Install build dependencies
         run: apt-get update && apt-get install -y --no-install-recommends $BUILD_DEPS

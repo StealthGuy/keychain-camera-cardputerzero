@@ -45,6 +45,21 @@ Keyring Cam avoids this by design:
 - Photos are **1640×1232 (2 MP)**: the sensor's binned full-field mode. That needs a fraction of the
   memory of 8 MP, and it suits the keychain-camera spirit.
 
+### The camera session enforces the rules
+
+All camera access goes through a small session object that sits between the app and the camera
+driver:
+
+- it configures the camera **once**; a second start is refused instead of reconfiguring;
+- every failure is reported with its reason, and the camera is released straight away;
+- a photo request waits **at most a fixed time**. A camera that never answers fails the session
+  instead of freezing the app;
+- a photo that arrives after its deadline is dropped safely;
+- the camera is released exactly once, however the app exits.
+
+These rules are tested on a PC with a scripted fake camera, under AddressSanitizer and
+ThreadSanitizer. The real libcamera driver has to follow the same contract.
+
 ### The viewfinder uses a precomputed table
 
 The screen shows 16-bit RGB565 colours, so there are only 65,536 colours it can display. When a look

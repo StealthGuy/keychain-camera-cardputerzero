@@ -11,7 +11,8 @@ Debug (with sanitizers) and Release, and the documentation describes it.
 | 3 | Fast preview table | Every one of the 65,536 screen colours matches the full-quality path; RGB565 round trips are lossless | Done |
 | 4 | Look library | Built-in and user `.cube` files are found; user looks replace built-ins; broken, unreadable and oversized files are listed, not fatal | Done |
 | 5 | Surprise draw | Never the current look; fair by a chi-square test; nothing to draw is reported; same seed, same draws | Done |
-| 6 | Camera service | Configured once; failures are reported, never hang; clean exit on `ESC` or signal | Next |
+| 6a | Camera session rules | Configured once; every failure reported; capture never waits past its deadline; late photos ignored safely; camera released exactly once; no data races (ThreadSanitizer) | Done |
+| 6b | libcamera backend | The real camera honours the backend contract on the CardputerZero | Next |
 | 7 | Viewfinder and shutter screens | Keyboard-only use at 320×170, light and dark themes | Planned |
 | 8 | Save photos | JPEG with the look applied, saved to `~/Pictures/KeyringCam/` | Planned |
 | 9 | Device package and store listing | The package passes the store's validation | Planned |

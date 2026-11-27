@@ -648,6 +648,20 @@ target_include_directories(${PROJECT_NAME}_looks
 )
 keyringcam_strict(${PROJECT_NAME}_looks)
 
+find_package(Threads REQUIRED)
+add_library(${PROJECT_NAME}_camera STATIC
+    src/camera/camera_session.cpp
+)
+target_include_directories(${PROJECT_NAME}_camera
+    PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+target_link_libraries(${PROJECT_NAME}_camera
+    PUBLIC
+        Threads::Threads
+)
+keyringcam_strict(${PROJECT_NAME}_camera)
+
 option(KEYRINGCAM_BUILD_TESTS "Build the Keyring Cam unit tests" ${USE_DESKTOP})
 if(KEYRINGCAM_BUILD_TESTS)
     enable_testing()

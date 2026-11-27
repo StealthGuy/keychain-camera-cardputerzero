@@ -12,6 +12,7 @@ include("${doctest_SOURCE_DIR}/scripts/cmake/doctest.cmake")
 
 add_executable(${PROJECT_NAME}_tests
     test_main.cpp
+    camera/test_camera_session.cpp
     looks/test_apply_lut.cpp
     looks/test_colour.cpp
     looks/test_cube_lut.cpp
@@ -21,8 +22,13 @@ add_executable(${PROJECT_NAME}_tests
 )
 target_link_libraries(${PROJECT_NAME}_tests
     PRIVATE
+        ${PROJECT_NAME}_camera
         ${PROJECT_NAME}_looks
         doctest::doctest
+)
+target_include_directories(${PROJECT_NAME}_tests
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"  # test helpers such as camera/fake_camera_backend.h
 )
 keyringcam_strict(${PROJECT_NAME}_tests)
 
