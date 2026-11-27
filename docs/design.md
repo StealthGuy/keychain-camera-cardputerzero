@@ -45,6 +45,13 @@ Keyring Cam avoids this by design:
 - Photos are **1640×1232 (2 MP)**: the sensor's binned full-field mode. That needs a fraction of the
   memory of 8 MP, and it suits the keychain-camera spirit.
 
+### The viewfinder uses a precomputed table
+
+The screen shows 16-bit RGB565 colours, so there are only 65,536 colours it can display. When a look
+is chosen, Keyring Cam computes the result for every one of them once (a 128 KB table). After that,
+each viewfinder pixel costs a single table read. The tests check all 65,536 entries against the
+full-quality path, so the preview shows the same colours the photo will have, at 16-bit precision.
+
 ### Logic without hardware is plain C++
 
 Anything that can be computed without a screen or a camera lives in small plain-C++ libraries

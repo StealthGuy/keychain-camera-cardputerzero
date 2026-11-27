@@ -636,7 +636,9 @@ include(cmake/keyringcam-quality.cmake)
 
 add_library(${PROJECT_NAME}_looks STATIC
     src/looks/apply_lut.cpp
+    src/looks/colour.cpp
     src/looks/cube_lut.cpp
+    src/looks/preview_table.cpp
 )
 target_include_directories(${PROJECT_NAME}_looks
     PUBLIC

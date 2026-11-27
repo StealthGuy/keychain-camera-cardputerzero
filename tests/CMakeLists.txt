@@ -13,7 +13,9 @@ include("${doctest_SOURCE_DIR}/scripts/cmake/doctest.cmake")
 add_executable(${PROJECT_NAME}_tests
     test_main.cpp
     looks/test_apply_lut.cpp
+    looks/test_colour.cpp
     looks/test_cube_lut.cpp
+    looks/test_preview_table.cpp
 )
 target_link_libraries(${PROJECT_NAME}_tests
     PRIVATE

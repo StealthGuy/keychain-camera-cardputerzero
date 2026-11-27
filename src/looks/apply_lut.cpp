@@ -6,16 +6,10 @@
 #include <cassert>
 #include <cstddef>
 
+#include "looks/colour.h"
+
 namespace keyringcam::looks {
 namespace {
-
-// Clamps to [0, 1]; NaN fails both comparisons and becomes 0.
-float clamp_unit(float value) {
-  if (!(value > 0.0F)) {
-    return 0.0F;
-  }
-  return value < 1.0F ? value : 1.0F;
-}
 
 float lerp(float a, float b, float t) { return a + (b - a) * t; }
 
