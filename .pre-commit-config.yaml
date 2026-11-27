@@ -2,7 +2,7 @@
 # Run on demand with:       .venv/bin/pre-commit run --all-files
 # Only files owned by Keyring Cam are checked. Template files keep their
 # upstream formatting so that merges from the template stay clean.
-files: ^(src/looks/|src/camera/|src/ui/|tests/|docs/|\.github/|cmake/keyringcam-|README\.md|CONTRIBUTING\.md|mkdocs\.yml|requirements-dev\.txt|app-builder\.json|\.pre-commit-config\.yaml|\.clang-format|\.clang-tidy|\.editorconfig)
+files: ^(src/looks/|src/camera/|src/ui/|tests/|tools/|docs/|\.github/|cmake/keyringcam-|README\.md|CONTRIBUTING\.md|mkdocs\.yml|requirements-dev\.txt|app-builder\.json|\.pre-commit-config\.yaml|\.clang-format|\.clang-tidy|\.editorconfig)
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -21,3 +21,8 @@ repos:
     hooks:
       - id: clang-format
         types_or: [c++, c]
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+      - id: ruff-format

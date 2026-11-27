@@ -14,6 +14,7 @@ add_executable(${PROJECT_NAME}_tests
     test_main.cpp
     camera/test_camera_session.cpp
     looks/test_apply_lut.cpp
+    looks/test_builtin_looks.cpp
     looks/test_colour.cpp
     looks/test_cube_lut.cpp
     looks/test_look_library.cpp
@@ -28,6 +29,10 @@ target_link_libraries(${PROJECT_NAME}_tests
         ${PROJECT_NAME}_looks
         ${PROJECT_NAME}_ui_model
         doctest::doctest
+)
+target_compile_definitions(${PROJECT_NAME}_tests
+    PRIVATE
+        KEYRINGCAM_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
 )
 target_include_directories(${PROJECT_NAME}_tests
     PRIVATE

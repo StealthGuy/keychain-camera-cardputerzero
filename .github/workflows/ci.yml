@@ -59,6 +59,10 @@ jobs:
         run: python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
       - name: pre-commit (formatting and file hygiene)
         run: .venv/bin/pre-commit run --all-files --show-diff-on-failure
+      - name: Built-in looks match their generator
+        run: |
+          python3 tools/make_looks.py /tmp/looks
+          diff -r assets/looks /tmp/looks
       - name: clang-tidy (warnings are errors)
         run: |
           cmake --preset linux-x86-64 -DKEYRINGCAM_CLANG_TIDY=ON -DKEYRINGCAM_SANITIZE=OFF
