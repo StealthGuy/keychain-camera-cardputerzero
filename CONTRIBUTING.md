@@ -86,7 +86,8 @@ Never weaken or delete a test to make a change pass.
 | Compiler | `-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror` | always on for Keyring Cam code |
 
 To capture the simulator screen (for example for documentation), run
-`KEYRINGCAM_SCREENSHOT_AND_QUIT=1 ./build/linux-x86-64/Debug/keyringcam`. It saves a 320×170 PNG
+`SDL_RENDER_VSYNC=0 KEYRINGCAM_SCREENSHOT_AND_QUIT=1 ./build/linux-x86-64/Debug/keyringcam`
+(without `SDL_RENDER_VSYNC=0` the capture can wait forever while the PC screen is off or locked). It saves a 320×170 PNG
 to `~/Pictures/Screenshots` and exits. Add `KEYRINGCAM_SCREENSHOT_NEXT=<n>` to move `n` looks
 forward first. The store screenshots in `docs/assets/screenshots/` are made this way.
 

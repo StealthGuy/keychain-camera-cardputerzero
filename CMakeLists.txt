@@ -654,6 +654,7 @@ keyringcam_strict(${PROJECT_NAME}_looks)
 
 add_library(${PROJECT_NAME}_ui_model STATIC
     src/ui/camera_model.cpp
+    src/ui/viewfinder.cpp
 )
 target_include_directories(${PROJECT_NAME}_ui_model
     PUBLIC

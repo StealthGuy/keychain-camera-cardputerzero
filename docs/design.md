@@ -74,6 +74,10 @@ worker thread, and the screen checks for its result on the same timer, so the in
 responding while a photo is taken and saved. Closing the app waits for a photo in progress before
 the camera is released.
 
+The camera is asked for a 144 × 108 viewfinder, the size on screen. If it delivers another size,
+the frame is cropped around its centre and scaled to fit, so the viewfinder never silently stays
+on the simulated scene.
+
 ### The viewfinder uses a precomputed table
 
 The screen shows 16-bit RGB565 colours, so there are only 65,536 colours it can display. When a look

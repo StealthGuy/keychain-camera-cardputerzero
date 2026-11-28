@@ -8,11 +8,11 @@
 #include "bindings.h"
 #include "looks/colour.h"
 #include "looks/preview_table.h"
+#include "ui/viewfinder.h"
 #include "theme.h"
 #include "src/misc/cache/instance/lv_image_cache.h"
 
 #include <cmath>
-#include <cstring>
 
 namespace screen {
 namespace {
@@ -134,11 +134,10 @@ void CameraScreen::render() {
 void CameraScreen::tick() {
     view_model().poll();
     keyringcam::camera::LatestFrame* frames = view_model().viewfinder();
-    if (!frames || !frames->take(frame_) || frame_.size.width != kViewfinderWidth ||
-        frame_.size.height != kViewfinderHeight || frame_.bytes.size() != scene_.size() * 2) {
+    if (!frames || !frames->take(frame_) ||
+        !keyringcam::ui::fit_frame(frame_, kViewfinderWidth, kViewfinderHeight, scene_)) {
         return;
     }
-    std::memcpy(scene_.data(), frame_.bytes.data(), frame_.bytes.size());
     lv_obj_add_flag(simulation_, LV_OBJ_FLAG_HIDDEN);
     render();
 }

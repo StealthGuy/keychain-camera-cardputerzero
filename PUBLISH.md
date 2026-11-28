@@ -6,12 +6,13 @@ change. Portal: <https://dev.cardputer.cc/#/upload>, or `czdev publish` from
 
 ## Before publishing: fill in your identity
 
-These fields are left as `TODO` on purpose: they identify you, so only you can set them.
-The store rejects any `TODO`.
+These fields are left as `TODO` on purpose: they depend on your GitHub account, which is not
+configured on this machine. The store rejects any `TODO`. The package maintainer is already set
+from your git identity (`StealthGuy <146075663+StealthGuy@users.noreply.github.com>` in
+`cmake/cm0-package.cmake`); change it there if you prefer another address in the public `.deb`.
 
 | Where | Field | Value |
 | --- | --- | --- |
-| `cmake/cm0-package.cmake` | `APP_MAINTAINER` | `Your Name <you@example.com>` (shown in the `.deb`) |
 | `app-builder.json` | `store.author.github` | your GitHub login |
 | `app-builder.json` | `store.author.display_name` | the name shown in the store |
 | `app-builder.json` | `store.source_repo` | the public URL of this repository |
@@ -20,7 +21,7 @@ The store rejects any `TODO`.
 Then rebuild and validate:
 
 ```bash
-cmake --workflow --preset cp0-cross-package
+cmake --workflow --preset cp0-cross-package --fresh   # --fresh picks up changed settings
 cmake -DPACKAGE_FILE=dist/KeyringCam_0.1.0_rev1_arm64.deb \
   -P .agents/skills/cardputerzero-package-release/scripts/validate_app_builder.cmake
 ```
@@ -31,7 +32,7 @@ cmake -DPACKAGE_FILE=dist/KeyringCam_0.1.0_rev1_arm64.deb \
 - Package: `keyringcam`
 - Version: `0.1.0-rev1`
 - Architecture: `arm64`
-- Maintainer: TODO (see above)
+- Maintainer: `StealthGuy <146075663+StealthGuy@users.noreply.github.com>`
 - APPLaunch entry: `/usr/share/APPLaunch/applications/keyringcam.desktop`
 - Executable: `/usr/bin/keyringcam`
 

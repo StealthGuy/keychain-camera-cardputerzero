@@ -24,6 +24,7 @@ add_executable(${PROJECT_NAME}_tests
     looks/test_surprise.cpp
     photo/test_photo.cpp
     ui/test_camera_model.cpp
+    ui/test_viewfinder.cpp
     view/test_palette.cpp
     viewmodel/test_camera_viewmodel.cpp
 )
