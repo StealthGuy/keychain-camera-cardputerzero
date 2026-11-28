@@ -58,6 +58,13 @@ cmake -DPACKAGE_FILE=dist/KeyringCam_0.1.0_rev1_arm64.deb \
 - [x] Four clean 320 × 170 screenshots
 - [x] No credentials, tokens or private server details in the repository
 - [ ] Identity fields above filled in and the package rebuilt
+- [ ] On a CardputerZero, run the unit and device contract tests (see CONTRIBUTING.md,
+      "On the CardputerZero"). The viewfinder-stream tests have not run on a device yet:
+      the device went offline right after they were written. Earlier device runs passed the
+      still-photo contract tests and all unit tests built for ARM
+- [ ] Install the package, open Keyring Cam from the launcher, check the live viewfinder,
+      take a photo and look at it in daylight (the only device photo so far was taken in
+      the dark)
 - [ ] Repository pushed to GitHub and CI green (CI has not run yet: no remote so far)
 - [ ] Short video of the app running on a real CardputerZero (the store asks for it on a
       first release, in the pull-request comments)
