@@ -7,6 +7,7 @@ FetchContent_Declare(
     GIT_SHALLOW    TRUE
     SYSTEM
 )
+set(DOCTEST_NO_INSTALL ON CACHE BOOL "Keep doctest out of the Debian package" FORCE)
 FetchContent_MakeAvailable(doctest)
 include("${doctest_SOURCE_DIR}/scripts/cmake/doctest.cmake")
 
