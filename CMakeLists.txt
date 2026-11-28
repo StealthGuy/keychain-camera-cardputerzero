@@ -674,6 +674,7 @@ else()
     set(KEYRINGCAM_JPEG CM0::JPEG)
 endif()
 add_library(${PROJECT_NAME}_photo STATIC
+    src/photo/album.cpp
     src/photo/photo.cpp
 )
 target_include_directories(${PROJECT_NAME}_photo

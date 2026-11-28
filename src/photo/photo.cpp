@@ -5,7 +5,6 @@
 #include <array>
 #include <cerrno>
 #include <cmath>
-#include <csetjmp>
 #include <cstdio>
 #include <cstring>
 
@@ -22,21 +21,6 @@ std::uint8_t to_byte(float value) {
     return 0;
   }
   return value >= 255.0F ? 255 : static_cast<std::uint8_t>(std::lround(value));
-}
-
-// libjpeg reports errors through error_exit; jump back instead of exiting the process.
-struct JpegError {
-  jpeg_error_mgr base;
-  std::jmp_buf jump;
-  std::array<char, JMSG_LENGTH_MAX> message;
-};
-
-[[noreturn]] void on_jpeg_error(j_common_ptr info) {
-  auto* error = reinterpret_cast<JpegError*>(info->err);
-  (*info->err->format_message)(info, error->message.data());
-  // libjpeg's documented error path; see encode() for why this is safe here.
-  // NOLINTNEXTLINE(cert-err52-cpp,modernize-avoid-setjmp-longjmp)
-  std::longjmp(error->jump, 1);
 }
 
 // Only trivially destructible state lives in this frame, so longjmp skips nothing.
@@ -144,10 +128,7 @@ void yuyv_to_rgb565(const std::uint8_t* yuyv,
       const std::uint8_t* pair = src + (x / 2) * 4;  // Y0 U Y1 V
       std::array<std::uint8_t, 3> rgb{};
       tables.to_rgb(pair[(x % 2) * 2], pair[1], pair[3], rgb.data());
-      const unsigned red   = rgb[0];
-      const unsigned green = rgb[1];
-      const unsigned blue  = rgb[2];
-      const unsigned pixel = ((red >> 3U) << 11U) | ((green >> 2U) << 5U) | (blue >> 3U);
+      const unsigned pixel = pack_rgb565(rgb[0], rgb[1], rgb[2]);
       *dst++               = static_cast<std::uint8_t>(pixel & 0xFFU);  // native little-endian
       *dst++               = static_cast<std::uint8_t>(pixel >> 8U);
     }

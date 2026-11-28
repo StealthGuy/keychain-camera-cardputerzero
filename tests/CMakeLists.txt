@@ -22,6 +22,7 @@ add_executable(${PROJECT_NAME}_tests
     looks/test_look_library.cpp
     looks/test_preview_table.cpp
     looks/test_surprise.cpp
+    photo/test_album.cpp
     photo/test_photo.cpp
     ui/test_camera_model.cpp
     ui/test_viewfinder.cpp

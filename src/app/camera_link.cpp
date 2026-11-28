@@ -8,10 +8,10 @@
 
 #if !USE_DESKTOP
 #include "camera/libcamera_backend.h"
+#include "photo/album.h"
 #include "photo/photo.h"
 
 #include <chrono>
-#include <cstdlib>
 #include <ctime>
 #include <filesystem>
 #include <future>
@@ -23,11 +23,6 @@ namespace app {
 namespace {
 
 constexpr std::chrono::seconds kStillTimeout{5};
-
-std::filesystem::path photo_folder() {
-    const char* home = std::getenv("HOME");
-    return std::filesystem::path(home && home[0] == '/' ? home : "/tmp") / "Pictures" / "KeyringCam";
-}
 
 } // namespace
 #endif
@@ -53,7 +48,7 @@ CameraLink::CameraLink(viewmodel::BaseViewModel& view_model) : view_model_(view_
             const std::time_t now = std::time(nullptr);
             std::tm local{};
             localtime_r(&now, &local);
-            const auto saved = keyringcam::photo::save_photo(std::get<Frame>(still), look, photo_folder(), local);
+            const auto saved = keyringcam::photo::save_photo(std::get<Frame>(still), look, keyringcam::photo::photos_folder(), local);
             if (const auto* error = std::get_if<std::string>(&saved)) {
                 LOG_WARN("photo not saved: {}", *error);
                 return std::string("Not saved");

@@ -38,6 +38,11 @@ void yuyv_to_rgb565(const std::uint8_t* yuyv,
                     int height,
                     camera::Frame& out);
 
+// One RGB888 pixel as an RGB565 value (store it as native little-endian bytes).
+constexpr std::uint16_t pack_rgb565(unsigned red, unsigned green, unsigned blue) {
+  return static_cast<std::uint16_t>(((red >> 3U) << 11U) | ((green >> 2U) << 5U) | (blue >> 3U));
+}
+
 // Applies a look to every pixel.
 void apply_look(Image& image, const looks::CubeLut& lut);
 
