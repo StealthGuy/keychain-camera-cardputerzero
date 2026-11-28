@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <ctime>
 #include <filesystem>
@@ -28,6 +29,14 @@ struct Image {
 // Converts a packed I420 frame (full-range BT.601, as used by JPEG) to RGB888.
 // Returns nullopt when the frame size does not match its dimensions.
 std::optional<Image> i420_to_rgb(const camera::Frame& frame);
+
+// Converts a YUYV 4:2:2 image (full-range BT.601, rows `stride` bytes apart) into a packed
+// native RGB565 frame. This is the camera's viewfinder format.
+void yuyv_to_rgb565(const std::uint8_t* yuyv,
+                    std::size_t stride,
+                    int width,
+                    int height,
+                    camera::Frame& out);
 
 // Applies a look to every pixel.
 void apply_look(Image& image, const looks::CubeLut& lut);

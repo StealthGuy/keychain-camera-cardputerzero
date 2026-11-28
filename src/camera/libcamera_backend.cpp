@@ -11,6 +11,8 @@
 #include <utility>
 #include <vector>
 
+#include "photo/photo.h"
+
 namespace keyringcam::camera {
 namespace {
 
@@ -74,7 +76,7 @@ class LibcameraBackend : public CameraBackend {
       return release_with_("the camera cannot stream a viewfinder and stills together");
     }
     libcamera::StreamConfiguration& preview = configuration_->at(0);
-    preview.pixelFormat                     = libcamera::formats::RGB565;
+    preview.pixelFormat                     = libcamera::formats::YUYV;  // the ISP has no RGB565
     preview.size                            = {static_cast<unsigned>(config.preview.width),
                                                static_cast<unsigned>(config.preview.height)};
     preview.bufferCount                     = 2;
@@ -84,9 +86,19 @@ class LibcameraBackend : public CameraBackend {
                                                static_cast<unsigned>(config.still.height)};
     still.bufferCount                       = 1;
 
+    // The CardputerZero's IMX219 is mounted upside down; the sensor flips at no cost.
+    configuration_->orientation = libcamera::Orientation::Rotate180;
+
     const auto wanted_still = still.size;
     if (configuration_->validate() == libcamera::CameraConfiguration::Invalid) {
       return release_with_("the camera rejected the configuration");
+    }
+    if (configuration_->orientation != libcamera::Orientation::Rotate180) {
+      return release_with_("the camera cannot rotate its image by 180 degrees");
+    }
+    if (preview.pixelFormat != libcamera::formats::YUYV) {
+      return release_with_("the camera cannot stream a YUYV viewfinder (it offers " +
+                           preview.toString() + ")");
     }
     if (still.size != wanted_still || still.pixelFormat != libcamera::formats::YUV420) {
       return release_with_("the camera cannot take " + wanted_still.toString() +
@@ -265,7 +277,7 @@ class LibcameraBackend : public CameraBackend {
     callback_done_.notify_all();
   }
 
-  // Copies the RGB565 viewfinder image into preview_frame_ without row padding.
+  // Converts the YUYV viewfinder image into the RGB565 preview_frame_.
   bool read_preview_(const libcamera::Request& request) {
     const libcamera::FrameBuffer* buffer = request.findBuffer(preview_stream_);
     if (request.status() != libcamera::Request::RequestComplete || buffer == nullptr ||
@@ -278,17 +290,11 @@ class LibcameraBackend : public CameraBackend {
     if (!mapped.valid()) {
       return false;
     }
-    const std::size_t row_bytes = static_cast<std::size_t>(preview_size_.width) * 2;
-    preview_frame_.size         = {
-        static_cast<int>(preview_size_.width),
-        static_cast<int>(preview_size_.height),
-    };
-    preview_frame_.bytes.resize(row_bytes * preview_size_.height);
-    for (std::size_t row = 0; row < preview_size_.height; ++row) {
-      std::memcpy(preview_frame_.bytes.data() + row * row_bytes,
-                  mapped.data() + row * preview_stride_,
-                  row_bytes);
-    }
+    photo::yuyv_to_rgb565(mapped.data(),
+                          preview_stride_,
+                          static_cast<int>(preview_size_.width),
+                          static_cast<int>(preview_size_.height),
+                          preview_frame_);
     return true;
   }
 

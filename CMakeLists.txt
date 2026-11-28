@@ -718,6 +718,7 @@ if(NOT USE_DESKTOP)
         PUBLIC
             ${PROJECT_NAME}_camera
         PRIVATE
+            ${PROJECT_NAME}_photo
             CM0::Libcamera
             CM0::LibcameraBase
     )

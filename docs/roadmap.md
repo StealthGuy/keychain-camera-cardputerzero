@@ -12,7 +12,7 @@ described it. Hardware steps were also checked by contract tests on a CardputerZ
 | 3 | Fast preview table | Every one of the 65,536 screen colours matches the full-quality path; RGB565 round trips are lossless |
 | 4 | Look library | Built-in and user `.cube` files are found; user looks replace built-ins; broken, unreadable and oversized files are listed, not fatal |
 | 5 | Surprise draw | Never the current look; fair by a chi-square test; nothing to draw is reported |
-| 6 | Camera | Configured once; failures reported; captures never wait past their deadline; released exactly once; no data races. On the device: 2 MP stills, reopening, safe stop. The viewfinder-stream contract tests are written but have not run on a device yet |
+| 6 | Camera | Configured once; failures reported; captures never wait past their deadline; released exactly once; no data races. On the device: 2 MP stills, a 144 × 108 viewfinder stream, stills while streaming, reopening, safe stop, silence after stop |
 | 7 | Camera screen | Natural first, looks wrap around, surprise among real looks, one shot at a time, readable theme in both modes |
 | 8 | Save photos | BT.601 colour conversion, the look applied, a readable JPEG, names that never overwrite |
 | 9 | Package and store listing | Only the app's files in the `.deb`; the store validator passes |

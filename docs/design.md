@@ -74,7 +74,13 @@ worker thread, and the screen checks for its result on the same timer, so the in
 responding while a photo is taken and saved. Closing the app waits for a photo in progress before
 the camera is released.
 
-The camera is asked for a 144 × 108 viewfinder, the size on screen. If it delivers another size,
+The camera is asked for a 144 × 108 viewfinder in YUYV, the format the CardputerZero's image
+processor delivers (it has no RGB565 output), and Keyring Cam converts it to RGB565 for the
+screen. The sensor is mounted upside down, so the camera is configured with a 180° rotation,
+done by the sensor itself at no cost. If the camera cannot meet any of this, it says so instead
+of showing a wrong image.
+
+If the camera delivers a viewfinder size other than the one asked for,
 the frame is cropped around its centre and scaled to fit, so the viewfinder never silently stays
 on the simulated scene.
 

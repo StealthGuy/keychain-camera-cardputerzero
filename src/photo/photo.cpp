@@ -69,6 +69,36 @@ bool encode(FILE* file, const Image& image, int quality, JpegError& error) {
   return true;
 }
 
+// Full-range BT.601 (JPEG) YCbCr to RGB, with one lookup table per chroma term.
+class Bt601 {
+ public:
+  Bt601() {
+    for (int c = 0; c < 256; ++c) {
+      const auto d = static_cast<float>(c - 128);
+      const auto i = static_cast<std::size_t>(c);
+      red_v_[i]    = 1.402F * d;
+      green_u_[i]  = -0.344136F * d;
+      green_v_[i]  = -0.714136F * d;
+      blue_u_[i]   = 1.772F * d;
+    }
+  }
+
+  void to_rgb(std::uint8_t y, std::uint8_t u, std::uint8_t v, std::uint8_t* rgb) const {
+    const float luma = y;
+    rgb[0]           = to_byte(luma + red_v_[v]);
+    rgb[1]           = to_byte(luma + green_u_[u] + green_v_[v]);
+    rgb[2]           = to_byte(luma + blue_u_[u]);
+  }
+
+ private:
+  std::array<float, 256> red_v_{}, green_u_{}, green_v_{}, blue_u_{};
+};
+
+const Bt601& bt601() {
+  static const Bt601 TABLES;
+  return TABLES;
+}
+
 }  // namespace
 
 std::optional<Image> i420_to_rgb(const camera::Frame& frame) {
@@ -81,17 +111,7 @@ std::optional<Image> i420_to_rgb(const camera::Frame& frame) {
     return std::nullopt;
   }
 
-  // Full-range BT.601 chroma contributions, one table per term.
-  std::array<float, 256> red_v{}, green_u{}, green_v{}, blue_u{};
-  for (int c = 0; c < 256; ++c) {
-    const auto d = static_cast<float>(c - 128);
-    const auto i = static_cast<std::size_t>(c);
-    red_v[i]     = 1.402F * d;
-    green_u[i]   = -0.344136F * d;
-    green_v[i]   = -0.714136F * d;
-    blue_u[i]    = 1.772F * d;
-  }
-
+  const Bt601& tables      = bt601();
   const std::uint8_t* luma = frame.bytes.data();
   const std::uint8_t* u    = luma + w * h;
   const std::uint8_t* v    = u + (w / 2) * (h / 2);
@@ -100,13 +120,38 @@ std::optional<Image> i420_to_rgb(const camera::Frame& frame) {
   for (std::size_t y = 0; y < h; ++y) {
     for (std::size_t x = 0; x < w; ++x) {
       const std::size_t chroma = (y / 2) * (w / 2) + x / 2;
-      const float yy           = luma[y * w + x];
-      *out++                   = to_byte(yy + red_v[v[chroma]]);
-      *out++                   = to_byte(yy + green_u[u[chroma]] + green_v[v[chroma]]);
-      *out++                   = to_byte(yy + blue_u[u[chroma]]);
+      tables.to_rgb(luma[y * w + x], u[chroma], v[chroma], out);
+      out += 3;
     }
   }
   return image;
+}
+
+void yuyv_to_rgb565(const std::uint8_t* yuyv,
+                    std::size_t stride,
+                    int width,
+                    int height,
+                    camera::Frame& out) {
+  const Bt601& tables = bt601();
+  const auto w        = static_cast<std::size_t>(width);
+  const auto h        = static_cast<std::size_t>(height);
+  out.size            = {width, height};
+  out.bytes.resize(w * h * 2);
+  std::uint8_t* dst = out.bytes.data();
+  for (std::size_t y = 0; y < h; ++y) {
+    const std::uint8_t* src = yuyv + y * stride;
+    for (std::size_t x = 0; x < w; ++x) {
+      const std::uint8_t* pair = src + (x / 2) * 4;  // Y0 U Y1 V
+      std::array<std::uint8_t, 3> rgb{};
+      tables.to_rgb(pair[(x % 2) * 2], pair[1], pair[3], rgb.data());
+      const unsigned red   = rgb[0];
+      const unsigned green = rgb[1];
+      const unsigned blue  = rgb[2];
+      const unsigned pixel = ((red >> 3U) << 11U) | ((green >> 2U) << 5U) | (blue >> 3U);
+      *dst++               = static_cast<std::uint8_t>(pixel & 0xFFU);  // native little-endian
+      *dst++               = static_cast<std::uint8_t>(pixel >> 8U);
+    }
+  }
 }
 
 void apply_look(Image& image, const looks::CubeLut& lut) {

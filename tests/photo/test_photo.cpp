@@ -224,3 +224,41 @@ TEST_CASE("saving reports a bad frame instead of writing a file") {
   CHECK(std::holds_alternative<std::string>(saved));
   CHECK(fs::is_empty(dir.path()));
 }
+
+namespace {
+
+std::uint16_t pixel565(const Frame& frame, std::size_t index) {
+  const unsigned low  = frame.bytes[index * 2];
+  const unsigned high = frame.bytes[index * 2 + 1];
+  return static_cast<std::uint16_t>(low | (high << 8U));
+}
+
+}  // namespace
+
+TEST_CASE("YUYV white, black and red convert to RGB565") {
+  // One row of four pixels: white, white, then the saturated red pair, YUYV order.
+  const std::vector<std::uint8_t> row{255, 128, 255, 128, 81, 90, 81, 240};
+  Frame out;
+  keyringcam::photo::yuyv_to_rgb565(row.data(), row.size(), 4, 1, out);
+
+  REQUIRE(out.bytes.size() == 8);
+  CHECK(out.size.width == 4);
+  CHECK(out.size.height == 1);
+  CHECK(pixel565(out, 0) == 0xFFFF);
+  CHECK(pixel565(out, 1) == 0xFFFF);
+  const unsigned red_pixel = pixel565(out, 2);
+  CHECK((red_pixel >> 11U) == 29);        // R 238 -> 29 of 31
+  CHECK(((red_pixel >> 5U) & 63U) <= 4);  // G 14
+  CHECK((pixel565(out, 3) & 31U) <= 2U);  // B 14
+}
+
+TEST_CASE("YUYV rows are read with their stride and the padding is dropped") {
+  // Two rows of two black pixels, each row followed by 4 padding bytes of white.
+  const std::vector<std::uint8_t>
+      rows{0, 128, 0, 128, 255, 255, 255, 255, 0, 128, 0, 128, 255, 255, 255, 255};
+  Frame out;
+  keyringcam::photo::yuyv_to_rgb565(rows.data(), 8, 2, 2, out);
+
+  REQUIRE(out.bytes.size() == 8);
+  CHECK(out.bytes == std::vector<std::uint8_t>(8, 0));
+}

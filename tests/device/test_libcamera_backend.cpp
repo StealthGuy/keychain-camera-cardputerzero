@@ -167,6 +167,14 @@ TEST_CASE("viewfinder frames stream at the configured size as packed RGB565") {
   CHECK(frame.size.width == 144);
   CHECK(frame.size.height == 108);
   CHECK(frame.bytes.size() == PREVIEW_BYTES);
+
+  // For a visual check: KEYRINGCAM_SAVE_PREVIEW=/path/frame.rgb565 saves the raw frame.
+  if (const char* path = std::getenv("KEYRINGCAM_SAVE_PREVIEW")) {
+    std::ofstream out(path, std::ios::binary);
+    out.write(reinterpret_cast<const char*>(frame.bytes.data()),
+              static_cast<std::streamsize>(frame.bytes.size()));
+    CHECK(out.good());
+  }
 }
 
 TEST_CASE("stills work while the viewfinder streams, and it keeps streaming") {
