@@ -66,6 +66,8 @@ device without a keyboard, run it with `KEYRINGCAM_SCREENSHOT_AND_QUIT=1` (and o
 To look at a real photo, add `KEYRINGCAM_SAVE_STILL=/tmp/still.yuv` before
 `keyringcam_device_tests`. Then convert it on your PC with
 `magick -size 1640x1232 -depth 8 -sampling-factor 4:2:0 -colorspace sRGB yuv:still.yuv still.png`.
+`KEYRINGCAM_SAVE_PREVIEW=/tmp/frame.rgb565` likewise saves one raw 144 × 108 viewfinder frame
+(native little-endian RGB565).
 
 ### The test-driven workflow
 
