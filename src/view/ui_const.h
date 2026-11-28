@@ -20,6 +20,7 @@ constexpr const char* ICON_SUN                = "\uE474";
 constexpr const char* ICON_SQUARE_ARROW_LEFT  = "\uE074";
 constexpr const char* ICON_SQUARE_ARROW_RIGHT = "\uE076";
 constexpr const char* ICON_CAMERA             = "\uE10E";
+constexpr const char* ICON_IMAGES             = "\uE836";
 constexpr const char* ICON_CARET_LEFT         = "\uE138";
 constexpr const char* ICON_CARET_RIGHT        = "\uE13A";
 constexpr const char* ICON_SPARKLE            = "\uE6A2";

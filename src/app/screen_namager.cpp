@@ -7,6 +7,7 @@
 #include "screen_manager.h"
 
 #include "camera_screen.h"
+#include "gallery_screen.h"
 
 namespace app {
 namespace {
@@ -58,6 +59,12 @@ void ScreenManager::show_camera_screen() {
     has_loaded_page_ = true;
 }
 
+void ScreenManager::show_gallery_screen() {
+    load_screen(std::make_unique<screen::GalleryScreen>(view_model_, assets_));
+    loaded_page_ = model::AppPage::Gallery;
+    has_loaded_page_ = true;
+}
+
 void ScreenManager::request_page(model::AppPage page) {
     requested_page_ = page;
 
@@ -75,6 +82,10 @@ void ScreenManager::flush_requested_page() {
         return;
     }
 
+    if (requested_page_ == model::AppPage::Gallery) {
+        show_gallery_screen();
+        return;
+    }
     show_camera_screen();
 }
 

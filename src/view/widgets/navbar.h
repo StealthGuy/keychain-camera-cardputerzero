@@ -19,8 +19,7 @@ class AssetManager;
 
 namespace view::widgets {
 
-// Bottom bar with the five camera actions, selected with the keys 4 to 8:
-// quit, previous look, shutter, next look, surprise.
+// Bottom bar with the five keys 4 to 8. Its icons follow the page (camera or gallery).
 class NavBar : public BaseWidgets {
 public:
     NavBar(lv_obj_t* parent, viewmodel::BaseViewModel& view_model, app::AssetManager& assets);
@@ -29,6 +28,8 @@ public:
     void build() override;
 
 private:
+    static void page_changed_cb(lv_observer_t* observer, lv_subject_t* subject);
+
     viewmodel::BaseViewModel& view_model_;
     app::AssetManager& assets_;
     std::array<std::unique_ptr<IconButton>, 5> icon_buttons_;

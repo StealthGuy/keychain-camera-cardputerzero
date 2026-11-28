@@ -19,19 +19,20 @@ viewmodel::BaseViewModel& view_model_of(lv_event_t* event) {
     return *static_cast<viewmodel::BaseViewModel*>(lv_event_get_user_data(event));
 }
 
-struct Action {
-    const char* icon;
-    lv_event_cb_t on_click;
-};
+using Key = viewmodel::BaseViewModel::NavKey;
 
-// Order matches the keys 4, 5, 6, 7, 8.
-const std::array<Action, 5> kActions = {{
-    {ICON_SIGN_OUT, [](lv_event_t* e) { view_model_of(e).request_quit(); }},
-    {ICON_CARET_LEFT, [](lv_event_t* e) { view_model_of(e).previous_look(); }},
-    {ICON_CAMERA, [](lv_event_t* e) { view_model_of(e).take_photo(); }},
-    {ICON_CARET_RIGHT, [](lv_event_t* e) { view_model_of(e).next_look(); }},
-    {ICON_SPARKLE, [](lv_event_t* e) { view_model_of(e).surprise_look(); }},
+// Keys 4 to 8, left to right. The view model decides what each key does on each page.
+const std::array<lv_event_cb_t, 5> kPress = {{
+    [](lv_event_t* e) { view_model_of(e).press(Key::Mode); },
+    [](lv_event_t* e) { view_model_of(e).press(Key::Left); },
+    [](lv_event_t* e) { view_model_of(e).press(Key::Shutter); },
+    [](lv_event_t* e) { view_model_of(e).press(Key::Right); },
+    [](lv_event_t* e) { view_model_of(e).press(Key::Extra); },
 }};
+
+// What the keys show; an empty icon still works but is not drawn.
+constexpr std::array<const char*, 5> kCameraIcons  = {ICON_IMAGES, ICON_CARET_LEFT, ICON_CAMERA, ICON_CARET_RIGHT, ICON_SPARKLE};
+constexpr std::array<const char*, 5> kGalleryIcons = {ICON_CAMERA, ICON_CARET_LEFT, "", ICON_CARET_RIGHT, ""};
 
 constexpr std::array<int32_t, 5> kNavButtonXOffsets = {30, 17, 2, -15, -30};
 
@@ -70,16 +71,25 @@ void NavBar::build() {
                                                         view_model_,
                                                         32,
                                                         24,
-                                                        kActions[i].icon,
+                                                        kCameraIcons[i],
                                                         icon_font ? icon_font : &lv_font_montserrat_14,
                                                         view::palette(false).text,
                                                         view::palette(true).text,
-                                                        kActions[i].on_click,
+                                                        kPress[i],
                                                         &view_model_,
                                                         true);
         icon_buttons_[i]->build();
         lv_obj_set_style_translate_x(icon_buttons_[i]->root(), kNavButtonXOffsets[i], 0);
         platform::register_nav_button(i, icon_buttons_[i]->root());
+    }
+    reactive::observe_obj(core_obj_, view_model_.current_page_subject(), page_changed_cb, this);
+}
+
+void NavBar::page_changed_cb(lv_observer_t* observer, lv_subject_t* subject) {
+    auto* bar = static_cast<NavBar*>(lv_observer_get_user_data(observer));
+    const bool gallery = lv_subject_get_int(subject) == static_cast<int>(model::AppPage::Gallery);
+    for (size_t i = 0; i < bar->icon_buttons_.size(); ++i) {
+        bar->icon_buttons_[i]->set_text(gallery ? kGalleryIcons[i] : kCameraIcons[i]);
     }
 }
 

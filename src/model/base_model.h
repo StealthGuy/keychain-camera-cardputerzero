@@ -9,7 +9,8 @@
 namespace model {
 
 enum class AppPage {
-    Camera = 0,
+    Camera  = 0,
+    Gallery = 1,
 };
 
 class BaseModel {

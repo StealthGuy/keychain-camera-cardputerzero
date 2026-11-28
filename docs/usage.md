@@ -3,17 +3,18 @@
 ![Keyring Cam with the Warm Afternoon look](assets/screenshots/keyringcam-warm-light.png)
 
 The screen has three parts: the viewfinder on the left, the current look on the right, and five
-actions at the bottom. Everything works from the keyboard.
+keys at the bottom. Everything works from the keyboard.
 
-| Key | Action |
-| --- | --- |
-| `4` (hold) or hold `ESC` | Exit |
-| `5` | Previous look |
-| `6` | Take a photo |
-| `7` | Next look |
-| `8` | Surprise me: a random look, never the one you have |
-| `Fn` + `H` | Keyboard help |
-| `Fn` + `J` | Screenshot |
+| Key | Camera | Gallery |
+| --- | --- | --- |
+| `4` | Open the gallery | Back to the camera |
+| `5` | Previous look | Newer photo |
+| `6` | Take a photo | Back to the camera |
+| `7` | Next look | Older photo |
+| `8` | Surprise me: a random look, never the one you have | — |
+| `ESC` | Hold to exit | Back to the camera |
+| `Fn` + `H` | Keyboard help | Keyboard help |
+| `Fn` + `J` | Screenshot | Screenshot |
 
 The first look is always **Natural**, the photo without any look. The number under the name shows
 where you are, for example `2/6`.
@@ -28,6 +29,12 @@ The screen stays quiet. The line under the look only appears when there is somet
 | `Camera error` | The camera did not deliver a photo in time |
 | `No camera` | There is no camera, as in the desktop simulator |
 | `No looks` | Surprise needs at least one look besides Natural |
+
+## Gallery
+
+Press `4` to see your photos, newest first, where the viewfinder was. The number beside a photo
+shows where you are, for example `2/12`; `No photos` means none have been taken yet. Press `6`, `4`
+or `ESC` to go back and shoot.
 
 ## Photos
 

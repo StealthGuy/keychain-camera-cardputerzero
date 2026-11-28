@@ -22,11 +22,11 @@ struct HelpRow {
 };
 
 constexpr std::array<HelpRow, 5> kCameraRows = {{
-    {"HOLD ESC / 4", "Exit"},
-    {"5", "Previous look"},
+    {"4", "Gallery / camera"},
+    {"5 / 7", "Look or photo"},
     {"6", "Take a photo"},
-    {"7", "Next look"},
-    {"8", "Surprise me"},
+    {"8", "Surprise look"},
+    {"HOLD ESC", "Exit"},
 }};
 
 } // namespace

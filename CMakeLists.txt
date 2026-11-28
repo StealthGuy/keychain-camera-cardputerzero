@@ -501,6 +501,7 @@ target_link_libraries(${PROJECT_NAME}_view
         ${PROJECT_NAME}_platform
         ${PROJECT_NAME}_ui_model
         ${PROJECT_NAME}_camera
+        ${PROJECT_NAME}_photo
 )
 
 # ====================================================
@@ -531,6 +532,7 @@ target_link_libraries(${PROJECT_NAME}_viewmodel
         ${PROJECT_NAME}_platform
         ${PROJECT_NAME}_ui_model
         ${PROJECT_NAME}_camera
+        ${PROJECT_NAME}_photo
 )
 
 
@@ -654,6 +656,7 @@ keyringcam_strict(${PROJECT_NAME}_looks)
 
 add_library(${PROJECT_NAME}_ui_model STATIC
     src/ui/camera_model.cpp
+    src/ui/gallery.cpp
     src/ui/viewfinder.cpp
 )
 target_include_directories(${PROJECT_NAME}_ui_model

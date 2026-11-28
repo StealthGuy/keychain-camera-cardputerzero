@@ -14,6 +14,7 @@
 #include "linux_input.h"
 #include "screenshot_service.h"
 #include "looks/look_library.h"
+#include "photo/album.h"
 #include "screen_manager.h"
 #include "base_viewmodel.h"
 #include "theme.h"
@@ -208,12 +209,8 @@ private:
             return true;
         }
 
-        const bool is_escape = key == LV_KEY_ESC;
-        const bool is_home_exit_key =
-            key == '4' &&
-            ((!long_pressed && view_model_.current_page() == model::AppPage::Camera) ||
-             (long_pressed && exit_key_pressed_ == key));
-        if (!is_escape && !is_home_exit_key) {
+        // Key 4 opens the gallery, so only a held ESC exits (from the camera).
+        if (key != LV_KEY_ESC) {
             return false;
         }
 
@@ -243,6 +240,9 @@ private:
 
         if (exit_armed_) {
             toast_->hide();
+        }
+        else {
+            view_model_.back();  // a short ESC leaves the gallery
         }
         exit_key_pressed_ = 0;
         exit_armed_ = false;
@@ -317,6 +317,7 @@ int Application::run() {
 
     viewmodel::BaseViewModel view_model;
     view_model.set_looks(load_app_looks(assets));
+    view_model.set_photos_folder(keyringcam::photo::photos_folder());
     const std::string user_config_path = writable_config_path();
     std::string loaded_config_path = APP_CONFIG_FILE;
     if (user_config_path != APP_CONFIG_FILE) {
@@ -369,17 +370,15 @@ int Application::run() {
 
     bool running = true;
     // Development aid: KEYRINGCAM_SCREENSHOT_AND_QUIT=1 saves one screenshot to
-    // ~/Pictures/Screenshots once the screen has settled, then exits.
-    // KEYRINGCAM_SCREENSHOT_NEXT=<n> moves n looks forward first;
-    // KEYRINGCAM_SCREENSHOT_SHOOT=1 takes a photo and waits for it before the screenshot.
+    // ~/Pictures/Screenshots once the screen has settled (and any photo is saved), then exits.
+    // KEYRINGCAM_SCREENSHOT_KEYS presses keys 4-8 first, e.g. "77" = two looks forward.
     const bool screenshot_and_quit = std::getenv("KEYRINGCAM_SCREENSHOT_AND_QUIT") != nullptr;
-    if (const char* steps = std::getenv("KEYRINGCAM_SCREENSHOT_NEXT"); screenshot_and_quit && steps) {
-        for (int i = std::atoi(steps); i > 0; --i) {
-            view_model.next_look();
+    if (const char* keys = std::getenv("KEYRINGCAM_SCREENSHOT_KEYS"); screenshot_and_quit && keys) {
+        for (const char* key = keys; *key != '\0'; ++key) {
+            if (*key >= '4' && *key <= '8') {
+                view_model.press(static_cast<viewmodel::BaseViewModel::NavKey>(*key - '4'));
+            }
         }
-    }
-    if (screenshot_and_quit && std::getenv("KEYRINGCAM_SCREENSHOT_SHOOT") != nullptr) {
-        view_model.take_photo();
     }
     int loops_until_screenshot = 200;  // about a second at 5 ms per loop
     auto* quit_observer = lv_subject_add_observer(view_model.quit_requested_subject(),

@@ -5,6 +5,7 @@
  */
 
 #include "base_viewmodel.h"
+#include "photo/album.h"
 
 #include <chrono>
 
@@ -17,6 +18,7 @@ constexpr const char* kStatusShooting      = "…";
 constexpr const char* kStatusNothingToDraw = "No looks";
 constexpr const char* kStatusNoCamera      = "No camera";
 constexpr const char* kStatusPhotoSaved    = "Saved";
+constexpr const char* kStatusNoPhotos      = "No photos";
 
 int page_to_int(model::AppPage page) {
     return static_cast<int>(page);
@@ -176,6 +178,58 @@ void BaseViewModel::set_viewfinder(keyringcam::camera::LatestFrame* frames) {
 
 keyringcam::camera::LatestFrame* BaseViewModel::viewfinder() const {
     return viewfinder_;
+}
+
+void BaseViewModel::press(NavKey key) {
+    if (model_.current_page() == model::AppPage::Gallery) {
+        switch (key) {
+            case NavKey::Mode:
+            case NavKey::Shutter: show_page(model::AppPage::Camera); break;
+            case NavKey::Left: gallery_.newer(); break;
+            case NavKey::Right: gallery_.older(); break;
+            case NavKey::Extra: break;
+        }
+        publish_gallery();
+        return;
+    }
+    switch (key) {
+        case NavKey::Mode:
+            gallery_.set_photos(keyringcam::photo::list_photos(photos_folder_));
+            publish_gallery();
+            show_page(model::AppPage::Gallery);
+            break;
+        case NavKey::Left: previous_look(); break;
+        case NavKey::Shutter: take_photo(); break;
+        case NavKey::Right: next_look(); break;
+        case NavKey::Extra: surprise_look(); break;
+    }
+}
+
+void BaseViewModel::back() {
+    if (model_.current_page() == model::AppPage::Gallery) {
+        show_page(model::AppPage::Camera);
+    }
+}
+
+void BaseViewModel::show_page(model::AppPage page) {
+    model_.set_current_page(page);
+    publish_all();
+}
+
+void BaseViewModel::publish_gallery() {
+    gallery_position_subject_.set(gallery_.empty() ? kStatusNoPhotos : gallery_.position().c_str());
+}
+
+void BaseViewModel::set_photos_folder(std::filesystem::path folder) {
+    photos_folder_ = std::move(folder);
+}
+
+lv_subject_t* BaseViewModel::gallery_position_subject() {
+    return gallery_position_subject_.native();
+}
+
+const std::filesystem::path* BaseViewModel::gallery_photo() const {
+    return gallery_.empty() ? nullptr : &gallery_.current();
 }
 
 void BaseViewModel::publish_camera() {

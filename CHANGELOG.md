@@ -11,7 +11,8 @@ First version.
 ### Added
 
 - Camera screen: live viewfinder with the current look applied, look name and position.
-- Keys `4` exit (hold), `5` previous look, `6` take a photo, `7` next look, `8` surprise look.
+- Keys `4` gallery, `5`/`7` previous/next look, `6` take a photo, `8` surprise look; hold `ESC` to exit.
+- Gallery of the photos taken, newest first, browsed with `5`/`7`.
 - 2 MP photos (1640 × 1232, full sensor field) saved as JPEG with the look in
   `~/Pictures/KeyringCam`, without blocking the screen.
 - Five built-in looks: Warm Afternoon, Cool Morning, Mono, Faded Print, Pop.

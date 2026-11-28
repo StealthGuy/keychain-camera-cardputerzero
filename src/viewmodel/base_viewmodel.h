@@ -21,6 +21,9 @@
 #include "camera/latest_frame.h"
 #include "looks/look_library.h"
 #include "ui/camera_model.h"
+#include "ui/gallery.h"
+
+#include <filesystem>
 
 namespace viewmodel {
 
@@ -65,11 +68,24 @@ public:
     bool photo_in_progress() const;
     void wait_for_photo();  // blocks until a photo in progress is finished
     void set_viewfinder(keyringcam::camera::LatestFrame* frames);  // nullptr: no live image
+
+    // The five keys 4 to 8 under the screen, and a short ESC.
+    // Camera:  gallery, previous look, shutter, next look, surprise; ESC does nothing.
+    // Gallery: camera, newer photo, camera, older photo, nothing; ESC goes back to the camera.
+    enum class NavKey { Mode, Left, Shutter, Right, Extra };
+    void press(NavKey key);
+    void back();
+
+    void set_photos_folder(std::filesystem::path folder);
+    lv_subject_t* gallery_position_subject();
+    const std::filesystem::path* gallery_photo() const;  // nullptr when there is none
     keyringcam::camera::LatestFrame* viewfinder() const;
 
 private:
     void publish_all();
     void publish_camera();
+    void publish_gallery();
+    void show_page(model::AppPage page);
 
     model::BaseModel model_;
     reactive::StringSubject<32> title_subject_;
@@ -82,6 +98,9 @@ private:
     PhotoHandler photo_handler_;
     PhotoResult pending_photo_;
     keyringcam::camera::LatestFrame* viewfinder_ = nullptr;
+    keyringcam::ui::Gallery gallery_;
+    std::filesystem::path photos_folder_;
+    reactive::StringSubject<16> gallery_position_subject_;
     std::mt19937 rng_{std::random_device{}()};
     reactive::StringSubject<48> look_name_subject_;
     reactive::StringSubject<16> look_position_subject_;

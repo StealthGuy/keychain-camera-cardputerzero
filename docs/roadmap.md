@@ -16,12 +16,13 @@ described it. Hardware steps were also checked by contract tests on a CardputerZ
 | 7 | Camera screen | Natural first, looks wrap around, surprise among real looks, one shot at a time, readable theme in both modes |
 | 8 | Save photos | BT.601 colour conversion, the look applied, a readable JPEG, names that never overwrite |
 | 9 | Package and store listing | Only the app's files in the `.deb`; the store validator passes |
+| 10 | Gallery | Newest first, JPEG files only; previews decoded at 1/8 scale; keys 4 to 8 and ESC do the right thing on each page |
 
 ## Ideas for later
 
 Not planned yet; each one would need an issue and a discussion first.
 
-- A small gallery to look at the last photos.
+- Deleting a photo from the gallery.
 - Tetrahedral interpolation, if real looks show a difference.
 
 Adding a feature means keeping the app small: something else may have to go.

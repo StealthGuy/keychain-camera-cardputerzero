@@ -60,8 +60,8 @@ ssh pi@<device-ip> 'KEYRINGCAM_LOOKS_DIR=/tmp/looks /tmp/keyringcam_tests && /tm
 ```
 
 The unit tests need the built-in looks, hence `KEYRINGCAM_LOOKS_DIR`. To check the whole app on the
-device without a keyboard, run it with `KEYRINGCAM_SCREENSHOT_AND_QUIT=1` (and optionally
-`KEYRINGCAM_SCREENSHOT_SHOOT=1` to take a photo first).
+device without a keyboard, run it with `KEYRINGCAM_SCREENSHOT_AND_QUIT=1`, and `KEYRINGCAM_SCREENSHOT_KEYS` to press keys
+first: `6` takes a photo (the screenshot waits until it is saved), `4` opens the gallery.
 
 To look at a real photo, add `KEYRINGCAM_SAVE_STILL=/tmp/still.yuv` before
 `keyringcam_device_tests`. Then convert it on your PC with
@@ -90,8 +90,8 @@ Never weaken or delete a test to make a change pass.
 To capture the simulator screen (for example for documentation), run
 `SDL_RENDER_VSYNC=0 KEYRINGCAM_SCREENSHOT_AND_QUIT=1 ./build/linux-x86-64/Debug/keyringcam`
 (without `SDL_RENDER_VSYNC=0` the capture can wait forever while the PC screen is off or locked). It saves a 320×170 PNG
-to `~/Pictures/Screenshots` and exits. Add `KEYRINGCAM_SCREENSHOT_NEXT=<n>` to move `n` looks
-forward first. The store screenshots in `docs/assets/screenshots/` are made this way.
+to `~/Pictures/Screenshots` and exits. Add `KEYRINGCAM_SCREENSHOT_KEYS=<keys>` to press keys 4 to 8 first,
+for example `77` for two looks forward or `47` for the second photo in the gallery. The store screenshots in `docs/assets/screenshots/` are made this way.
 
 Run clang-tidy as part of the build:
 
