@@ -4,10 +4,11 @@
   "version": "0.1.0",
   "description": "Retro keyring-style camera for CardputerZero with surprise film looks",
   "store": {
-    "summary": "TODO: one line about your app (placeholders are auto-rejected)",
-    "description": "TODO: a longer description for the store detail page. Every TODO field in this store section must be replaced before publishing — the store validator rejects unedited template metadata.",
+    "summary": "Tiny rainbow camera: 2 MP photos, film looks and a surprise button",
+    "description": "Keyring Cam turns the CardputerZero into a tiny keychain-style camera. Pick a look with 5 and 7, press 8 for a surprise look, and 6 to take a photo. Photos are saved as 2 MP JPEGs with the look applied in ~/Pictures/KeyringCam. Five looks are built in (Warm Afternoon, Cool Morning, Mono, Faded Print, Pop); drop your own 3D .cube files into ~/.config/keyringcam/looks to add more. No network, no account: everything stays on the device.",
     "categories": [
-      "TODO: pick 1-2 real categories from docs/APP_BUILDER_JSON.md"
+      "Media",
+      "Creative & Office"
     ],
     "screenshots": [
       "docs/assets/screenshots/keyringcam-natural-light.png",
@@ -16,21 +17,29 @@
       "docs/assets/screenshots/keyringcam-pop-dark.png"
     ],
     "icon": "assets/images/keyringcam_256.png",
-    "license": "TODO: an SPDX id, e.g. MIT",
+    "license": "MIT",
     "source_repo": "TODO: your public source repository URL",
     "author": {
       "github": "TODO-your-github-login",
       "display_name": "TODO: Your Name"
     },
-    "share_code": "TODO",
+    "share_code": "KRCM",
     "permissions": {
-      "camera": false,
+      "camera": true,
       "microphone": false,
       "imu": false,
       "network": false,
       "additional_hardware": false,
       "background_service": false,
       "external_display": false
+    },
+    "locales": {
+      "zh-CN": {
+        "summary": "彩虹小相机：200 万像素照片、胶片风格滤镜和惊喜按钮"
+      },
+      "ja": {
+        "summary": "虹色の小さなカメラ：200万画素の写真、フィルム風ルック、サプライズボタン"
+      }
     }
   }
 }

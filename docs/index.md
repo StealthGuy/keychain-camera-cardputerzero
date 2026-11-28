@@ -13,15 +13,14 @@ things, and each of them is covered by tests:
 - **Surprise me**: one key draws a random look.
 - **Bring your own looks**: any 3D `.cube` file you add joins the draw.
 
-!!! warning "Early development"
-    Keyring Cam is not a usable camera yet. Today [reading and applying `.cube` looks](looks.md) is done and tested.
-    The [roadmap](roadmap.md) shows what comes next.
+![Keyring Cam with the Warm Afternoon look](assets/screenshots/keyringcam-warm-light.png)
 
 ## Where to go next
 
 | I want to… | Read |
 | --- | --- |
-| Build it and try the simulator | [Install](install.md) |
+| Learn the keys | [Using Keyring Cam](usage.md) |
+| Install it or try the simulator | [Install](install.md) |
 | Make or convert my own looks | [Looks](looks.md) |
 | Understand the colours and the technical choices | [Design](design.md) |
 | Help build it | [Contributing](contributing.md) |

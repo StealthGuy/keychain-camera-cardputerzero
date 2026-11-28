@@ -18,10 +18,25 @@ actions at the bottom. Everything works from the keyboard.
 The first look is always **Natural**, the photo without any look. The number under the name shows
 where you are, for example `2/6`.
 
-!!! warning "Not a working camera yet"
-    The viewfinder shows a generated test scene, marked **SIMULATION**, with the chosen look
-    applied. The live camera image (roadmap step 6c) and saving photos (step 8) come next.
-    Until then the shutter answers "No camera available" instead of pretending.
+The screen stays quiet. The line under the look only appears when there is something to say:
+
+| You see | It means |
+| --- | --- |
+| `…` | A photo is being taken; looks are locked until it is saved |
+| `Saved` | The photo is in `~/Pictures/KeyringCam` |
+| `Not saved` | The photo could not be written (for example, the card is full) |
+| `Camera error` | The camera did not deliver a photo in time |
+| `No camera` | There is no camera, as in the desktop simulator |
+| `No looks` | Surprise needs at least one look besides Natural |
+
+## Photos
+
+Photos are 1640 × 1232 JPEGs with the look already applied, named after the time they were
+taken, for example `KC_20261128_150239.jpg`. Copy them to a computer with `scp`, a USB cable or
+the Files app.
+
+In the desktop simulator there is no camera: the viewfinder shows a generated scene marked
+**SIMULATION**, so you can still try the looks.
 
 ## Light and dark
 

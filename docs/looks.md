@@ -4,10 +4,8 @@ A **look** is a colour style applied to your photos. Keyring Cam stores every lo
 table in the `.cube` text format. DaVinci Resolve, many photo editors and most free "film LUT" packs
 use this format.
 
-!!! info "Status"
-    Reading `.cube` files, loading them from folders, applying them and the surprise draw are done
-    and covered by unit tests. The app does not use any of this on screen yet: the camera comes next
-    on the [roadmap](roadmap.md).
+!!! tip "Add your own"
+    Copy any 3D `.cube` file to `~/.config/keyringcam/looks/` and restart Keyring Cam.
 
 ## What a `.cube` file looks like
 
@@ -79,9 +77,8 @@ name says (for example, that Mono really is grey). CI checks that the files matc
 
 ## How looks are found
 
-Keyring Cam reads looks from a list of folders: first its built-in looks, then your own folder. The
-exact folder locations are set when the camera screens are built (step 7 of the
-[roadmap](roadmap.md)). The loading rules are done and tested:
+Keyring Cam reads its built-in looks (`/usr/share/keyringcam/looks` on the device), then your own
+folder, `~/.config/keyringcam/looks` (or `$XDG_CONFIG_HOME/keyringcam/looks`). The rules:
 
 - every file ending in `.cube` (in any case: `.CUBE` works too) directly inside a folder is a look;
   subfolders are not searched;

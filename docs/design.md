@@ -66,6 +66,14 @@ libcamera hands back a few **startup frames**, taken while exposure and white ba
 settling. They are marked as such and are not photos yet. The driver simply asks again until a
 settled frame arrives, and the session's deadline still limits the wait.
 
+### The screen never waits for the camera
+
+Viewfinder frames arrive on the camera's thread. Each one is copied into a one-frame mailbox
+(`LatestFrame`); the screen picks up the newest one about 30 times a second. A photo is taken on a
+worker thread, and the screen checks for its result on the same timer, so the interface keeps
+responding while a photo is taken and saved. Closing the app waits for a photo in progress before
+the camera is released.
+
 ### The viewfinder uses a precomputed table
 
 The screen shows 16-bit RGB565 colours, so there are only 65,536 colours it can display. When a look

@@ -55,9 +55,13 @@ Device builds compile the same unit tests for ARM, plus contract tests that driv
 ```bash
 cmake --preset cp0-cross -DKEYRINGCAM_BUILD_TESTS=ON
 cmake --build --preset cp0-cross-rel --target keyringcam_tests keyringcam_device_tests
-scp build/cp0-cross/tests/Release/keyringcam_*tests pi@<device-ip>:/tmp/
-ssh pi@<device-ip> '/tmp/keyringcam_tests && /tmp/keyringcam_device_tests'
+scp -r build/cp0-cross/tests/Release/keyringcam_*tests assets/looks pi@<device-ip>:/tmp/
+ssh pi@<device-ip> 'KEYRINGCAM_LOOKS_DIR=/tmp/looks /tmp/keyringcam_tests && /tmp/keyringcam_device_tests'
 ```
+
+The unit tests need the built-in looks, hence `KEYRINGCAM_LOOKS_DIR`. To check the whole app on the
+device without a keyboard, run it with `KEYRINGCAM_SCREENSHOT_AND_QUIT=1` (and optionally
+`KEYRINGCAM_SCREENSHOT_SHOOT=1` to take a photo first).
 
 To look at a real photo, add `KEYRINGCAM_SAVE_STILL=/tmp/still.yuv` before
 `keyringcam_device_tests`. Then convert it on your PC with

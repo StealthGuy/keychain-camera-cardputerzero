@@ -1,7 +1,7 @@
 # Install
 
-Keyring Cam is not in the CardputerZero App Store yet. Until the first release, build it from
-source.
+Once published, install Keyring Cam from the CardputerZero App Store (share code `KRCM`).
+You can also build it from source.
 
 ## Desktop simulator
 
@@ -23,16 +23,11 @@ bottom bar, `ESC` goes back.
 
 ## On the CardputerZero
 
-!!! note "Partly verified"
-    The cross build compiles (`cmake --preset cp0-cross` and `cmake --build --preset cp0-cross-rel`).
-    Creating the package, installing it and running it on a CardputerZero have not been tried yet.
-    This page will be updated once they have.
-
 The device build cross-compiles on your PC and produces a Debian package:
 
 ```bash
 sudo apt install crossbuild-essential-arm64   # once
-cmake --workflow --preset cp0-cross-package   # creates dist/KeyringCam_<version>_rev1_arm64.deb
+cmake --workflow --preset cp0-cross-package   # creates dist/KeyringCam_0.1.0_rev1_arm64.deb
 ```
 
 Copy the package to the CardputerZero and install it:
@@ -44,4 +39,6 @@ REMOTE_USER=pi REMOTE_HOST=<device-ip> ./deploy.sh   # copies the newest package
 sudo apt install ./KeyringCam_<version>_rev1_arm64.deb
 ```
 
-Keyring Cam then appears in the launcher. To remove it, run `sudo apt remove keyringcam`.
+Keyring Cam then appears in the launcher. The package depends on `libcamera0.7` and
+`libcamera-ipa`, which the CardputerZero image already has. To remove it, run
+`sudo apt remove keyringcam`; your photos and looks in your home folder stay.

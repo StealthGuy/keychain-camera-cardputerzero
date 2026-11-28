@@ -1,0 +1,68 @@
+# Application Store publish record
+
+Keep this file up to date when package metadata, listing copy, assets or submission status
+change. Portal: <https://dev.cardputer.cc/#/upload>, or `czdev publish` from
+[CardputerZero AppBuilder](https://github.com/CardputerZero/AppBuilder).
+
+## Before publishing: fill in your identity
+
+These fields are left as `TODO` on purpose: they identify you, so only you can set them.
+The store rejects any `TODO`.
+
+| Where | Field | Value |
+| --- | --- | --- |
+| `cmake/cm0-package.cmake` | `APP_MAINTAINER` | `Your Name <you@example.com>` (shown in the `.deb`) |
+| `app-builder.json` | `store.author.github` | your GitHub login |
+| `app-builder.json` | `store.author.display_name` | the name shown in the store |
+| `app-builder.json` | `store.source_repo` | the public URL of this repository |
+| `README.md` | clone URL in Quick start | the same URL |
+
+Then rebuild and validate:
+
+```bash
+cmake --workflow --preset cp0-cross-package
+cmake -DPACKAGE_FILE=dist/KeyringCam_0.1.0_rev1_arm64.deb \
+  -P .agents/skills/cardputerzero-package-release/scripts/validate_app_builder.cmake
+```
+
+## Package
+
+- Debian package: `dist/KeyringCam_0.1.0_rev1_arm64.deb` (built by `cp0-cross-package`)
+- Package: `keyringcam`
+- Version: `0.1.0-rev1`
+- Architecture: `arm64`
+- Maintainer: TODO (see above)
+- APPLaunch entry: `/usr/share/APPLaunch/applications/keyringcam.desktop`
+- Executable: `/usr/bin/keyringcam`
+
+## Listing (from `app-builder.json`)
+
+- Name: Keyring Cam
+- Summary: Tiny rainbow camera: 2 MP photos, film looks and a surprise button
+- Categories: Media, Creative & Office
+- Share code: `KRCM` (checked unused in the store registry on 2026-11-28)
+- Licence: MIT
+- Permissions: camera only
+
+## Assets
+
+- Store icon (256 × 256): `assets/images/keyringcam_256.png`
+- Launcher icons in the `.deb`: `keyringcam.png`, `keyringcam_80.png`, `keyringcam_100.png`
+- Screenshots (320 × 170): `docs/assets/screenshots/keyringcam-{natural-light,warm-light,mono-dark,pop-dark}.png`
+
+## Preflight
+
+- [x] `.deb` builds and contains only the app, its looks, icons, font and licences
+- [x] Control fields: Package, Version, Architecture, Maintainer
+- [x] APPLaunch `.desktop`, executable and PNG icon are inside the package
+- [x] Four clean 320 × 170 screenshots
+- [x] No credentials, tokens or private server details in the repository
+- [ ] Identity fields above filled in and the package rebuilt
+- [ ] Repository pushed to GitHub and CI green (CI has not run yet: no remote so far)
+- [ ] Short video of the app running on a real CardputerZero (the store asks for it on a
+      first release, in the pull-request comments)
+- [ ] You approved the submission
+
+## Submission result
+
+- Status: `not submitted`
