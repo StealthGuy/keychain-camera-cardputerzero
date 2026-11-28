@@ -500,6 +500,7 @@ target_link_libraries(${PROJECT_NAME}_view
         ${PROJECT_NAME}_reactive
         ${PROJECT_NAME}_platform
         ${PROJECT_NAME}_ui_model
+        ${PROJECT_NAME}_camera
 )
 
 # ====================================================
@@ -529,6 +530,7 @@ target_link_libraries(${PROJECT_NAME}_viewmodel
         ${PROJECT_NAME}_model
         ${PROJECT_NAME}_platform
         ${PROJECT_NAME}_ui_model
+        ${PROJECT_NAME}_camera
 )
 
 
@@ -685,6 +687,7 @@ target_link_libraries(${PROJECT_NAME}_photo
 keyringcam_strict(${PROJECT_NAME}_photo)
 add_library(${PROJECT_NAME}_camera STATIC
     src/camera/camera_session.cpp
+    src/camera/latest_frame.cpp
 )
 target_include_directories(${PROJECT_NAME}_camera
     PUBLIC
@@ -718,6 +721,12 @@ if(NOT USE_DESKTOP)
             CM0::LibcameraBase
     )
     keyringcam_strict(${PROJECT_NAME}_camera_libcamera)
+endif()
+
+# The app links the photo pipeline, and the real camera on the device (src/app/camera_link.cpp).
+target_link_libraries(${PROJECT_NAME}_core PRIVATE ${PROJECT_NAME}_photo)
+if(NOT USE_DESKTOP)
+    target_link_libraries(${PROJECT_NAME}_core PRIVATE ${PROJECT_NAME}_camera_libcamera)
 endif()
 
 option(KEYRINGCAM_BUILD_TESTS "Build the Keyring Cam tests (device builds also get the camera contract tests)" ON)

@@ -16,11 +16,13 @@
 #include <variant>
 
 #include "camera/camera_session.h"
+#include "camera/latest_frame.h"
 #include "camera/libcamera_backend.h"
 
 using keyringcam::camera::CameraSession;
 using keyringcam::camera::DEFAULT_CONFIG;
 using keyringcam::camera::Frame;
+using keyringcam::camera::LatestFrame;
 using keyringcam::camera::make_libcamera_backend;
 using keyringcam::camera::SessionState;
 using keyringcam::camera::StillResult;
@@ -104,7 +106,7 @@ TEST_CASE("stop is safe in every state and can be repeated") {
 
   const auto running = make_libcamera_backend();
   REQUIRE_FALSE(running->configure(DEFAULT_CONFIG).has_value());
-  REQUIRE_FALSE(running->start().has_value());
+  REQUIRE_FALSE(running->start({}).has_value());
   running->stop();
   running->stop();
 }
@@ -114,7 +116,7 @@ TEST_CASE("requests are refused before start and after stop") {
   CHECK(backend->request_still([](const StillResult&) {}).has_value());
   REQUIRE_FALSE(backend->configure(DEFAULT_CONFIG).has_value());
   CHECK(backend->request_still([](const StillResult&) {}).has_value());
-  REQUIRE_FALSE(backend->start().has_value());
+  REQUIRE_FALSE(backend->start({}).has_value());
   backend->stop();
   CHECK(backend->request_still([](const StillResult&) {}).has_value());
 }
@@ -122,7 +124,7 @@ TEST_CASE("requests are refused before start and after stop") {
 TEST_CASE("no callback runs once stop has returned") {
   const auto backend = make_libcamera_backend();
   REQUIRE_FALSE(backend->configure(DEFAULT_CONFIG).has_value());
-  REQUIRE_FALSE(backend->start().has_value());
+  REQUIRE_FALSE(backend->start({}).has_value());
   auto calls = std::make_shared<std::atomic<int>>(0);
   REQUIRE_FALSE(backend->request_still([calls](const StillResult&) { ++*calls; }).has_value());
 
@@ -131,4 +133,65 @@ TEST_CASE("no callback runs once stop has returned") {
   std::this_thread::sleep_for(milliseconds(500));
 
   CHECK(calls->load() == after_stop);
+}
+
+namespace {
+
+constexpr std::size_t PREVIEW_BYTES = 144 * 108 * 2;
+
+// Waits until `count` reaches `wanted` or two seconds pass.
+bool wait_for(const std::atomic<int>& count, int wanted) {
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+  while (count.load() < wanted && std::chrono::steady_clock::now() < deadline) {
+    std::this_thread::sleep_for(milliseconds(10));
+  }
+  return count.load() >= wanted;
+}
+
+}  // namespace
+
+TEST_CASE("viewfinder frames stream at the configured size as packed RGB565") {
+  auto frames = std::make_shared<std::atomic<int>>(0);
+  auto latest = std::make_shared<LatestFrame>();
+  CameraSession session(make_libcamera_backend(), DEFAULT_CONFIG);
+  REQUIRE_FALSE(session
+                    .start([frames, latest](const Frame& frame) {
+                      latest->put(frame);
+                      ++*frames;
+                    })
+                    .has_value());
+
+  REQUIRE(wait_for(*frames, 10));
+  Frame frame;
+  REQUIRE(latest->take(frame));
+  CHECK(frame.size.width == 144);
+  CHECK(frame.size.height == 108);
+  CHECK(frame.bytes.size() == PREVIEW_BYTES);
+}
+
+TEST_CASE("stills work while the viewfinder streams, and it keeps streaming") {
+  auto frames = std::make_shared<std::atomic<int>>(0);
+  CameraSession session(make_libcamera_backend(), DEFAULT_CONFIG);
+  REQUIRE_FALSE(session.start([frames](const Frame&) { ++*frames; }).has_value());
+  REQUIRE(wait_for(*frames, 5));
+
+  const StillResult result = session.capture_still(STILL_TIMEOUT);
+  CHECK_MESSAGE(std::holds_alternative<Frame>(result), error_of(result));
+
+  const int after_still = frames->load();
+  CHECK(wait_for(*frames, after_still + 5));
+}
+
+TEST_CASE("no viewfinder frame arrives once stop has returned") {
+  auto frames        = std::make_shared<std::atomic<int>>(0);
+  const auto backend = make_libcamera_backend();
+  REQUIRE_FALSE(backend->configure(DEFAULT_CONFIG).has_value());
+  REQUIRE_FALSE(backend->start([frames](const Frame&) { ++*frames; }).has_value());
+  REQUIRE(wait_for(*frames, 3));
+
+  backend->stop();
+  const int after_stop = frames->load();
+  std::this_thread::sleep_for(milliseconds(300));
+
+  CHECK(frames->load() == after_stop);
 }

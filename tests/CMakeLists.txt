@@ -13,6 +13,7 @@ include("${doctest_SOURCE_DIR}/scripts/cmake/doctest.cmake")
 add_executable(${PROJECT_NAME}_tests
     test_main.cpp
     camera/test_camera_session.cpp
+    camera/test_latest_frame.cpp
     looks/test_apply_lut.cpp
     looks/test_builtin_looks.cpp
     looks/test_colour.cpp
@@ -54,6 +55,7 @@ if(CMAKE_CROSSCOMPILING)
     target_link_libraries(${PROJECT_NAME}_device_tests
         PRIVATE
             ${PROJECT_NAME}_camera_libcamera
+            ${PROJECT_NAME}_camera
             doctest::doctest
     )
     keyringcam_strict(${PROJECT_NAME}_device_tests)

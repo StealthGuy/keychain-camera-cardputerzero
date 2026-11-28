@@ -8,6 +8,7 @@
 
 #include "application_config.h"
 #include "asset_manager.h"
+#include "camera_link.h"
 #include "help_popup.h"
 #include "logger.h"
 #include "linux_input.h"
@@ -359,6 +360,7 @@ int Application::run() {
     ScreenManager screen_manager(view_model, assets);
     screen_manager.start();
     ShortcutController shortcuts(view_model, assets);
+    CameraLink camera(view_model);
 
     DarkModePersistence dark_mode_persistence{user_config_path, view_model.is_dark_mode()};
     auto* dark_mode_observer = lv_subject_add_observer(view_model.dark_mode_subject(),
@@ -366,18 +368,20 @@ int Application::run() {
                                                         &dark_mode_persistence);
 
     bool running = true;
-#if USE_DESKTOP
-    // Development aid: KEYRINGCAM_SCREENSHOT_AND_QUIT=1 saves one screenshot of the first
-    // screen to ~/Pictures/Screenshots once it has settled, then exits.
+    // Development aid: KEYRINGCAM_SCREENSHOT_AND_QUIT=1 saves one screenshot to
+    // ~/Pictures/Screenshots once the screen has settled, then exits.
+    // KEYRINGCAM_SCREENSHOT_NEXT=<n> moves n looks forward first;
+    // KEYRINGCAM_SCREENSHOT_SHOOT=1 takes a photo and waits for it before the screenshot.
     const bool screenshot_and_quit = std::getenv("KEYRINGCAM_SCREENSHOT_AND_QUIT") != nullptr;
-    // KEYRINGCAM_SCREENSHOT_NEXT=<n> moves n looks forward first, to capture a look.
     if (const char* steps = std::getenv("KEYRINGCAM_SCREENSHOT_NEXT"); screenshot_and_quit && steps) {
         for (int i = std::atoi(steps); i > 0; --i) {
             view_model.next_look();
         }
     }
-    int loops_until_screenshot = 100;  // about half a second at 5 ms per loop
-#endif
+    if (screenshot_and_quit && std::getenv("KEYRINGCAM_SCREENSHOT_SHOOT") != nullptr) {
+        view_model.take_photo();
+    }
+    int loops_until_screenshot = 200;  // about a second at 5 ms per loop
     auto* quit_observer = lv_subject_add_observer(view_model.quit_requested_subject(),
                                                   quit_requested_observer,
                                                   &running);
@@ -391,8 +395,7 @@ int Application::run() {
     ) {
         lv_timer_handler();
         lv_delay_ms(5);
-#if USE_DESKTOP
-        if (screenshot_and_quit && --loops_until_screenshot == 0) {
+        if (screenshot_and_quit && --loops_until_screenshot <= 0 && !view_model.photo_in_progress()) {
             const auto result = platform::screenshot::capture_active_screen();
             if (result.success) {
                 LOG_INFO("screenshot saved: {}", result.path);
@@ -401,7 +404,6 @@ int Application::run() {
             }
             running = false;
         }
-#endif
     }
 
     if (quit_observer) {

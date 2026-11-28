@@ -28,14 +28,14 @@ CameraSession::CameraSession(std::unique_ptr<CameraBackend> backend, CameraConfi
 
 CameraSession::~CameraSession() { stop(); }
 
-std::optional<std::string> CameraSession::start() {
+std::optional<std::string> CameraSession::start(CameraBackend::PreviewCallback on_preview) {
   if (state_ != SessionState::IDLE) {
     return std::string("the camera can only be started once");
   }
   if (auto error = backend_->configure(config_)) {
     return fail_("camera configuration failed: " + *error);
   }
-  if (auto error = backend_->start()) {
+  if (auto error = backend_->start(std::move(on_preview))) {
     return fail_("camera start failed: " + *error);
   }
   state_ = SessionState::RUNNING;

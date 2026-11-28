@@ -9,6 +9,7 @@
 #include <cstring>
 #include <mutex>
 #include <utility>
+#include <vector>
 
 namespace keyringcam::camera {
 namespace {
@@ -102,14 +103,17 @@ class LibcameraBackend : public CameraBackend {
                              " buffers: " + errno_text(ret));
       }
     }
-    still_stream_ = still.stream();
-    still_size_   = still.size;
-    still_stride_ = still.stride;
+    still_stream_   = still.stream();
+    still_size_     = still.size;
+    still_stride_   = still.stride;
+    preview_stream_ = preview.stream();
+    preview_size_   = preview.size;
+    preview_stride_ = preview.stride;
     camera_->requestCompleted.connect(this, &LibcameraBackend::on_request_completed_);
     return std::nullopt;
   }
 
-  std::optional<std::string> start() override {
+  std::optional<std::string> start(PreviewCallback on_preview) override {
     if (!allocator_ || started_ || stopped_) {
       return std::string("the camera is not configured");
     }
@@ -118,6 +122,19 @@ class LibcameraBackend : public CameraBackend {
     }
     const std::scoped_lock lock(mutex_);
     started_ = true;
+    if (!on_preview) {
+      return std::nullopt;  // stills only: the viewfinder stream stays idle
+    }
+    on_preview_ = std::move(on_preview);
+    // One request per viewfinder buffer, requeued as each frame completes.
+    for (const auto& buffer : allocator_->buffers(preview_stream_)) {
+      std::unique_ptr<libcamera::Request> request = camera_->createRequest();
+      if (!request || request->addBuffer(preview_stream_, buffer.get()) < 0 ||
+          camera_->queueRequest(request.get()) < 0) {
+        return std::string("cannot start the viewfinder");
+      }
+      preview_requests_.push_back(std::move(request));
+    }
     return std::nullopt;
   }
 
@@ -164,6 +181,8 @@ class LibcameraBackend : public CameraBackend {
       camera_->stop();
       started_ = false;
     }
+    preview_requests_.clear();
+    on_preview_ = nullptr;
     if (camera_) {
       camera_->requestCompleted.disconnect(this);
     }
@@ -194,6 +213,10 @@ class LibcameraBackend : public CameraBackend {
   }
 
   void on_request_completed_(libcamera::Request* request) {
+    if (request != still_request_.get()) {
+      on_preview_completed_(request);
+      return;
+    }
     StillCallback done;
     {
       const std::scoped_lock lock(mutex_);
@@ -216,6 +239,57 @@ class LibcameraBackend : public CameraBackend {
       in_callback_ = false;
     }
     callback_done_.notify_all();
+  }
+
+  // Runs on libcamera's thread. Startup frames are shown too: they are only a little off in
+  // exposure, which is fine for a viewfinder.
+  void on_preview_completed_(libcamera::Request* request) {
+    {
+      const std::scoped_lock lock(mutex_);
+      if (stopping_) {
+        return;
+      }
+      in_callback_ = true;
+    }
+    if (read_preview_(*request)) {
+      on_preview_(preview_frame_);
+    }
+    {
+      const std::scoped_lock lock(mutex_);
+      in_callback_ = false;
+      if (!stopping_) {
+        request->reuse(libcamera::Request::ReuseBuffers);
+        camera_->queueRequest(request);
+      }
+    }
+    callback_done_.notify_all();
+  }
+
+  // Copies the RGB565 viewfinder image into preview_frame_ without row padding.
+  bool read_preview_(const libcamera::Request& request) {
+    const libcamera::FrameBuffer* buffer = request.findBuffer(preview_stream_);
+    if (request.status() != libcamera::Request::RequestComplete || buffer == nullptr ||
+        buffer->metadata().status == libcamera::FrameMetadata::FrameError ||
+        buffer->metadata().status == libcamera::FrameMetadata::FrameCancelled) {
+      return false;
+    }
+    const libcamera::FrameBuffer::Plane& plane = buffer->planes()[0];
+    const MappedPlane mapped(plane.fd.get(), plane.offset, plane.length);
+    if (!mapped.valid()) {
+      return false;
+    }
+    const std::size_t row_bytes = static_cast<std::size_t>(preview_size_.width) * 2;
+    preview_frame_.size         = {
+        static_cast<int>(preview_size_.width),
+        static_cast<int>(preview_size_.height),
+    };
+    preview_frame_.bytes.resize(row_bytes * preview_size_.height);
+    for (std::size_t row = 0; row < preview_size_.height; ++row) {
+      std::memcpy(preview_frame_.bytes.data() + row * row_bytes,
+                  mapped.data() + row * preview_stride_,
+                  row_bytes);
+    }
+    return true;
   }
 
   // Copies the YUV420 still into a tightly packed I420 frame (no row padding).
@@ -280,7 +354,13 @@ class LibcameraBackend : public CameraBackend {
   std::unique_ptr<libcamera::CameraConfiguration> configuration_;
   std::unique_ptr<libcamera::FrameBufferAllocator> allocator_;
   std::unique_ptr<libcamera::Request> still_request_;
-  libcamera::Stream* still_stream_ = nullptr;
+  libcamera::Stream* still_stream_   = nullptr;
+  libcamera::Stream* preview_stream_ = nullptr;
+  libcamera::Size preview_size_;
+  unsigned preview_stride_ = 0;
+  std::vector<std::unique_ptr<libcamera::Request>> preview_requests_;
+  PreviewCallback on_preview_;  // set before streaming, cleared after stop: no lock needed
+  Frame preview_frame_;         // only touched on libcamera's thread
   libcamera::Size still_size_;
   unsigned still_stride_ = 0;
   bool acquired_         = false;

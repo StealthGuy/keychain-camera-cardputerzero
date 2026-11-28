@@ -39,6 +39,15 @@ struct FakeCameraScript {
   int stop_calls      = 0;
   std::optional<CameraConfig> configured_with;
   CameraBackend::StillCallback kept_callback;  // set in NEVER mode
+  CameraBackend::PreviewCallback preview;      // set by start()
+  bool stopped = false;
+
+  // Simulates a viewfinder frame; like a real camera, nothing arrives after stop().
+  void send_preview(const Frame& viewfinder_frame) const {
+    if (preview && !stopped) {
+      preview(viewfinder_frame);
+    }
+  }
 };
 
 class FakeCameraBackend : public CameraBackend {
@@ -57,8 +66,9 @@ class FakeCameraBackend : public CameraBackend {
     return script_->configure_error;
   }
 
-  std::optional<std::string> start() override {
+  std::optional<std::string> start(PreviewCallback on_preview) override {
     ++script_->start_calls;
+    script_->preview = std::move(on_preview);
     return script_->start_error;
   }
 
@@ -91,6 +101,7 @@ class FakeCameraBackend : public CameraBackend {
 
   void stop() noexcept override {
     ++script_->stop_calls;
+    script_->stopped = true;
     join_();
   }
 

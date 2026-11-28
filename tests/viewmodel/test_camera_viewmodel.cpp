@@ -5,13 +5,18 @@
 
 #include <doctest/doctest.h>
 
+#include <chrono>
+#include <future>
 #include <optional>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "base_viewmodel.h"
+#include "camera/latest_frame.h"
 #include "looks/look_library.h"
 #include "lvgl.h"
+#include "test_paths.h"
 
 using keyringcam::looks::load_looks;
 using keyringcam::looks::Look;
@@ -26,7 +31,7 @@ void ensure_lvgl() {
 }
 
 std::vector<Look> builtin_looks() {
-  auto library = load_looks({KEYRINGCAM_SOURCE_DIR "/assets/looks"});
+  auto library = load_looks({builtin_looks_dir()});
   REQUIRE(library.problems.empty());
   return std::move(library.looks);  // cool, faded, mono, pop, warm
 }
@@ -42,7 +47,7 @@ TEST_CASE("the camera screen starts on Natural, ready") {
 
   CHECK(text(vm.look_name_subject()) == "Natural");
   CHECK(text(vm.look_position_subject()) == "1/6");
-  CHECK(text(vm.camera_status_subject()) == "Ready");
+  CHECK(text(vm.camera_status_subject()).empty());  // nothing to say
   CHECK(lv_subject_get_int(vm.look_index_subject()) == 0);
   CHECK(vm.current_lut() == nullptr);
 }
@@ -75,7 +80,7 @@ TEST_CASE("surprise switches to a real look") {
   CHECK(lv_subject_get_int(vm.look_index_subject()) != 0);
   CHECK(vm.current_lut() != nullptr);
   CHECK(text(vm.look_name_subject()) != "Natural");
-  CHECK(text(vm.camera_status_subject()) == "Surprise!");
+  CHECK(text(vm.camera_status_subject()).empty());  // the new name says it all
 }
 
 TEST_CASE("surprise without looks says there is nothing to draw") {
@@ -86,7 +91,7 @@ TEST_CASE("surprise without looks says there is nothing to draw") {
   vm.surprise_look();
 
   CHECK(text(vm.look_name_subject()) == "Natural");
-  CHECK(text(vm.camera_status_subject()) == "No looks to draw");
+  CHECK(text(vm.camera_status_subject()) == "No looks");
 }
 
 TEST_CASE("without a camera the shutter says so instead of pretending") {
@@ -96,22 +101,90 @@ TEST_CASE("without a camera the shutter says so instead of pretending") {
 
   vm.take_photo();
 
-  CHECK(text(vm.camera_status_subject()) == "No camera available");
+  CHECK(text(vm.camera_status_subject()) == "No camera");
 }
 
-TEST_CASE("the shutter reports what the photo handler returns") {
+TEST_CASE("a photo is taken in the background and reported when it is done") {
   ensure_lvgl();
   BaseViewModel vm;
   vm.set_looks(builtin_looks());
+  vm.next_look();  // Cool Morning
+  std::promise<std::optional<std::string>> result;
+  int calls                                    = 0;
+  const keyringcam::looks::CubeLut* look_given = nullptr;
+  vm.set_photo_handler([&](const keyringcam::looks::CubeLut* look) {
+    ++calls;
+    look_given = look;
+    return result.get_future();
+  });
 
-  vm.set_photo_handler([] { return std::optional<std::string>("Card full"); });
   vm.take_photo();
-  CHECK(text(vm.camera_status_subject()) == "Card full");
+  CHECK(text(vm.camera_status_subject()) == "…");
+  REQUIRE(look_given != nullptr);
+  CHECK(look_given->title == "Cool Morning");
 
-  vm.set_photo_handler([] { return std::optional<std::string>(); });
-  vm.take_photo();
-  CHECK(text(vm.camera_status_subject()) == "Photo saved");
-
-  vm.next_look();  // a ready camera can still change look after shooting
+  vm.take_photo();  // still busy: ignored
+  vm.next_look();   // look locked while shooting
+  vm.poll();        // not finished yet
+  CHECK(calls == 1);
   CHECK(text(vm.look_name_subject()) == "Cool Morning");
+  CHECK(text(vm.camera_status_subject()) == "…");
+
+  result.set_value(std::nullopt);
+  vm.poll();
+  CHECK(text(vm.camera_status_subject()) == "Saved");
+  vm.next_look();  // ready again
+  CHECK(text(vm.look_name_subject()) == "Faded Print");
+}
+
+TEST_CASE("a failed photo shows its error") {
+  ensure_lvgl();
+  BaseViewModel vm;
+  vm.set_looks(builtin_looks());
+  vm.set_photo_handler([](const keyringcam::looks::CubeLut*) {
+    std::promise<std::optional<std::string>> failed;
+    failed.set_value(std::string("Card full"));
+    return failed.get_future();
+  });
+
+  vm.take_photo();
+  vm.poll();
+
+  CHECK(text(vm.camera_status_subject()) == "Card full");
+}
+
+TEST_CASE("polling without a photo in progress changes nothing") {
+  ensure_lvgl();
+  BaseViewModel vm;
+  vm.set_looks(builtin_looks());
+  vm.poll();
+  CHECK(text(vm.camera_status_subject()).empty());
+}
+
+TEST_CASE("waiting for a photo finishes it even if nobody polls") {
+  ensure_lvgl();
+  BaseViewModel vm;
+  vm.set_looks(builtin_looks());
+  vm.set_photo_handler([](const keyringcam::looks::CubeLut*) {
+    return std::async(std::launch::async, [] {
+      std::this_thread::sleep_for(std::chrono::milliseconds(30));
+      return std::optional<std::string>();
+    });
+  });
+
+  vm.take_photo();
+  CHECK(vm.photo_in_progress());
+  vm.wait_for_photo();
+
+  CHECK_FALSE(vm.photo_in_progress());
+  CHECK(text(vm.camera_status_subject()) == "Saved");
+}
+
+TEST_CASE("the viewfinder source is shared with the screen") {
+  ensure_lvgl();
+  BaseViewModel vm;
+  keyringcam::camera::LatestFrame frames;
+  CHECK(vm.viewfinder() == nullptr);
+  vm.set_viewfinder(&frames);
+  CHECK(vm.viewfinder() == &frames);
 }

@@ -10,6 +10,7 @@
 
 #include "looks/apply_lut.h"
 #include "looks/look_library.h"
+#include "test_paths.h"
 
 using keyringcam::looks::apply_lut;
 using keyringcam::looks::load_looks;
@@ -19,7 +20,7 @@ using keyringcam::looks::Rgb;
 
 namespace {
 
-LookLibrary builtin() { return load_looks({KEYRINGCAM_SOURCE_DIR "/assets/looks"}); }
+LookLibrary builtin() { return load_looks({builtin_looks_dir()}); }
 
 const Look* find(const LookLibrary& library, const std::string& id) {
   for (const Look& look : library.looks) {

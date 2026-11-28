@@ -12,11 +12,13 @@
 #include "lvgl.h"
 
 #include <functional>
+#include <future>
 #include <optional>
 #include <random>
 #include <string>
 #include <vector>
 
+#include "camera/latest_frame.h"
 #include "looks/look_library.h"
 #include "ui/camera_model.h"
 
@@ -43,8 +45,10 @@ public:
     void request_quit();
 
     // Camera screen
-    // Takes a photo; returns an error message, or nothing when the photo was saved.
-    using PhotoHandler = std::function<std::optional<std::string>()>;
+    // Starts taking a photo with `look` (nullptr for Natural) and returns its outcome: an
+    // error message, or nothing once the photo is saved.
+    using PhotoResult  = std::future<std::optional<std::string>>;
+    using PhotoHandler = std::function<PhotoResult(const keyringcam::looks::CubeLut* look)>;
 
     void set_looks(std::vector<keyringcam::looks::Look> looks);
     void set_photo_handler(PhotoHandler handler);
@@ -57,6 +61,11 @@ public:
     void previous_look();
     void surprise_look();
     void take_photo();
+    void poll();  // call regularly from the UI thread to finish a photo
+    bool photo_in_progress() const;
+    void wait_for_photo();  // blocks until a photo in progress is finished
+    void set_viewfinder(keyringcam::camera::LatestFrame* frames);  // nullptr: no live image
+    keyringcam::camera::LatestFrame* viewfinder() const;
 
 private:
     void publish_all();
@@ -71,6 +80,8 @@ private:
     std::vector<keyringcam::looks::Look> looks_;
     keyringcam::ui::CameraModel camera_{{}};
     PhotoHandler photo_handler_;
+    PhotoResult pending_photo_;
+    keyringcam::camera::LatestFrame* viewfinder_ = nullptr;
     std::mt19937 rng_{std::random_device{}()};
     reactive::StringSubject<48> look_name_subject_;
     reactive::StringSubject<16> look_position_subject_;

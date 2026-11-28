@@ -32,9 +32,10 @@ class CameraSession {
   CameraSession(CameraSession&&)                 = delete;
   CameraSession& operator=(CameraSession&&)      = delete;
 
-  // Configures and starts the camera. Only possible once, from IDLE. On failure the camera
-  // is released, the session is FAILED and the error is returned.
-  std::optional<std::string> start();
+  // Configures and starts the camera; viewfinder frames go to `on_preview` (may be empty) on
+  // the camera's thread until the camera is released. Only possible once, from IDLE. On
+  // failure the camera is released, the session is FAILED and the error is returned.
+  std::optional<std::string> start(CameraBackend::PreviewCallback on_preview = {});
 
   // Takes one still, waiting at most `timeout`. Only possible while RUNNING. If the camera
   // does not answer in time it is released and the session becomes FAILED. A capture error

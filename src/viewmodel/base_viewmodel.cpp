@@ -6,14 +6,17 @@
 
 #include "base_viewmodel.h"
 
+#include <chrono>
+
 namespace viewmodel {
 
 namespace {
-constexpr const char* kStatusReady          = "Ready";
-constexpr const char* kStatusSurprise       = "Surprise!";
-constexpr const char* kStatusNothingToDraw  = "No looks to draw";
-constexpr const char* kStatusNoCamera       = "No camera available";
-constexpr const char* kStatusPhotoSaved     = "Photo saved";
+// Kept short on purpose: the screen only speaks when there is something to say.
+constexpr const char* kStatusReady         = "";
+constexpr const char* kStatusShooting      = "…";
+constexpr const char* kStatusNothingToDraw = "No looks";
+constexpr const char* kStatusNoCamera      = "No camera";
+constexpr const char* kStatusPhotoSaved    = "Saved";
 
 int page_to_int(model::AppPage page) {
     return static_cast<int>(page);
@@ -129,7 +132,7 @@ void BaseViewModel::surprise_look() {
         camera_status_subject_.set(kStatusNothingToDraw);
         return;
     }
-    camera_status_subject_.set(kStatusSurprise);
+    camera_status_subject_.set(kStatusReady);
     publish_camera();
 }
 
@@ -137,10 +140,42 @@ void BaseViewModel::take_photo() {
     if (!camera_.begin_shot()) {
         return;
     }
-    std::optional<std::string> error =
-        photo_handler_ ? photo_handler_() : std::optional<std::string>(kStatusNoCamera);
+    if (!photo_handler_) {
+        camera_.finish_shot(std::string(kStatusNoCamera));
+        camera_status_subject_.set(kStatusNoCamera);
+        return;
+    }
+    camera_status_subject_.set(kStatusShooting);
+    pending_photo_ = photo_handler_(current_lut());
+}
+
+void BaseViewModel::poll() {
+    if (!pending_photo_.valid() ||
+        pending_photo_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
+        return;
+    }
+    std::optional<std::string> error = pending_photo_.get();
     camera_status_subject_.set(error ? error->c_str() : kStatusPhotoSaved);
     camera_.finish_shot(std::move(error));
+}
+
+bool BaseViewModel::photo_in_progress() const {
+    return pending_photo_.valid();
+}
+
+void BaseViewModel::wait_for_photo() {
+    if (pending_photo_.valid()) {
+        pending_photo_.wait();
+        poll();
+    }
+}
+
+void BaseViewModel::set_viewfinder(keyringcam::camera::LatestFrame* frames) {
+    viewfinder_ = frames;
+}
+
+keyringcam::camera::LatestFrame* BaseViewModel::viewfinder() const {
+    return viewfinder_;
 }
 
 void BaseViewModel::publish_camera() {

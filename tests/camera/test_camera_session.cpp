@@ -214,3 +214,15 @@ TEST_CASE("stopping a failed session keeps the failure") {
   rig.session.reset();
   CHECK(rig.script->stop_calls == 1);
 }
+
+TEST_CASE("viewfinder frames reach the preview callback") {
+  Rig rig;
+  rig.create();
+  int frames = 0;
+  REQUIRE_FALSE(rig.session->start([&frames](const Frame&) { ++frames; }).has_value());
+
+  rig.script->send_preview(Frame{{2, 1}, {0, 0, 0, 0}});
+  rig.script->send_preview(Frame{{2, 1}, {0, 0, 0, 0}});
+
+  CHECK(frames == 2);
+}
