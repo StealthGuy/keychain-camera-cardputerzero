@@ -72,7 +72,11 @@ cmake -DPACKAGE_FILE=dist/KeychainCamera_0.1.0_rev1_arm64.deb \
       CONTRIBUTING.md) pointed at something neutral if you prefer real photos
 - [ ] Open Keychain Camera once from the launcher, try the keys by hand and listen to the shutter
       (the device checks ran the app from SSH and cannot hear)
-- [ ] Repository pushed to GitHub and CI green (CI has not run yet: no remote so far)
+- [x] Repository pushed to <https://github.com/StealthGuy/keychain-camera-cardputerzero> and CI
+      green on all six jobs (2026-11-29); history checked free of personal data
+- [ ] On the CardputerZero, after the rename to `keychain-camera`: remove the old `keyringcam`
+      package, run the ARM and device tests, install `KeychainCamera_0.1.0_rev1_arm64.deb`, move
+      `~/Pictures/KeyringCam` to `~/Pictures/KeychainCamera`, and check the app again
 - [ ] Short video of the app running on a real CardputerZero (the store asks for it on a
       first release, in the pull-request comments)
 - [ ] You approved the submission
