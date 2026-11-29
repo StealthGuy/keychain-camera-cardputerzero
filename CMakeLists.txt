@@ -730,6 +730,27 @@ if(NOT USE_DESKTOP)
     keyringcam_strict(${PROJECT_NAME}_camera_libcamera)
 endif()
 
+# miniaudio (public domain / MIT-0) plays the shutter sound, as the CardputerZero guidance
+# recommends. Only its single source file is built, with PulseAudio (PipeWire on the device) and
+# ALSA, both loaded at run time, and without the decoders and encoders it does not need.
+FetchContent_Declare(
+    miniaudio
+    GIT_REPOSITORY https://github.com/mackron/miniaudio.git
+    GIT_TAG        0.11.26
+    GIT_SHALLOW    TRUE
+    SOURCE_SUBDIR  do-not-build-its-cmake-project
+)
+FetchContent_MakeAvailable(miniaudio)
+add_library(${PROJECT_NAME}_miniaudio STATIC ${miniaudio_SOURCE_DIR}/miniaudio.c)
+target_include_directories(${PROJECT_NAME}_miniaudio SYSTEM PUBLIC ${miniaudio_SOURCE_DIR})
+target_compile_definitions(${PROJECT_NAME}_miniaudio PUBLIC
+    MA_ENABLE_ONLY_SPECIFIC_BACKENDS MA_ENABLE_PULSEAUDIO MA_ENABLE_ALSA
+    MA_NO_FLAC MA_NO_MP3 MA_NO_ENCODING
+)
+find_package(Threads REQUIRED)
+target_link_libraries(${PROJECT_NAME}_miniaudio PUBLIC Threads::Threads ${CMAKE_DL_LIBS} m)
+target_link_libraries(${PROJECT_NAME}_core PRIVATE ${PROJECT_NAME}_miniaudio)
+
 # The app links the photo pipeline, and the real camera on the device (src/app/camera_link.cpp).
 target_link_libraries(${PROJECT_NAME}_core PRIVATE ${PROJECT_NAME}_photo)
 if(NOT USE_DESKTOP)

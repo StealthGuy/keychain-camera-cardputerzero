@@ -9,7 +9,7 @@ keys at the bottom. Everything works from the keyboard.
 | --- | --- | --- |
 | `4` | Open the gallery | Back to the camera |
 | `5` | Previous look | Newer photo |
-| `6` | Take a photo | Back to the camera |
+| `6` | Take a photo | Full screen |
 | `7` | Next look | Older photo |
 | `8` | Surprise me: a random look, never the one you have | Delete the photo: `8` again confirms |
 | `ESC` | Hold to exit | Back to the camera, or cancel a delete |
@@ -34,13 +34,18 @@ The screen stays quiet. The line under the look only appears when there is somet
 ## Gallery
 
 Press `4` to see your photos, newest first, where the viewfinder was. The number beside a photo
-shows where you are, for example `2/12`; `No photos` means none have been taken yet. Press `6`, `4`
-or `ESC` to go back and shoot.
+shows where you are, for example `2/12`; `No photos` means none have been taken yet. Press `4` or `ESC`
+to go back and shoot.
+
+Press `6` to see the whole photo on the full screen; `5` and `7` still move between photos, and
+any other key or `ESC` brings the gallery back.
 
 To delete a photo, press `8`: the number becomes `Click again to delete`. Press `8` again to delete it for good,
 or any other key or `ESC` to keep it. The gallery then shows the next older photo.
 
 ## Photos
+
+Each shot plays a short beep-beep-click, like a 2000s pocket camera.
 
 Photos are 1640 × 1232 JPEGs with the look already applied, named after the time they were
 taken, for example `KC_20261128_150239.jpg`. Copy them to a computer with `scp`, a USB cable or

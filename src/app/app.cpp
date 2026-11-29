@@ -9,6 +9,7 @@
 #include "application_config.h"
 #include "asset_manager.h"
 #include "camera_link.h"
+#include "shutter_sound.h"
 #include "help_popup.h"
 #include "logger.h"
 #include "linux_input.h"
@@ -99,6 +100,17 @@ std::filesystem::path user_looks_folder() {
         return variable[0] == 'X' ? root / "keyringcam" / "looks" : root / ".config" / "keyringcam" / "looks";
     }
     return {};
+}
+
+// The first asset root holding `name`, or `name` alone when none does (the caller then logs it).
+std::filesystem::path find_asset(const AssetManager& assets, const std::filesystem::path& name) {
+    for (const auto& root : assets.roots()) {
+        std::error_code error;
+        if (std::filesystem::is_regular_file(root / name, error)) {
+            return root / name;
+        }
+    }
+    return name;
 }
 
 // Built-in looks first, then the user's folder, whose looks replace built-ins with the same id.
@@ -315,7 +327,10 @@ int Application::run() {
         LOG_INFO("asset root: {}", root.string());
     }
 
+    // Before the view model, which plays it, so it outlives every shot.
+    ShutterSound shutter_sound(find_asset(assets, "sounds/shutter.wav"));
     viewmodel::BaseViewModel view_model;
+    view_model.set_shutter_sound([&shutter_sound] { shutter_sound.play(); });
     if (const auto looks_folder = user_looks_folder(); !looks_folder.empty()) {
         view_model.set_last_look_file(looks_folder.parent_path() / "last_look");
     }

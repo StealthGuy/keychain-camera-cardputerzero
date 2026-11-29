@@ -32,7 +32,7 @@ const std::array<lv_event_cb_t, 5> kPress = {{
 
 // What the keys show; an empty icon still works but is not drawn.
 constexpr std::array<const char*, 5> kCameraIcons  = {ICON_IMAGES, ICON_CARET_LEFT, ICON_CAMERA, ICON_CARET_RIGHT, ICON_SPARKLE};
-constexpr std::array<const char*, 5> kGalleryIcons = {ICON_CAMERA, ICON_CARET_LEFT, "", ICON_CARET_RIGHT, ICON_TRASH};
+constexpr std::array<const char*, 5> kGalleryIcons = {ICON_CAMERA, ICON_CARET_LEFT, ICON_FULL_SCREEN, ICON_CARET_RIGHT, ICON_TRASH};
 
 constexpr std::array<int32_t, 5> kNavButtonXOffsets = {30, 17, 2, -15, -30};
 

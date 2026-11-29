@@ -102,7 +102,7 @@ TEST_CASE("an empty gallery says so") {
   CHECK(vm.gallery_photo() == nullptr);
 }
 
-TEST_CASE("the shutter, key 4 and ESC go back to the camera without taking a photo") {
+TEST_CASE("key 4 and ESC go back to the camera, and no key takes a photo") {
   ensure_lvgl();
   const PhotoFolder folder(1);
   BaseViewModel vm;
@@ -115,12 +115,14 @@ TEST_CASE("the shutter, key 4 and ESC go back to the camera without taking a pho
     return done.get_future();
   });
 
-  for (const Key key : {Key::Shutter, Key::Mode}) {
-    vm.press(Key::Mode);
-    REQUIRE(vm.current_page() == AppPage::Gallery);
+  vm.press(Key::Mode);
+  REQUIRE(vm.current_page() == AppPage::Gallery);
+  for (const Key key :
+       {Key::Left, Key::Shutter, Key::Shutter, Key::Right, Key::Extra, Key::Extra}) {
     vm.press(key);
-    CHECK(vm.current_page() == AppPage::Camera);
   }
+  vm.press(Key::Mode);
+  CHECK(vm.current_page() == AppPage::Camera);
   vm.press(Key::Mode);
   vm.back();
   CHECK(vm.current_page() == AppPage::Camera);
@@ -226,4 +228,74 @@ TEST_CASE("an empty gallery has nothing to delete") {
   CHECK(text(vm.gallery_position_subject()) == "No photos");
   vm.press(Key::Extra);
   CHECK(text(vm.gallery_position_subject()) == "No photos");
+}
+
+namespace {
+
+bool fullscreen(BaseViewModel& vm) {
+  return lv_subject_get_int(vm.gallery_fullscreen_subject()) != 0;
+}
+
+}  // namespace
+
+TEST_CASE("in the gallery 6 shows the photo full screen") {
+  ensure_lvgl();
+  const PhotoFolder folder(3);
+  BaseViewModel vm;
+  vm.set_photos_folder(folder.path());
+  vm.press(Key::Mode);
+  REQUIRE_FALSE(fullscreen(vm));
+
+  vm.press(Key::Shutter);
+  CHECK(fullscreen(vm));
+  CHECK(vm.current_page() == AppPage::Gallery);
+
+  vm.press(Key::Right);  // 5 and 7 still move between photos
+  CHECK(fullscreen(vm));
+  CHECK(text(vm.gallery_position_subject()) == "2/3");
+  vm.press(Key::Left);
+  CHECK(text(vm.gallery_position_subject()) == "1/3");
+}
+
+TEST_CASE("any other key or ESC leaves full screen, and does nothing else") {
+  ensure_lvgl();
+  const PhotoFolder folder(2);
+  BaseViewModel vm;
+  vm.set_photos_folder(folder.path());
+  vm.press(Key::Mode);
+
+  for (const Key key : {Key::Shutter, Key::Mode, Key::Extra}) {
+    vm.press(Key::Shutter);
+    REQUIRE(fullscreen(vm));
+    vm.press(key);
+    CHECK_FALSE(fullscreen(vm));
+    CHECK(vm.current_page() == AppPage::Gallery);
+    CHECK(text(vm.gallery_position_subject()) == "1/2");  // no delete was asked
+  }
+  vm.press(Key::Shutter);
+  vm.back();
+  CHECK_FALSE(fullscreen(vm));
+  CHECK(vm.current_page() == AppPage::Gallery);
+}
+
+TEST_CASE("there is nothing to show full screen in an empty gallery") {
+  ensure_lvgl();
+  const PhotoFolder folder(0);
+  BaseViewModel vm;
+  vm.set_photos_folder(folder.path());
+  vm.press(Key::Mode);
+  vm.press(Key::Shutter);
+  CHECK_FALSE(fullscreen(vm));
+}
+
+TEST_CASE("6 during a pending delete only cancels it") {
+  ensure_lvgl();
+  const PhotoFolder folder(1);
+  BaseViewModel vm;
+  vm.set_photos_folder(folder.path());
+  vm.press(Key::Mode);
+  vm.press(Key::Extra);
+  vm.press(Key::Shutter);
+  CHECK_FALSE(fullscreen(vm));
+  CHECK(text(vm.gallery_position_subject()) == "1/1");
 }

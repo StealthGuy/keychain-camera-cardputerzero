@@ -88,6 +88,18 @@ void BaseViewModel::publish_all() {
     current_page_subject_.set(page_to_int(model_.current_page()));
 }
 
+bool BaseViewModel::fullscreen() {
+    return lv_subject_get_int(gallery_fullscreen_subject_.native()) != 0;
+}
+
+lv_subject_t* BaseViewModel::gallery_fullscreen_subject() {
+    return gallery_fullscreen_subject_.native();
+}
+
+void BaseViewModel::set_shutter_sound(std::function<void()> play) {
+    shutter_sound_ = std::move(play);
+}
+
 void BaseViewModel::set_last_look_file(std::filesystem::path file) {
     last_look_file_ = std::move(file);
 }
@@ -169,6 +181,9 @@ void BaseViewModel::take_photo() {
         return;
     }
     camera_status_subject_.set(kStatusShooting);
+    if (shutter_sound_) {
+        shutter_sound_();
+    }
     pending_photo_ = photo_handler_(current_lut());
 }
 
@@ -209,6 +224,7 @@ void BaseViewModel::press(NavKey key) {
     switch (key) {
         case NavKey::Mode:
             gallery_.set_photos(keyringcam::photo::list_photos(photos_folder_));
+            gallery_fullscreen_subject_.set(0);
             publish_gallery();
             show_page(model::AppPage::Gallery);
             break;
@@ -219,16 +235,19 @@ void BaseViewModel::press(NavKey key) {
     }
 }
 
-// A pending delete takes one more 8 to happen; any other key only cancels it.
+// A pending delete takes one more 8 to happen, and full screen only lets 5 and 7 through;
+// any other key just cancels them.
 void BaseViewModel::press_in_gallery(NavKey key) {
     const bool confirming = std::exchange(confirm_delete_, false);
-    if (confirming && key != NavKey::Extra) {
+    const bool moving = key == NavKey::Left || key == NavKey::Right;
+    if ((confirming && key != NavKey::Extra) || (fullscreen() && !moving)) {
+        gallery_fullscreen_subject_.set(0);
         publish_gallery();
         return;
     }
     switch (key) {
-        case NavKey::Mode:
-        case NavKey::Shutter: show_page(model::AppPage::Camera); return;
+        case NavKey::Mode: show_page(model::AppPage::Camera); return;
+        case NavKey::Shutter: gallery_fullscreen_subject_.set(gallery_.empty() ? 0 : 1); break;
         case NavKey::Left: gallery_.newer(); break;
         case NavKey::Right: gallery_.older(); break;
         case NavKey::Extra:
@@ -257,7 +276,8 @@ void BaseViewModel::back() {
     if (model_.current_page() != model::AppPage::Gallery) {
         return;
     }
-    if (std::exchange(confirm_delete_, false)) {
+    if (std::exchange(confirm_delete_, false) || fullscreen()) {
+        gallery_fullscreen_subject_.set(0);
         publish_gallery();
         return;
     }

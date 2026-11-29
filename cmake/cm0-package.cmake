@@ -51,6 +51,9 @@ install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/looks/"
     FILES_MATCHING
     PATTERN "*.cube"
 )
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/assets/sounds/shutter.wav"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/${APP_NAME}/sounds"
+)
 install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/images/"
     DESTINATION "${CMAKE_INSTALL_DATADIR}/APPLaunch/share/images"
     FILES_MATCHING

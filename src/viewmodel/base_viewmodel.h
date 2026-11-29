@@ -71,17 +71,21 @@ public:
     bool photo_in_progress() const;
     void wait_for_photo();  // blocks until a photo in progress is finished
     void set_viewfinder(keyringcam::camera::LatestFrame* frames);  // nullptr: no live image
+    // Played when a photo is taken (the shutter key was accepted and there is a camera).
+    void set_shutter_sound(std::function<void()> play);
 
     // The five keys 4 to 8 under the screen, and a short ESC.
     // Camera:  gallery, previous look, shutter, next look, surprise; ESC does nothing.
-    // Gallery: camera, newer photo, camera, older photo, delete (8 again to confirm, any other
-    //          key or ESC cancels); ESC goes back to the camera.
+    // Gallery: camera, newer photo, full screen, older photo, delete (8 again to confirm);
+    //          ESC goes back to the camera. In full screen or while a delete waits, any key
+    //          but 5/7 (or 8 to confirm) and ESC just cancel.
     enum class NavKey { Mode, Left, Shutter, Right, Extra };
     void press(NavKey key);
     void back();
 
     void set_photos_folder(std::filesystem::path folder);
     lv_subject_t* gallery_position_subject();
+    lv_subject_t* gallery_fullscreen_subject();  // 1 while the photo fills the screen
     const std::filesystem::path* gallery_photo() const;  // nullptr when there is none
     keyringcam::camera::LatestFrame* viewfinder() const;
 
@@ -91,6 +95,7 @@ private:
     void remember_look();
     void publish_gallery();
     void press_in_gallery(NavKey key);
+    bool fullscreen();
     void delete_current_photo();
     void show_page(model::AppPage page);
 
@@ -110,6 +115,8 @@ private:
     std::string saved_look_id_;  // the look id in last_look_file_, as far as we know
     std::filesystem::path photos_folder_;
     reactive::StringSubject<32> gallery_position_subject_;
+    reactive::IntSubject gallery_fullscreen_subject_;
+    std::function<void()> shutter_sound_;
     bool confirm_delete_ = false;  // the next 8 in the gallery deletes the photo
     std::mt19937 rng_{std::random_device{}()};
     reactive::StringSubject<48> look_name_subject_;

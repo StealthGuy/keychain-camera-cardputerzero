@@ -28,17 +28,19 @@
 Keyring Cam turns the CardputerZero into a pocket camera in the spirit of the tiny keychain
 cameras sold in surprise boxes: simple, cheerful and a little unpredictable.
 
-- **Shoot** 2 MP photos (1640 × 1232, the full sensor field), saved as JPEG.
+- **Shoot** 2 MP photos (1640 × 1232, the full sensor field), saved as JPEG, with the
+  beep-beep-click of a 2000s pocket camera.
 - **Pick a look**: five built-in colour styles, shown live in the viewfinder.
 - **Surprise me**: one key draws a random look, like opening a blind box.
 - **Bring your own looks**: any 3D `.cube` file you add joins the draw.
-- **Look back**: a gallery shows your photos, newest first, and deletes the ones you don't want.
+- **Look back**: a gallery shows your photos, newest first, full screen if you like, and deletes
+  the ones you don't want.
 
 | Key | Camera | Gallery |
 | --- | --- | --- |
 | `4` | Open the gallery | Back to the camera |
 | `5` / `7` | Previous / next look | Newer / older photo |
-| `6` | Take a photo | Back to the camera |
+| `6` | Take a photo | Full screen |
 | `8` | Surprise look | Delete the photo (press `8` again to confirm) |
 | `ESC` | Hold to exit | Back to the camera, or cancel a delete |
 
@@ -106,5 +108,7 @@ Keyring Cam is released under the [MIT License](LICENSE).
 - Code style and clang-tidy rules come from the official
   [CardputerZero Camera](https://github.com/CardputerZero/Camera) app (MIT).
 - Icons: [Phosphor](https://phosphoricons.com) (MIT).
+- Sound playback: [miniaudio](https://miniaud.io) (public domain or MIT-0). The shutter sound is
+  synthesised by `tools/make_sounds.py`.
 - Keyring Cam is an independent project. It is not affiliated with M5Stack, or with any camera
   or film brand.

@@ -24,7 +24,7 @@ struct HelpRow {
 constexpr std::array<HelpRow, 5> kCameraRows = {{
     {"4", "Gallery / camera"},
     {"5 / 7", "Look or photo"},
-    {"6", "Take a photo"},
+    {"6", "Shoot / full screen"},
     {"8", "Surprise / delete"},
     {"HOLD ESC", "Exit"},
 }};

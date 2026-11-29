@@ -263,3 +263,24 @@ TEST_CASE("a look that is gone, or no file, starts on Natural and saves nothing"
   no_file.next_look();
   CHECK(text(no_file.look_name_subject()) == "Cool Morning");
 }
+
+TEST_CASE("the shutter sound plays once for each photo actually taken") {
+  ensure_lvgl();
+  BaseViewModel vm;
+  vm.set_looks(builtin_looks());
+  int sounds = 0;
+  vm.set_shutter_sound([&sounds] { ++sounds; });
+
+  vm.take_photo();  // no camera: no photo, no sound
+  CHECK(sounds == 0);
+  vm.poll();
+
+  std::promise<std::optional<std::string>> done;
+  std::future<std::optional<std::string>> result = done.get_future();
+  vm.set_photo_handler([&result](const keyringcam::looks::CubeLut*) { return std::move(result); });
+  vm.take_photo();
+  vm.take_photo();  // still shooting: ignored
+  CHECK(sounds == 1);
+  done.set_value(std::nullopt);
+  vm.wait_for_photo();
+}
