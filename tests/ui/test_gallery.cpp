@@ -59,3 +59,22 @@ TEST_CASE("new photos reset the gallery to the newest one") {
   CHECK(gallery.current() == "d.jpg");
   CHECK(gallery.position() == "1/2");
 }
+
+TEST_CASE("removing a photo shows the next older one, or the new oldest") {
+  Gallery gallery = three_photos();
+  gallery.older();
+  gallery.remove_current();  // b.jpg
+  REQUIRE_FALSE(gallery.empty());
+  CHECK(gallery.current() == "a.jpg");
+  CHECK(gallery.position() == "2/2");
+
+  gallery.remove_current();  // a.jpg, the oldest
+  REQUIRE_FALSE(gallery.empty());
+  CHECK(gallery.current() == "c.jpg");
+  CHECK(gallery.position() == "1/1");
+
+  gallery.remove_current();
+  CHECK(gallery.empty());
+  gallery.remove_current();  // nothing left: nothing happens
+  CHECK(gallery.empty());
+}

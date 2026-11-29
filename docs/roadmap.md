@@ -17,12 +17,12 @@ described it. Hardware steps were also checked by contract tests on a CardputerZ
 | 8 | Save photos | BT.601 colour conversion, the look applied, a readable JPEG, names that never overwrite |
 | 9 | Package and store listing | Only the app's files in the `.deb`; the store validator passes |
 | 10 | Gallery | Newest first, JPEG files only; previews decoded at 1/8 scale; keys 4 to 8 and ESC do the right thing on each page |
+| 11 | Delete a photo | `8` asks, `8` again deletes; any other key or ESC cancels; nothing to delete in an empty gallery |
 
 ## Ideas for later
 
 Not planned yet; each one would need an issue and a discussion first.
 
-- Deleting a photo from the gallery.
 - Tetrahedral interpolation, if real looks show a difference.
 
 Adding a feature means keeping the app small: something else may have to go.

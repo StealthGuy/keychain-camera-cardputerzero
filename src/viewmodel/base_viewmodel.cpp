@@ -8,6 +8,8 @@
 #include "photo/album.h"
 
 #include <chrono>
+#include <system_error>
+#include <utility>
 
 namespace viewmodel {
 
@@ -19,6 +21,8 @@ constexpr const char* kStatusNothingToDraw = "No looks";
 constexpr const char* kStatusNoCamera      = "No camera";
 constexpr const char* kStatusPhotoSaved    = "Saved";
 constexpr const char* kStatusNoPhotos      = "No photos";
+constexpr const char* kStatusDelete        = "Delete?";
+constexpr const char* kStatusNotDeleted    = "Not deleted";
 
 int page_to_int(model::AppPage page) {
     return static_cast<int>(page);
@@ -182,14 +186,7 @@ keyringcam::camera::LatestFrame* BaseViewModel::viewfinder() const {
 
 void BaseViewModel::press(NavKey key) {
     if (model_.current_page() == model::AppPage::Gallery) {
-        switch (key) {
-            case NavKey::Mode:
-            case NavKey::Shutter: show_page(model::AppPage::Camera); break;
-            case NavKey::Left: gallery_.newer(); break;
-            case NavKey::Right: gallery_.older(); break;
-            case NavKey::Extra: break;
-        }
-        publish_gallery();
+        press_in_gallery(key);
         return;
     }
     switch (key) {
@@ -205,10 +202,49 @@ void BaseViewModel::press(NavKey key) {
     }
 }
 
-void BaseViewModel::back() {
-    if (model_.current_page() == model::AppPage::Gallery) {
-        show_page(model::AppPage::Camera);
+// A pending delete takes one more 8 to happen; any other key only cancels it.
+void BaseViewModel::press_in_gallery(NavKey key) {
+    const bool confirming = std::exchange(confirm_delete_, false);
+    if (confirming && key != NavKey::Extra) {
+        publish_gallery();
+        return;
     }
+    switch (key) {
+        case NavKey::Mode:
+        case NavKey::Shutter: show_page(model::AppPage::Camera); return;
+        case NavKey::Left: gallery_.newer(); break;
+        case NavKey::Right: gallery_.older(); break;
+        case NavKey::Extra:
+            if (confirming) {
+                delete_current_photo();
+                return;
+            }
+            confirm_delete_ = !gallery_.empty();
+            break;
+    }
+    publish_gallery();
+}
+
+void BaseViewModel::delete_current_photo() {
+    std::error_code error;
+    std::filesystem::remove(gallery_.current(), error);
+    if (error) {
+        gallery_position_subject_.set(kStatusNotDeleted);
+        return;
+    }
+    gallery_.remove_current();
+    publish_gallery();
+}
+
+void BaseViewModel::back() {
+    if (model_.current_page() != model::AppPage::Gallery) {
+        return;
+    }
+    if (std::exchange(confirm_delete_, false)) {
+        publish_gallery();
+        return;
+    }
+    show_page(model::AppPage::Camera);
 }
 
 void BaseViewModel::show_page(model::AppPage page) {
@@ -217,6 +253,10 @@ void BaseViewModel::show_page(model::AppPage page) {
 }
 
 void BaseViewModel::publish_gallery() {
+    if (confirm_delete_) {
+        gallery_position_subject_.set(kStatusDelete);
+        return;
+    }
     gallery_position_subject_.set(gallery_.empty() ? kStatusNoPhotos : gallery_.position().c_str());
 }
 

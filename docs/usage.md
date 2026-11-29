@@ -11,8 +11,8 @@ keys at the bottom. Everything works from the keyboard.
 | `5` | Previous look | Newer photo |
 | `6` | Take a photo | Back to the camera |
 | `7` | Next look | Older photo |
-| `8` | Surprise me: a random look, never the one you have | — |
-| `ESC` | Hold to exit | Back to the camera |
+| `8` | Surprise me: a random look, never the one you have | Delete the photo: `8` again confirms |
+| `ESC` | Hold to exit | Back to the camera, or cancel a delete |
 | `Fn` + `H` | Keyboard help | Keyboard help |
 | `Fn` + `J` | Screenshot | Screenshot |
 
@@ -35,6 +35,9 @@ The screen stays quiet. The line under the look only appears when there is somet
 Press `4` to see your photos, newest first, where the viewfinder was. The number beside a photo
 shows where you are, for example `2/12`; `No photos` means none have been taken yet. Press `6`, `4`
 or `ESC` to go back and shoot.
+
+To delete a photo, press `8`: the number becomes `Delete?`. Press `8` again to delete it for good,
+or any other key or `ESC` to keep it. The gallery then shows the next older photo.
 
 ## Photos
 

@@ -24,6 +24,9 @@ class Gallery {
   void newer();
   void older();
 
+  // Forgets the current photo and shows the next older one (or the new oldest).
+  void remove_current();
+
  private:
   std::vector<std::filesystem::path> photos_;
   std::size_t index_ = 0;

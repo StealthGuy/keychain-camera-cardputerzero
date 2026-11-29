@@ -32,15 +32,15 @@ cameras sold in surprise boxes: simple, cheerful and a little unpredictable.
 - **Pick a look**: five built-in colour styles, shown live in the viewfinder.
 - **Surprise me**: one key draws a random look, like opening a blind box.
 - **Bring your own looks**: any 3D `.cube` file you add joins the draw.
-- **Look back**: a gallery shows your photos, newest first.
+- **Look back**: a gallery shows your photos, newest first, and deletes the ones you don't want.
 
 | Key | Camera | Gallery |
 | --- | --- | --- |
 | `4` | Open the gallery | Back to the camera |
 | `5` / `7` | Previous / next look | Newer / older photo |
 | `6` | Take a photo | Back to the camera |
-| `8` | Surprise look | — |
-| `ESC` | Hold to exit | Back to the camera |
+| `8` | Surprise look | Delete the photo (press `8` again to confirm) |
+| `ESC` | Hold to exit | Back to the camera, or cancel a delete |
 
 Photos go to `~/Pictures/KeyringCam`. Nothing leaves the device: no network, no account.
 

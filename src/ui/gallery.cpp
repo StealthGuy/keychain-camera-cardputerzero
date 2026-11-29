@@ -28,6 +28,16 @@ void Gallery::newer() {
   }
 }
 
+void Gallery::remove_current() {
+  if (photos_.empty()) {
+    return;
+  }
+  photos_.erase(photos_.begin() + static_cast<std::ptrdiff_t>(index_));
+  if (index_ >= photos_.size() && index_ > 0) {
+    --index_;
+  }
+}
+
 void Gallery::older() {
   if (index_ + 1 < photos_.size()) {
     ++index_;

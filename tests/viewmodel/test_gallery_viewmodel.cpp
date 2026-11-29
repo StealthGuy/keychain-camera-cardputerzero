@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <fstream>
 #include <future>
+#include <iterator>
 #include <optional>
 #include <string>
 
@@ -84,8 +85,6 @@ TEST_CASE("in the gallery 5 and 7 move between photos") {
   CHECK(text(vm.gallery_position_subject()) == "3/3");
   vm.press(Key::Left);
   CHECK(text(vm.gallery_position_subject()) == "2/3");
-  vm.press(Key::Extra);  // nothing in the gallery
-  CHECK(text(vm.gallery_position_subject()) == "2/3");
 }
 
 TEST_CASE("an empty gallery says so") {
@@ -146,4 +145,83 @@ TEST_CASE("on the camera the keys change looks and take photos, and ESC does not
   CHECK(photos_taken == 1);
   CHECK(text(vm.camera_status_subject()) == "No looks");
   CHECK(vm.current_page() == AppPage::Camera);
+}
+
+TEST_CASE("in the gallery 8 asks, and 8 again deletes the photo") {
+  ensure_lvgl();
+  const PhotoFolder folder(2);
+  BaseViewModel vm;
+  vm.set_photos_folder(folder.path());
+  vm.press(Key::Mode);
+  REQUIRE(vm.gallery_photo() != nullptr);
+  const fs::path newest = *vm.gallery_photo();
+
+  vm.press(Key::Extra);
+  CHECK(text(vm.gallery_position_subject()) == "Delete?");
+  CHECK(fs::exists(newest));
+
+  vm.press(Key::Extra);
+  CHECK_FALSE(fs::exists(newest));
+  CHECK(text(vm.gallery_position_subject()) == "1/1");
+  REQUIRE(vm.gallery_photo() != nullptr);
+  CHECK(vm.gallery_photo()->filename() == "KC_20261121_120000.jpg");
+
+  vm.press(Key::Extra);
+  vm.press(Key::Extra);
+  CHECK(text(vm.gallery_position_subject()) == "No photos");
+  CHECK(fs::is_empty(folder.path()));
+  CHECK(vm.current_page() == AppPage::Gallery);
+}
+
+TEST_CASE("any other key or ESC cancels a delete, and does nothing else") {
+  ensure_lvgl();
+  const PhotoFolder folder(2);
+  BaseViewModel vm;
+  vm.set_photos_folder(folder.path());
+  vm.press(Key::Mode);
+
+  for (const Key key : {Key::Left, Key::Right, Key::Shutter, Key::Mode}) {
+    vm.press(Key::Extra);
+    vm.press(key);
+    CHECK(text(vm.gallery_position_subject()) == "1/2");
+    CHECK(vm.current_page() == AppPage::Gallery);
+  }
+  vm.press(Key::Extra);
+  vm.back();
+  CHECK(text(vm.gallery_position_subject()) == "1/2");
+  CHECK(vm.current_page() == AppPage::Gallery);
+
+  vm.press(Key::Extra);  // asking again starts over
+  CHECK(text(vm.gallery_position_subject()) == "Delete?");
+  vm.press(Key::Right);
+  CHECK(std::distance(fs::directory_iterator(folder.path()), fs::directory_iterator{}) == 2);
+}
+
+TEST_CASE("leaving the gallery forgets a pending delete") {
+  ensure_lvgl();
+  const PhotoFolder folder(1);
+  BaseViewModel vm;
+  vm.set_photos_folder(folder.path());
+  vm.press(Key::Mode);
+  vm.press(Key::Extra);
+  vm.press(Key::Mode);  // cancels
+  vm.press(Key::Mode);  // back to the camera
+  REQUIRE(vm.current_page() == AppPage::Camera);
+  vm.press(Key::Mode);
+  vm.press(Key::Extra);  // asks, it does not delete
+  CHECK(text(vm.gallery_position_subject()) == "Delete?");
+  CHECK_FALSE(fs::is_empty(folder.path()));
+}
+
+TEST_CASE("an empty gallery has nothing to delete") {
+  ensure_lvgl();
+  const PhotoFolder folder(0);
+  BaseViewModel vm;
+  vm.set_photos_folder(folder.path());
+  vm.press(Key::Mode);
+
+  vm.press(Key::Extra);
+  CHECK(text(vm.gallery_position_subject()) == "No photos");
+  vm.press(Key::Extra);
+  CHECK(text(vm.gallery_position_subject()) == "No photos");
 }

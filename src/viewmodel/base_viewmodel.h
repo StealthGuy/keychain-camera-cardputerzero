@@ -71,7 +71,8 @@ public:
 
     // The five keys 4 to 8 under the screen, and a short ESC.
     // Camera:  gallery, previous look, shutter, next look, surprise; ESC does nothing.
-    // Gallery: camera, newer photo, camera, older photo, nothing; ESC goes back to the camera.
+    // Gallery: camera, newer photo, camera, older photo, delete (8 again to confirm, any other
+    //          key or ESC cancels); ESC goes back to the camera.
     enum class NavKey { Mode, Left, Shutter, Right, Extra };
     void press(NavKey key);
     void back();
@@ -85,6 +86,8 @@ private:
     void publish_all();
     void publish_camera();
     void publish_gallery();
+    void press_in_gallery(NavKey key);
+    void delete_current_photo();
     void show_page(model::AppPage page);
 
     model::BaseModel model_;
@@ -101,6 +104,7 @@ private:
     keyringcam::ui::Gallery gallery_;
     std::filesystem::path photos_folder_;
     reactive::StringSubject<16> gallery_position_subject_;
+    bool confirm_delete_ = false;  // the next 8 in the gallery deletes the photo
     std::mt19937 rng_{std::random_device{}()};
     reactive::StringSubject<48> look_name_subject_;
     reactive::StringSubject<16> look_position_subject_;
