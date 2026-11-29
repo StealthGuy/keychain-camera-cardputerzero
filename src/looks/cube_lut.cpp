@@ -5,6 +5,7 @@
 #include <charconv>
 #include <cmath>
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <system_error>
 #include <type_traits>
@@ -74,97 +75,124 @@ bool parse_triplet(const std::vector<std::string_view>& fields, std::size_t firs
          parse_number(fields[first + 1], rgb.g) && parse_number(fields[first + 2], rgb.b);
 }
 
-}  // namespace
-
-std::variant<CubeLut, CubeError> parse_cube(std::string_view text) {
-  CubeLut lut;
-  bool has_title            = false;
-  bool in_data              = false;
-  std::size_t expected_rows = 0;
-  int line_number           = 0;
-
-  const auto error = [&line_number](std::string message) {
-    return CubeError{line_number, std::move(message)};
-  };
-
-  while (!text.empty()) {
-    ++line_number;
-    const std::size_t newline   = text.find('\n');
-    const std::string_view line = trim(text.substr(0, newline));
-    text.remove_prefix(newline == std::string_view::npos ? text.size() : newline + 1);
-
-    if (line.empty() || line.front() == '#') {
-      continue;
+// Reads a .cube file line by line. Each step returns an error message, or nothing.
+class CubeParser {
+ public:
+  std::optional<std::string> line(std::string_view text) {
+    if (text.empty() || text.front() == '#') {
+      return std::nullopt;
     }
-    const std::vector<std::string_view> fields = split_fields(line);
-    const std::string_view head                = fields.front();
-
-    if (is_keyword(head)) {
-      if (in_data) {
-        return error("keyword " + std::string(head) + " after the data rows");
+    const std::vector<std::string_view> fields = split_fields(text);
+    if (is_keyword(fields.front())) {
+      if (in_data_) {
+        return "keyword " + std::string(fields.front()) + " after the data rows";
       }
-      if (head == "TITLE") {
-        const std::string_view value = trim(line.substr(head.size()));
-        if (has_title) {
-          return error("TITLE appears more than once");
-        }
-        if (value.size() < 2 || value.front() != '"' || value.back() != '"') {
-          return error("TITLE must be a quoted string");
-        }
-        lut.title = std::string(value.substr(1, value.size() - 2));
-        has_title = true;
-      } else if (head == "LUT_3D_SIZE") {
-        if (lut.size != 0) {
-          return error("LUT_3D_SIZE appears more than once");
-        }
-        int size = 0;
-        if (fields.size() != 2 || !parse_number(fields[1], size) || size < MIN_CUBE_SIZE ||
-            size > MAX_CUBE_SIZE) {
-          return error("LUT_3D_SIZE must be a single integer from " +
-                       std::to_string(MIN_CUBE_SIZE) + " to " + std::to_string(MAX_CUBE_SIZE));
-        }
-        lut.size          = size;
-        const auto points = static_cast<std::size_t>(size);
-        expected_rows     = points * points * points;
-        lut.table.reserve(expected_rows);
-      } else if (head == "LUT_1D_SIZE") {
-        return error("1D LUTs are not supported, only LUT_3D_SIZE");
-      } else if (head == "DOMAIN_MIN" || head == "DOMAIN_MAX") {
-        const float expected = head == "DOMAIN_MIN" ? 0.0F : 1.0F;
-        Rgb domain{};
-        if (!parse_triplet(fields, 1, domain) || domain.r != expected || domain.g != expected ||
-            domain.b != expected) {
-          return error("only the default domain 0 0 0 .. 1 1 1 is supported");
-        }
-      }
-      // Other keywords (e.g. LUT_IN_VIDEO_RANGE) carry no meaning for us: ignore them.
-      continue;
+      return keyword_(text, fields);
     }
+    return data_row_(fields);
+  }
 
-    if (lut.size == 0) {
-      return error("data row before LUT_3D_SIZE");
+  std::variant<CubeLut, CubeError> finish() {
+    if (lut_.size == 0) {
+      return CubeError{0, "missing LUT_3D_SIZE"};
     }
-    in_data = true;
-    if (lut.table.size() == expected_rows) {
-      return error("more than " + std::to_string(expected_rows) + " data rows");
+    if (lut_.table.size() != expected_rows_) {
+      std::string message = "expected " + std::to_string(expected_rows_) +
+                            " data rows for LUT_3D_SIZE " + std::to_string(lut_.size) + ", found " +
+                            std::to_string(lut_.table.size());
+      return CubeError{0, std::move(message)};
+    }
+    return std::move(lut_);
+  }
+
+ private:
+  std::optional<std::string> keyword_(std::string_view text,
+                                      const std::vector<std::string_view>& fields) {
+    const std::string_view head = fields.front();
+    if (head == "TITLE") {
+      return title_(trim(text.substr(head.size())));
+    }
+    if (head == "LUT_3D_SIZE") {
+      return size_(fields);
+    }
+    if (head == "LUT_1D_SIZE") {
+      return std::string("1D LUTs are not supported, only LUT_3D_SIZE");
+    }
+    if (head == "DOMAIN_MIN" || head == "DOMAIN_MAX") {
+      const float expected = head == "DOMAIN_MIN" ? 0.0F : 1.0F;
+      Rgb domain{};
+      if (!parse_triplet(fields, 1, domain) || domain.r != expected || domain.g != expected ||
+          domain.b != expected) {
+        return std::string("only the default domain 0 0 0 .. 1 1 1 is supported");
+      }
+    }
+    return std::nullopt;  // other keywords (e.g. LUT_IN_VIDEO_RANGE) mean nothing for a look
+  }
+
+  std::optional<std::string> title_(std::string_view value) {
+    if (has_title_) {
+      return std::string("TITLE appears more than once");
+    }
+    if (value.size() < 2 || value.front() != '"' || value.back() != '"') {
+      return std::string("TITLE must be a quoted string");
+    }
+    lut_.title = std::string(value.substr(1, value.size() - 2));
+    has_title_ = true;
+    return std::nullopt;
+  }
+
+  std::optional<std::string> size_(const std::vector<std::string_view>& fields) {
+    if (lut_.size != 0) {
+      return std::string("LUT_3D_SIZE appears more than once");
+    }
+    int size = 0;
+    if (fields.size() != 2 || !parse_number(fields[1], size) || size < MIN_CUBE_SIZE ||
+        size > MAX_CUBE_SIZE) {
+      return "LUT_3D_SIZE must be a single integer from " + std::to_string(MIN_CUBE_SIZE) + " to " +
+             std::to_string(MAX_CUBE_SIZE);
+    }
+    lut_.size         = size;
+    const auto points = static_cast<std::size_t>(size);
+    expected_rows_    = points * points * points;
+    lut_.table.reserve(expected_rows_);
+    return std::nullopt;
+  }
+
+  std::optional<std::string> data_row_(const std::vector<std::string_view>& fields) {
+    if (lut_.size == 0) {
+      return std::string("data row before LUT_3D_SIZE");
+    }
+    in_data_ = true;
+    if (lut_.table.size() == expected_rows_) {
+      return "more than " + std::to_string(expected_rows_) + " data rows";
     }
     Rgb rgb{};
     if (!parse_triplet(fields, 0, rgb)) {
-      return error("a data row must be three finite numbers");
+      return std::string("a data row must be three finite numbers");
     }
-    lut.table.push_back(rgb);
+    lut_.table.push_back(rgb);
+    return std::nullopt;
   }
 
-  if (lut.size == 0) {
-    return CubeError{0, "missing LUT_3D_SIZE"};
+  CubeLut lut_;
+  bool has_title_            = false;
+  bool in_data_              = false;
+  std::size_t expected_rows_ = 0;
+};
+
+}  // namespace
+
+std::variant<CubeLut, CubeError> parse_cube(std::string_view text) {
+  CubeParser parser;
+  for (int line_number = 1; !text.empty(); ++line_number) {
+    const std::size_t newline   = text.find('\n');
+    const std::string_view line = trim(text.substr(0, newline));
+    text.remove_prefix(newline == std::string_view::npos ? text.size() : newline + 1);
+    if (std::optional<std::string> error = parser.line(line)) {
+      return CubeError{line_number, std::move(*error)};
+    }
   }
-  if (lut.table.size() != expected_rows) {
-    std::string message = "expected " + std::to_string(expected_rows) +
-                          " data rows for LUT_3D_SIZE " + std::to_string(lut.size) + ", found " +
-                          std::to_string(lut.table.size());
-    return CubeError{0, std::move(message)};
-  }
-  return lut;
+  return parser.finish();
 }
 
 }  // namespace keyringcam::looks
