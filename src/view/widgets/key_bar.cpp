@@ -71,8 +71,6 @@ KeyBar::KeyBar(lv_obj_t* parent, viewmodel::AppViewModel& app, platform::Assets&
   lv_subject_add_observer_obj(app.page_subject(), page_changed, bar_, &icons_);
 }
 
-lv_obj_t* KeyBar::obj() const { return bar_; }
-
 const char* KeyBar::icon(std::size_t key) const { return lv_label_get_text(icons_.at(key)); }
 
 }  // namespace view

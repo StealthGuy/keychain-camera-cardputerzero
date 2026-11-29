@@ -5,6 +5,7 @@
 #include <libcamera/libcamera.h>
 #include <sys/mman.h>
 
+#include <array>
 #include <condition_variable>
 #include <cstring>
 #include <mutex>
@@ -53,74 +54,22 @@ class LibcameraBackend : public CameraBackend {
   LibcameraBackend(LibcameraBackend&&)                 = delete;
   LibcameraBackend& operator=(LibcameraBackend&&)      = delete;
 
+  // Takes the first camera, asks for a viewfinder and a still stream, checks that the camera
+  // gives exactly those, and reserves their buffers. On any failure the camera is released.
   std::optional<std::string> configure(const CameraConfig& config) override {
     if (manager_ || stopped_) {
       return std::string("the camera can only be configured once");
     }
-    manager_ = std::make_unique<libcamera::CameraManager>();
-    if (const int ret = manager_->start(); ret < 0) {
-      return release_with_("cannot start libcamera: " + errno_text(ret));
+    std::optional<std::string> error = acquire_camera_();
+    if (!error) {
+      error = configure_streams_(config);
     }
-    if (manager_->cameras().empty()) {
-      return release_with_("no camera found");
+    if (!error) {
+      error = allocate_buffers_();
     }
-    camera_ = manager_->cameras().front();
-    if (camera_->acquire() < 0) {
-      return release_with_("the camera is in use by another app");
+    if (error) {
+      return release_with_(*error);
     }
-    acquired_ = true;
-
-    configuration_ = camera_->generateConfiguration(
-        {libcamera::StreamRole::Viewfinder, libcamera::StreamRole::StillCapture});
-    if (!configuration_ || configuration_->size() != 2) {
-      return release_with_("the camera cannot stream a viewfinder and stills together");
-    }
-    libcamera::StreamConfiguration& preview = configuration_->at(0);
-    preview.pixelFormat                     = libcamera::formats::YUYV;  // the ISP has no RGB565
-    preview.size                            = {static_cast<unsigned>(config.preview.width),
-                                               static_cast<unsigned>(config.preview.height)};
-    preview.bufferCount                     = 2;
-    libcamera::StreamConfiguration& still   = configuration_->at(1);
-    still.pixelFormat                       = libcamera::formats::YUV420;
-    still.size                              = {static_cast<unsigned>(config.still.width),
-                                               static_cast<unsigned>(config.still.height)};
-    still.bufferCount                       = 1;
-
-    // The CardputerZero's IMX219 is mounted upside down; the sensor flips at no cost.
-    configuration_->orientation = libcamera::Orientation::Rotate180;
-
-    const auto wanted_still = still.size;
-    if (configuration_->validate() == libcamera::CameraConfiguration::Invalid) {
-      return release_with_("the camera rejected the configuration");
-    }
-    if (configuration_->orientation != libcamera::Orientation::Rotate180) {
-      return release_with_("the camera cannot rotate its image by 180 degrees");
-    }
-    if (preview.pixelFormat != libcamera::formats::YUYV) {
-      return release_with_("the camera cannot stream a YUYV viewfinder (it offers " +
-                           preview.toString() + ")");
-    }
-    if (still.size != wanted_still || still.pixelFormat != libcamera::formats::YUV420) {
-      return release_with_("the camera cannot take " + wanted_still.toString() +
-                           " YUV420 stills (it offers " + still.toString() + ")");
-    }
-    if (const int ret = camera_->configure(configuration_.get()); ret < 0) {
-      return release_with_("cannot configure the camera: " + errno_text(ret));
-    }
-
-    allocator_ = std::make_unique<libcamera::FrameBufferAllocator>(camera_);
-    for (libcamera::StreamConfiguration& stream_config : *configuration_) {
-      if (const int ret = allocator_->allocate(stream_config.stream()); ret < 0) {
-        return release_with_("not enough camera memory for " + stream_config.toString() +
-                             " buffers: " + errno_text(ret));
-      }
-    }
-    still_stream_   = still.stream();
-    still_size_     = still.size;
-    still_stride_   = still.stride;
-    preview_stream_ = preview.stream();
-    preview_size_   = preview.size;
-    preview_stride_ = preview.stride;
     camera_->requestCompleted.connect(this, &LibcameraBackend::on_request_completed_);
     return std::nullopt;
   }
@@ -208,6 +157,78 @@ class LibcameraBackend : public CameraBackend {
     configuration_.reset();
     manager_.reset();
     stopped_ = true;
+  }
+
+  std::optional<std::string> acquire_camera_() {
+    manager_ = std::make_unique<libcamera::CameraManager>();
+    if (const int ret = manager_->start(); ret < 0) {
+      return "cannot start libcamera: " + errno_text(ret);
+    }
+    if (manager_->cameras().empty()) {
+      return std::string("no camera found");
+    }
+    camera_ = manager_->cameras().front();
+    if (camera_->acquire() < 0) {
+      return std::string("the camera is in use by another app");
+    }
+    acquired_ = true;
+    return std::nullopt;
+  }
+
+  std::optional<std::string> configure_streams_(const CameraConfig& config) {
+    configuration_ = camera_->generateConfiguration(
+        {libcamera::StreamRole::Viewfinder, libcamera::StreamRole::StillCapture});
+    if (!configuration_ || configuration_->size() != 2) {
+      return std::string("the camera cannot stream a viewfinder and stills together");
+    }
+    libcamera::StreamConfiguration& preview = configuration_->at(0);
+    preview.pixelFormat                     = libcamera::formats::YUYV;  // the ISP has no RGB565
+    preview.size                            = {static_cast<unsigned>(config.preview.width),
+                                               static_cast<unsigned>(config.preview.height)};
+    preview.bufferCount                     = 2;
+    libcamera::StreamConfiguration& still   = configuration_->at(1);
+    still.pixelFormat                       = libcamera::formats::YUV420;
+    still.size                              = {static_cast<unsigned>(config.still.width),
+                                               static_cast<unsigned>(config.still.height)};
+    still.bufferCount                       = 1;
+    // The CardputerZero's IMX219 is mounted upside down; the sensor flips at no cost.
+    configuration_->orientation = libcamera::Orientation::Rotate180;
+
+    const auto wanted_still = still.size;
+    if (configuration_->validate() == libcamera::CameraConfiguration::Invalid) {
+      return std::string("the camera rejected the configuration");
+    }
+    if (configuration_->orientation != libcamera::Orientation::Rotate180) {
+      return std::string("the camera cannot rotate its image by 180 degrees");
+    }
+    if (preview.pixelFormat != libcamera::formats::YUYV) {
+      return "the camera cannot stream a YUYV viewfinder (it offers " + preview.toString() + ")";
+    }
+    if (still.size != wanted_still || still.pixelFormat != libcamera::formats::YUV420) {
+      return "the camera cannot take " + wanted_still.toString() + " YUV420 stills (it offers " +
+             still.toString() + ")";
+    }
+    if (const int ret = camera_->configure(configuration_.get()); ret < 0) {
+      return "cannot configure the camera: " + errno_text(ret);
+    }
+    still_stream_   = still.stream();
+    still_size_     = still.size;
+    still_stride_   = still.stride;
+    preview_stream_ = preview.stream();
+    preview_size_   = preview.size;
+    preview_stride_ = preview.stride;
+    return std::nullopt;
+  }
+
+  std::optional<std::string> allocate_buffers_() {
+    allocator_ = std::make_unique<libcamera::FrameBufferAllocator>(camera_);
+    for (libcamera::StreamConfiguration& stream_config : *configuration_) {
+      if (const int ret = allocator_->allocate(stream_config.stream()); ret < 0) {
+        return "not enough camera memory for " + stream_config.toString() +
+               " buffers: " + errno_text(ret);
+      }
+    }
+    return std::nullopt;
   }
 
   std::string release_with_(std::string error) {
@@ -312,12 +333,16 @@ class LibcameraBackend : public CameraBackend {
              std::to_string(static_cast<int>(buffer->metadata().status)) + ", sequence " +
              std::to_string(buffer->metadata().sequence) + ")";
     }
+    return copy_still_(*buffer);
+  }
 
+  // Copies the Y, U and V planes into one packed I420 frame, leaving out row padding.
+  StillResult copy_still_(const libcamera::FrameBuffer& buffer) const {
     const std::size_t width         = still_size_.width;
     const std::size_t height        = still_size_.height;
     const std::size_t stride        = still_stride_;
     const std::size_t chroma_stride = stride / 2;
-    const auto& planes              = buffer->planes();
+    const auto& planes              = buffer.planes();
 
     // Three planes (Y, U, V) or one plane holding all three in that order.
     struct Component {
@@ -327,14 +352,14 @@ class LibcameraBackend : public CameraBackend {
       std::size_t height;
       std::size_t plane;
     };
-    const bool split             = planes.size() == 3;
-    const std::size_t u_at       = split ? 0 : stride * height;
-    const std::size_t v_at       = split ? 0 : u_at + chroma_stride * (height / 2);
-    const Component components[] = {
+    const bool split                          = planes.size() == 3;
+    const std::size_t u_at                    = split ? 0 : stride * height;
+    const std::size_t v_at                    = split ? 0 : u_at + chroma_stride * (height / 2);
+    const std::array<Component, 3> components = {{
         {0, stride, width, height, 0},
         {u_at, chroma_stride, width / 2, height / 2, split ? 1U : 0U},
         {v_at, chroma_stride, width / 2, height / 2, split ? 2U : 0U},
-    };
+    }};
     if (planes.empty() || (!split && planes.size() != 1)) {
       return std::string("unexpected photo buffer layout");
     }

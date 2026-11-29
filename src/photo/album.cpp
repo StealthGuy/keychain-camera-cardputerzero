@@ -61,12 +61,6 @@ bool decode(FILE* file, int min_width, int min_height, Image& out, JpegError& er
 
 }  // namespace
 
-fs::path photos_folder() {
-  const char* home = std::getenv("HOME");
-  const fs::path root(home != nullptr && home[0] == '/' ? home : "/tmp");
-  return root / "Pictures" / "KeyringCam";
-}
-
 std::vector<fs::path> list_photos(const fs::path& folder) {
   std::vector<fs::path> photos;
   std::error_code error;
@@ -98,9 +92,7 @@ std::variant<camera::Frame, std::string> read_preview(const fs::path& path,
   camera::Frame frame{{image.width, image.height}, {}};
   frame.bytes.reserve(image.rgb.size() / 3 * 2);
   for (std::size_t i = 0; i + 2 < image.rgb.size(); i += 3) {
-    const unsigned pixel = pack_rgb565(image.rgb[i], image.rgb[i + 1], image.rgb[i + 2]);
-    frame.bytes.push_back(static_cast<std::uint8_t>(pixel & 0xFFU));  // native little-endian
-    frame.bytes.push_back(static_cast<std::uint8_t>(pixel >> 8U));
+    append_rgb565(frame.bytes, pack_rgb565(image.rgb[i], image.rgb[i + 1], image.rgb[i + 2]));
   }
   return frame;
 }

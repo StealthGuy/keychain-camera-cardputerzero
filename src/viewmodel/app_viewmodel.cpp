@@ -2,6 +2,7 @@
 
 #include "viewmodel/app_viewmodel.h"
 
+#include <cstring>
 #include <utility>
 
 namespace viewmodel {
@@ -105,9 +106,15 @@ void AppViewModel::back_() {
 
 void AppViewModel::show_(Page page) { page_.set(static_cast<std::int32_t>(page)); }
 
+// A notice is an event: the same text twice is shown twice (LVGL only tells observers of a
+// string subject about changes).
 void AppViewModel::notify_(Notice kind, const char* message) {
   notice_kind_.set(static_cast<std::int32_t>(kind));  // first: observers of the text read it
-  notice_.set(message);
+  if (std::strcmp(notice_.value(), message) == 0) {
+    notice_.notify();
+  } else {
+    notice_.set(message);
+  }
 }
 
 void AppViewModel::take_screenshot_() {

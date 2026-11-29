@@ -10,7 +10,8 @@ namespace app {
 ScreenManager::ScreenManager(viewmodel::AppViewModel& app, platform::Assets& assets)
     : app_(app),
       assets_(assets),
-      page_(app.page()) {
+      page_(app.page()),
+      previous_(lv_screen_active()) {
   show_page_();
   // Later, not inside the notification: the old screen's widgets observe the page too.
   observer_ = lv_subject_add_observer(
@@ -24,6 +25,9 @@ ScreenManager::ScreenManager(viewmodel::AppViewModel& app, platform::Assets& ass
 ScreenManager::~ScreenManager() {
   lv_observer_remove(observer_);
   lv_async_call_cancel(show_page_later, this);
+  if (lv_obj_is_valid(previous_)) {
+    lv_screen_load(previous_);
+  }
 }
 
 void ScreenManager::show_page_later(void* manager) {

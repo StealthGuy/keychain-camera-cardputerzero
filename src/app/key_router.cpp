@@ -2,6 +2,8 @@
 
 #include "app/key_router.h"
 
+#include <utility>
+
 #include "platform/key_input.h"
 
 namespace app {
@@ -32,8 +34,8 @@ std::optional<Key> key_for_code(std::uint32_t code) {
   }
 }
 
-KeyRouter::KeyRouter(viewmodel::AppViewModel& app)
-    : app_(app) {}
+KeyRouter::KeyRouter(Send send)
+    : send_(std::move(send)) {}
 
 void KeyRouter::key(std::uint32_t code, bool pressed, std::uint32_t now_ms) {
   const std::optional<Key> key = key_for_code(code);
@@ -44,19 +46,19 @@ void KeyRouter::key(std::uint32_t code, bool pressed, std::uint32_t now_ms) {
     down_       = key;
     down_since_ = now_ms;
     held_       = false;
-    app_.key(*key, KeyAction::PRESS);
+    send_(*key, KeyAction::PRESS);
     return;
   }
   if (down_ == key) {
     down_.reset();
   }
-  app_.key(*key, KeyAction::RELEASE);
+  send_(*key, KeyAction::RELEASE);
 }
 
 void KeyRouter::tick(std::uint32_t now_ms) {
   if (down_ && !held_ && now_ms - down_since_ >= HOLD_MS) {
     held_ = true;
-    app_.key(*down_, KeyAction::HOLD);
+    send_(*down_, KeyAction::HOLD);
   }
 }
 

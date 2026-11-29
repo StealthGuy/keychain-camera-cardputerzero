@@ -90,6 +90,7 @@ Built with [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/):
 | [Install](docs/install.md) | On the device and in the simulator |
 | [Looks](docs/looks.md) | Built-in looks and your own `.cube` files |
 | [Design](docs/design.md) | Colours, principles and technical decisions |
+| [Architecture](docs/architecture.md) | The layers, how a key press travels, how each part is tested |
 | [Roadmap](docs/roadmap.md) | How it was built, step by step |
 | [Changelog](CHANGELOG.md) | What changed in each version |
 
@@ -103,7 +104,7 @@ style and how to open a pull request. Use the issue tracker for bugs and ideas.
 
 Keyring Cam is released under the [MIT License](LICENSE).
 
-- Built on the [CardputerZero application template](https://github.com/CardputerZero/template)
+- Started from the [CardputerZero application template](https://github.com/CardputerZero/template)
   by M5Stack (MIT).
 - Code style and clang-tidy rules come from the official
   [CardputerZero Camera](https://github.com/CardputerZero/Camera) app (MIT).

@@ -14,8 +14,8 @@
 #include "app/startup.h"
 #include "logger/logger.h"
 #include "looks/look_library.h"
-#include "photo/album.h"
 #include "platform/assets.h"
+#include "platform/clock.h"
 #include "platform/screenshot.h"
 #include "view/theme.h"
 #include "view/widgets/help_card.h"
@@ -64,12 +64,12 @@ void set_up(viewmodel::AppViewModel& app, const platform::Assets& assets) {
     app.camera().set_last_look_file(config / "last_look");
   }
   app.camera().set_looks(load_looks(assets));
-  app.set_photos_folder(keyringcam::photo::photos_folder());
+  app.set_photos_folder(photos_folder());
   app.set_dark_mode(read_dark_mode(settings_file(APP_CONFIG_FILE)).value_or(false));
   app.set_screenshot_handler([]() -> viewmodel::AppViewModel::ScreenshotResult {
     auto saved = platform::save_screenshot(lv_screen_active(),
-                                           platform::screenshots_folder(),
-                                           local_time_now());
+                                           screenshots_folder(),
+                                           platform::local_time_now());
     if (const auto* error = std::get_if<std::string>(&saved)) {
       logger::warn("screenshot failed: {}", *error);
     }
@@ -129,7 +129,8 @@ int run() {
   app.camera().set_shutter_sound([&shutter_sound] { shutter_sound.play(); });
   set_up(app, assets);
 
-  KeyRouter router(app);
+  KeyRouter router(
+      [&app](viewmodel::Key key, viewmodel::KeyAction action) { app.key(key, action); });
   auto on_key = [&router](std::uint32_t code, bool pressed) {
     router.key(code, pressed, lv_tick_get());
   };
@@ -154,7 +155,7 @@ int run() {
   ScreenManager screens(app, assets);
   view::HelpCard help(lv_layer_top(), app, assets);
   view::NoticeBar notice(lv_layer_top(), app, assets);
-  CameraLink camera(app.camera(), std::move(backend), keyringcam::photo::photos_folder());
+  CameraLink camera(app.camera(), std::move(backend), photos_folder());
   ScreenshotAid aid(app);
 
   logger::info("Keyring Cam started");

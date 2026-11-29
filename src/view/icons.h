@@ -6,24 +6,24 @@
 
 namespace view::icon {
 
-constexpr const char* CAMERA      = "";
-constexpr const char* IMAGES      = "";
-constexpr const char* CARET_LEFT  = "";
-constexpr const char* CARET_RIGHT = "";
-constexpr const char* SPARKLE     = "";
-constexpr const char* FULL_SCREEN = "";
-constexpr const char* TRASH       = "";
+inline constexpr char CAMERA[]      = "";
+inline constexpr char IMAGES[]      = "";
+inline constexpr char CARET_LEFT[]  = "";
+inline constexpr char CARET_RIGHT[] = "";
+inline constexpr char SPARKLE[]     = "";
+inline constexpr char FULL_SCREEN[] = "";
+inline constexpr char TRASH[]       = "";
 
-constexpr const char* WIFI_NONE    = "";
-constexpr const char* WIFI_LOW     = "";
-constexpr const char* WIFI_MEDIUM  = "";
-constexpr const char* WIFI_HIGH    = "";
-constexpr const char* ETHERNET     = "";
-constexpr const char* BAT_FULL     = "";
-constexpr const char* BAT_HIGH     = "";
-constexpr const char* BAT_MEDIUM   = "";
-constexpr const char* BAT_LOW      = "";
-constexpr const char* BAT_EMPTY    = "";
-constexpr const char* BAT_CHARGING = "";
+inline constexpr char WIFI_NONE[]    = "";
+inline constexpr char WIFI_LOW[]     = "";
+inline constexpr char WIFI_MEDIUM[]  = "";
+inline constexpr char WIFI_HIGH[]    = "";
+inline constexpr char ETHERNET[]     = "";
+inline constexpr char BAT_FULL[]     = "";
+inline constexpr char BAT_HIGH[]     = "";
+inline constexpr char BAT_MEDIUM[]   = "";
+inline constexpr char BAT_LOW[]      = "";
+inline constexpr char BAT_EMPTY[]    = "";
+inline constexpr char BAT_CHARGING[] = "";
 
 }  // namespace view::icon

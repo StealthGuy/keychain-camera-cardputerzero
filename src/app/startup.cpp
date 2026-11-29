@@ -27,6 +27,15 @@ std::string trimmed_lowercase(const std::string& text) {
 
 }  // namespace
 
+std::filesystem::path home_folder() {
+  const char* home = std::getenv("HOME");
+  return home != nullptr && home[0] == '/' ? home : "/tmp";
+}
+
+std::filesystem::path photos_folder() { return home_folder() / "Pictures" / "KeyringCam"; }
+
+std::filesystem::path screenshots_folder() { return home_folder() / "Pictures" / "Screenshots"; }
+
 std::filesystem::path config_folder() {
   if (const char* xdg = std::getenv("XDG_CONFIG_HOME"); xdg != nullptr && xdg[0] == '/') {
     return std::filesystem::path(xdg) / "keyringcam";

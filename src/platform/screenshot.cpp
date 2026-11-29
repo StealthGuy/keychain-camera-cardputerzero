@@ -15,7 +15,7 @@ namespace platform {
 namespace {
 
 // libpng reports errors with longjmp, so only plain data lives in this frame.
-bool write_png(FILE* file, const lv_draw_buf_t& snapshot) {
+bool encode(FILE* file, const lv_draw_buf_t& snapshot) {
   png_structp png = png_create_write_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
   png_infop info  = png != nullptr ? png_create_info_struct(png) : nullptr;
   if (info == nullptr) {
@@ -58,12 +58,6 @@ bool write_png(FILE* file, const lv_draw_buf_t& snapshot) {
 
 }  // namespace
 
-std::filesystem::path screenshots_folder() {
-  const char* home = std::getenv("HOME");
-  const std::filesystem::path root(home != nullptr && home[0] == '/' ? home : "/tmp");
-  return root / "Pictures" / "Screenshots";
-}
-
 std::variant<std::filesystem::path, std::string>
 save_screenshot(lv_obj_t* screen, const std::filesystem::path& folder, const std::tm& when) {
   std::error_code error;
@@ -77,14 +71,29 @@ save_screenshot(lv_obj_t* screen, const std::filesystem::path& folder, const std
   }
   std::filesystem::path path =
       keyringcam::photo::next_free_path(folder, "keyringcam_", when, ".png");
-  FILE* file         = std::fopen(path.c_str(), "wb");
-  const bool written = file != nullptr && write_png(file, *snapshot);
-  const bool closed  = file != nullptr && std::fclose(file) == 0;
+  std::optional<std::string> failed = write_png(path, *snapshot);
   lv_draw_buf_destroy(snapshot);
-  if (written && closed) {
-    return path;
+  if (failed) {
+    return *failed;
   }
-  std::filesystem::remove(path, error);
+  return path;
+}
+
+std::optional<std::string> write_png(const std::filesystem::path& path,
+                                     const lv_draw_buf_t& snapshot) {
+  FILE* file = std::fopen(path.c_str(), "wb");
+  if (file == nullptr) {
+    return "cannot create " + path.string();
+  }
+  const bool encoded = encode(file, snapshot);
+  const bool closed  = std::fclose(file) == 0;  // a full disk shows up here
+  if (encoded && closed) {
+    return std::nullopt;
+  }
+  std::error_code ignored;
+  if (std::filesystem::is_regular_file(path, ignored)) {  // never a device such as /dev/full
+    std::filesystem::remove(path, ignored);
+  }
   return "cannot write " + path.string();
 }
 

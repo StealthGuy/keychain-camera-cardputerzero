@@ -1,0 +1,79 @@
+# Architecture
+
+Keyring Cam is a few small libraries in layers. Each one only uses the layers above it in this
+table, so every part can be built and tested on its own.
+
+| Layer | Folder | What it does | Knows about |
+| --- | --- | --- | --- |
+| Looks, camera, logger | `src/looks/`, `src/camera/`, `src/logger/` | `.cube` looks, the camera session, log lines | plain C++ |
+| Photo, UI logic | `src/photo/`, `src/ui/` | JPEG files, the album, which look and which photo are current | the above |
+| View models | `src/viewmodel/`, `src/reactive/` | what each page shows and what every key does | LVGL subjects only |
+| Platform | `src/platform/` | asset files and fonts, keyboard, battery and network, screenshots | Linux, LVGL |
+| View | `src/view/` | screens and widgets | everything above |
+| App | `src/app/`, `src/main.cpp` | puts it all together; the desktop simulator | everything |
+
+Files include each other by their path from `src/`, for example `#include "looks/cube_lut.h"`.
+The libraries and their sources are listed in `src/CMakeLists.txt`; third-party code is set up in
+`cmake/dependencies.cmake`.
+
+## What happens when a key is pressed
+
+```text
+keyboard ──► KeyInput (evdev, device)  ─┐
+PC keys  ──► DesktopSimulator (SDL)    ─┴─► KeyRouter ──► AppViewModel::key(key, action)
+                                            press / hold         │
+                                            (700 ms) / release   ├─► CameraViewModel::press
+                                                                 ├─► GalleryViewModel::press
+                                                                 └─► page, help, notice, quit
+                                                                       │ (LVGL subjects)
+widgets and screens observe the subjects and redraw ◄──────────────────┘
+ScreenManager swaps the screen when the page changes
+```
+
+Every rule about keys lives in `AppViewModel::key` and the two page view models, and the tests in
+`tests/viewmodel/` check them. Widgets never decide anything: they show subjects.
+
+## What happens when a photo is taken
+
+`CameraViewModel` asks its photo handler for the photo with the current look. `CameraLink` (the
+handler) takes a still from the camera session on its own thread, applies the look and saves the
+JPEG. The camera screen polls about 30 times a second and shows "Saved" or the error. Without a
+camera there is no handler, and the page says "No camera".
+
+## Adding something
+
+- **A key action**: add a test in `tests/viewmodel/`, then handle the key in the page's view model
+  (`press`) or, for a key that works on every page, in `AppViewModel::key`. Update the icon in
+  `src/view/widgets/key_bar.cpp` and the row in `src/view/widgets/help_card.cpp`.
+- **A page**: a view model in `src/viewmodel/`, a value in `Page`, a screen derived from
+  `view::PageScreen`, and a case in `ScreenManager::show_page_`.
+- **A widget**: a class in `src/view/widgets/` that builds its objects in its constructor and
+  observes subjects with `lv_subject_add_observer_obj`, so the observers go with the objects.
+  Widgets that outlive screens (on `lv_layer_top()`) own their root object in a `view::Object`.
+- **A colour**: add it to `view::color::Scheme` in both modes; `tests/view/test_palette.cpp`
+  checks text contrast.
+
+## How it is tested
+
+| What | How |
+| --- | --- |
+| Logic | Plain unit tests, no screen |
+| View models | Real LVGL subjects, no display |
+| Widgets and screens | A headless LVGL display and a test clock (`tests/support/lvgl_test.h`) that only moves when a test calls `advance()` |
+| Camera | A scripted fake camera (`tests/camera/fake_camera_backend.h`); the real one in `tests/device/` |
+| Battery and network | A made-up `/sys` and `/proc` in a temporary folder |
+| Simulator | SDL's `dummy` video driver and real SDL events |
+| The whole app | The real program, run once by CTest with a photo and keys, which must exit cleanly |
+
+The audio of the shutter sound is the only thing checked by ear, on the device.
+
+## Build options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `USE_DESKTOP` | `ON` | the desktop simulator; `OFF` builds for the CardputerZero (the `cp0-cross` preset) |
+| `KEYRINGCAM_BUILD_TESTS` | `ON` | the tests; device builds also get `keyringcam_device_tests` |
+| `KEYRINGCAM_SANITIZE` | `ON` on desktop | AddressSanitizer and UBSan in Debug builds |
+| `KEYRINGCAM_CLANG_TIDY` | `OFF` | run clang-tidy while compiling |
+| `APP_CONFIG_FILE` | `config/keyringcam.conf` (desktop), `/etc/keyringcam.conf` (device) | default settings |
+| `APP_FRAMEBUFFER_DEVICE` | `/dev/fb0` | the CardputerZero's screen |

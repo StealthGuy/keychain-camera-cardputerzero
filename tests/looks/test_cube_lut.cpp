@@ -150,6 +150,16 @@ TEST_CASE("rejects too many rows at the first extra row") {
   CHECK(error.line == 10);
 }
 
+TEST_CASE("blanks at the end of a line are not a field") {
+  const CubeLut lut = expect_lut("LUT_3D_SIZE 2 \t \n" + identity_cube(2).substr(14));
+  CHECK(lut.size == 2);
+}
+
+TEST_CASE("a word in capitals with other characters is data, not a keyword") {
+  CHECK(expect_error("LUT-3D-SIZE 2\n").line == 1);
+  CHECK(expect_error("LUT_3D_SIZE 2\nTITLE \"x\"\nLUT_3D_SIZE! 2\n").line == 3);
+}
+
 TEST_CASE("rejects malformed data rows with their line number") {
   CHECK(expect_error("LUT_3D_SIZE 2\n0 0\n").line == 2);
   CHECK(expect_error("LUT_3D_SIZE 2\n0 0 0 0\n").line == 2);

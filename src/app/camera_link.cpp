@@ -13,17 +13,10 @@ namespace app {
 
 using keyringcam::camera::Frame;
 
-std::tm local_time_now() {
-  const std::time_t now = std::time(nullptr);
-  std::tm local{};
-  localtime_r(&now, &local);
-  return local;
-}
-
 CameraLink::CameraLink(viewmodel::CameraViewModel& camera,
                        std::unique_ptr<keyringcam::camera::CameraBackend> backend,
                        std::filesystem::path photos_folder,
-                       std::function<std::tm()> now)
+                       platform::Clock now)
     : camera_(camera),
       photos_folder_(std::move(photos_folder)),
       now_(std::move(now)) {

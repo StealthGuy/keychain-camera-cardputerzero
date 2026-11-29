@@ -43,6 +43,12 @@ constexpr std::uint16_t pack_rgb565(unsigned red, unsigned green, unsigned blue)
   return static_cast<std::uint16_t>(((red >> 3U) << 11U) | ((green >> 2U) << 5U) | (blue >> 3U));
 }
 
+// Appends one RGB565 pixel as two bytes, low byte first (the CardputerZero's native order).
+inline void append_rgb565(std::vector<std::uint8_t>& bytes, std::uint16_t pixel) {
+  bytes.push_back(static_cast<std::uint8_t>(pixel & 0xFFU));
+  bytes.push_back(static_cast<std::uint8_t>(pixel >> 8U));
+}
+
 // Applies a look to every pixel.
 void apply_look(Image& image, const looks::CubeLut& lut);
 

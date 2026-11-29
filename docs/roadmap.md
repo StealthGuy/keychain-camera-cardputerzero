@@ -21,6 +21,7 @@ described it. Hardware steps were also checked by contract tests on a CardputerZ
 | 12 | Remember the look | Saved in `~/.config/keyringcam/last_look` on every change; a look that is gone falls back to Natural without forgetting it |
 | 13 | Full screen photo | `6` in the gallery; the whole 4:3 photo on black; only 5 and 7 keep it open |
 | 14 | Shutter sound | Played only when a photo is really taken; synthesised by `tools/make_sounds.py`; silent without audio |
+| 15 | Test every layer, then rewrite | Widgets, screens, keyboard, simulator and the whole app tested; one set of layers and rules for all the code |
 
 ## Ideas for later
 

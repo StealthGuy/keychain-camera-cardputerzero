@@ -13,7 +13,15 @@
 
 namespace app {
 
-// $XDG_CONFIG_HOME/keyringcam, else ~/.config/keyringcam; "" without an absolute home.
+// $HOME, or /tmp when HOME is unset or not an absolute path.
+std::filesystem::path home_folder();
+
+// Where photos and screenshots go: <home>/Pictures/KeyringCam and <home>/Pictures/Screenshots.
+std::filesystem::path photos_folder();
+std::filesystem::path screenshots_folder();
+
+// $XDG_CONFIG_HOME/keyringcam, else ~/.config/keyringcam; "" without an absolute home, so
+// settings are never read from or written to /tmp.
 // The user's looks go in its "looks" folder, the remembered look in "last_look".
 std::filesystem::path config_folder();
 

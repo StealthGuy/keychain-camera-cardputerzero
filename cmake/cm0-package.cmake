@@ -41,11 +41,6 @@ install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts/"
     DESTINATION "${CMAKE_INSTALL_DATADIR}/${APP_NAME}/fonts"
     PATTERN ".DS_Store" EXCLUDE
 )
-install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/images/"
-    DESTINATION "${CMAKE_INSTALL_DATADIR}/${APP_NAME}/images"
-    PATTERN ".DS_Store" EXCLUDE
-    PATTERN "cp0-*" EXCLUDE  # desktop simulator frame only
-)
 install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/looks/"
     DESTINATION "${CMAKE_INSTALL_DATADIR}/${APP_NAME}/looks"
     FILES_MATCHING

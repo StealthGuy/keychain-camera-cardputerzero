@@ -11,7 +11,6 @@
 
 #include "photo/album.h"
 #include "photo/photo.h"
-#include "support/scoped_env.h"
 #include "support/temp_dir.h"
 
 namespace fs = std::filesystem;
@@ -40,19 +39,6 @@ unsigned pixel565(const Frame& frame, std::size_t index) {
 }
 
 }  // namespace
-
-TEST_CASE("photos live in Pictures/KeyringCam under the home folder") {
-  {
-    const ScopedEnv home("HOME", "/home/someone");
-    CHECK(keyringcam::photo::photos_folder() == fs::path("/home/someone/Pictures/KeyringCam"));
-  }
-  for (const char* unusable : {"", "relative/home"}) {
-    const ScopedEnv home("HOME", unusable);
-    CHECK(keyringcam::photo::photos_folder() == fs::path("/tmp/Pictures/KeyringCam"));
-  }
-  const ScopedEnv no_home("HOME", nullptr);
-  CHECK(keyringcam::photo::photos_folder() == fs::path("/tmp/Pictures/KeyringCam"));
-}
 
 TEST_CASE("photos are listed newest first, JPEG files only") {
   const TempDir dir;

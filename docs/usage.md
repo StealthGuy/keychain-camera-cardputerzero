@@ -56,8 +56,9 @@ In the desktop simulator there is no camera: the viewfinder shows a generated sc
 
 ## Light and dark
 
-The theme follows `dark_mode` in the configuration file (`config/keyringcam.conf` in the simulator,
-`~/.config/keyringcam/keyringcam.conf` on the device).
+The theme follows `dark_mode` (`yes` or `no`) in the `[application]` section of
+`~/.config/keyringcam/keyringcam.conf`, or of `/etc/keyringcam.conf` when you have no file of your
+own. In the simulator it is `config/keyringcam.conf` in the repository.
 
 ![Mono look in dark mode](assets/screenshots/keyringcam-mono-dark.png)
 ![Pop look in dark mode](assets/screenshots/keyringcam-pop-dark.png)

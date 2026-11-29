@@ -20,6 +20,7 @@ Rgb565Image::Rgb565Image(lv_obj_t* parent, int width, int height)
 }
 
 std::vector<std::uint16_t>& Rgb565Image::pixels() { return pixels_; }
+const std::vector<std::uint16_t>& Rgb565Image::pixels() const { return pixels_; }
 
 void Rgb565Image::refresh() {
   lv_image_cache_drop(&dsc_);  // the buffer changed, not its address

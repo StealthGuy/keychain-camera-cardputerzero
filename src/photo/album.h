@@ -13,9 +13,6 @@
 
 namespace keyringcam::photo {
 
-// $HOME/Pictures/KeyringCam, or /tmp/Pictures/KeyringCam without a usable HOME.
-std::filesystem::path photos_folder();
-
 // The .jpg/.jpeg files directly in `folder`, newest first (photo names sort by time).
 // A missing folder has no photos.
 std::vector<std::filesystem::path> list_photos(const std::filesystem::path& folder);

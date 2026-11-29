@@ -20,6 +20,7 @@ class Subject {
   Subject& operator=(const Subject&) = delete;
 
   lv_subject_t* native() { return &subject_; }
+  void notify() { lv_subject_notify(&subject_); }  // even if the value did not change
 
  protected:
   lv_subject_t* mutable_native_() const { return const_cast<lv_subject_t*>(&subject_); }

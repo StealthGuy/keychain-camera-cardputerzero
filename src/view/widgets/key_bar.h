@@ -24,7 +24,6 @@ class KeyBar {
   KeyBar(const KeyBar&)            = delete;
   KeyBar& operator=(const KeyBar&) = delete;
 
-  lv_obj_t* obj() const;
   const char* icon(std::size_t key) const;  // key 0 is the key 4
 
  private:

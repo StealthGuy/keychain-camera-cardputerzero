@@ -9,6 +9,7 @@
 #include <functional>
 
 #include "lvgl.h"
+#include "platform/clock.h"
 #include "platform/device_status.h"
 
 namespace platform {
@@ -29,7 +30,8 @@ class TitleBar {
       const char* title,
       lv_subject_t* dark_mode,
       platform::Assets& assets,
-      StatusReader read_status = [] { return platform::read_device_status(); });
+      StatusReader read_status = [] { return platform::read_device_status(); },
+      platform::Clock now      = platform::local_time_now);
   ~TitleBar();
   TitleBar(const TitleBar&)            = delete;
   TitleBar& operator=(const TitleBar&) = delete;
@@ -42,6 +44,7 @@ class TitleBar {
   void refresh_status_();
 
   StatusReader read_status_;
+  platform::Clock now_;
   lv_obj_t* bar_;
   lv_obj_t* wifi_;
   lv_obj_t* ethernet_;

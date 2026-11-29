@@ -53,15 +53,19 @@ cmake -DPACKAGE_FILE=dist/KeyringCam_0.1.0_rev1_arm64.deb \
 
 ## Preflight
 
-- [x] `.deb` builds and contains only the app, its looks, icons, font and licences
+- [x] `.deb` builds and contains only the app, its looks, icons, font, shutter sound and licences
 - [x] Control fields: Package, Version, Architecture, Maintainer
 - [x] APPLaunch `.desktop`, executable and PNG icon are inside the package
 - [x] Four clean 320 × 170 screenshots
 - [x] No credentials, tokens or private server details in the repository
 - [ ] Identity fields above filled in and the package rebuilt
-- [x] On a CardputerZero (2026-11-29): 139/139 unit tests built for ARM in 100 runs in a row,
-      and 10/10 camera contract tests. A rare earlier failure was a bug in the `LatestFrame`
-      thread test (frame numbers wrapped at 256 when the reader fell behind), now fixed
+- [x] On a CardputerZero (2026-11-29, before the rewrite): 139/139 unit tests built for ARM in
+      100 runs in a row, and 10/10 camera contract tests. A rare earlier failure was a bug in the
+      `LatestFrame` thread test (frame numbers wrapped at 256 when the reader fell behind), now
+      fixed
+- [ ] After the rewrite of 2026-11-29 (layers, every key rule in the view models, 266 tests on the
+      PC with 94% of lines covered): run the ARM unit tests and the device tests (camera and
+      keyboard) on the CardputerZero, install the new package, and listen to the shutter
 - [x] Package installed on the device; the app shows the live viewfinder with the look,
       takes photos and saves them upright, with the look, in `~/Pictures/KeyringCam`; the
       gallery shows them and asks before deleting (screenshots of the real photos)

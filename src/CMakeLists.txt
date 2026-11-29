@@ -56,6 +56,7 @@ keyringcam_library(viewmodel
 )
 keyringcam_library(platform
     platform/assets.cpp
+    platform/clock.cpp
     platform/device_status.cpp
     platform/key_input.cpp
     platform/screenshot.cpp

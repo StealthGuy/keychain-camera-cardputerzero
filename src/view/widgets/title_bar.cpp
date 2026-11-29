@@ -59,8 +59,10 @@ TitleBar::TitleBar(lv_obj_t* parent,
                    const char* title,
                    lv_subject_t* dark_mode,
                    platform::Assets& assets,
-                   StatusReader read_status)
+                   StatusReader read_status,
+                   platform::Clock now)
     : read_status_(std::move(read_status)),
+      now_(std::move(now)),
       bar_(make_box(parent, LV_PCT(100), TITLE_BAR_HEIGHT)) {
   lv_obj_align(bar_, LV_ALIGN_TOP_MID, 0, 0);
   bind_theme(bar_, dark_mode, Role::BAR);
@@ -117,9 +119,7 @@ void TitleBar::refresh() {
 }
 
 void TitleBar::refresh_time_() {
-  const std::time_t now = std::time(nullptr);
-  std::tm local{};
-  localtime_r(&now, &local);
+  const std::tm local = now_();
   std::array<char, 6> text{};
   std::strftime(text.data(), text.size(), "%H:%M", &local);
   lv_label_set_text(time_, text.data());

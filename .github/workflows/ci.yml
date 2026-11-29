@@ -39,13 +39,30 @@ jobs:
       - name: Install build dependencies
         run: apt-get update && apt-get install -y --no-install-recommends $BUILD_DEPS
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - name: Cache downloaded dependencies (LVGL, doctest)
+      - name: Cache downloaded dependencies (LVGL, doctest, miniaudio)
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: .cache
-          key: deps-${{ hashFiles('CMakeLists.txt', 'tests/CMakeLists.txt') }}
+          key: deps-${{ hashFiles('cmake/dependencies.cmake', 'tests/CMakeLists.txt') }}
       - name: Configure, build and test
         run: cmake --workflow --preset ${{ matrix.workflow }}
+
+  coverage:
+    name: Coverage (at least 90% of lines)
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - name: Install build dependencies
+        run: apt-get update && apt-get install -y --no-install-recommends $BUILD_DEPS python3-venv
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Install pinned developer tools
+        run: python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+      - name: Build and test, recording which lines run
+        run: cmake --workflow --preset linux-x86-64-test-coverage
+      - name: Report, and fail below 90%
+        run: >-
+          .venv/bin/gcovr -r . build/linux-x86-64-coverage --filter src/
+          --sort uncovered-number --fail-under-line 90
 
   lint:
     name: Format and static analysis
@@ -59,14 +76,16 @@ jobs:
         run: python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
       - name: pre-commit (formatting and file hygiene)
         run: .venv/bin/pre-commit run --all-files --show-diff-on-failure
-      - name: Built-in looks match their generator
+      - name: Built-in looks and the shutter sound match their generators
         run: |
           python3 tools/make_looks.py /tmp/looks
           diff -r assets/looks /tmp/looks
+          python3 tools/make_sounds.py /tmp/sounds
+          cmp assets/sounds/shutter.wav /tmp/sounds/shutter.wav
       - name: clang-tidy (warnings are errors)
         run: |
           cmake --preset linux-x86-64 -DKEYRINGCAM_CLANG_TIDY=ON -DKEYRINGCAM_SANITIZE=OFF
-          cmake --build --preset linux-x86-64-dbg --target keyringcam_tests
+          cmake --build --preset linux-x86-64-dbg
 
   docs:
     name: Documentation

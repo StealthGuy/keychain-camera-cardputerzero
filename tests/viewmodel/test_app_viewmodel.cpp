@@ -140,6 +140,7 @@ TEST_CASE("holding ESC exits from the camera and from the gallery") {
     app.hold(Key::ESCAPE);
     CHECK(app.quitting());
     CHECK(app.page() == (in_gallery ? Page::GALLERY : Page::CAMERA));  // no step back first
+    CHECK(app.fullscreen() == in_gallery);
   }
 }
 
@@ -246,4 +247,30 @@ TEST_CASE("Fn+J works with the help open, and a hold takes no second screenshot"
   app.hold(Key::SCREENSHOT);
   CHECK(shots == 1);
   CHECK(app.help());
+}
+
+TEST_CASE("the same notice twice is announced twice: notices are events") {
+  App app;
+  int announced = 0;
+  lv_subject_add_observer(
+      app.vm.notice_subject(),
+      [](lv_observer_t* observer, lv_subject_t*) {
+        ++*static_cast<int*>(lv_observer_get_user_data(observer));
+      },
+      &announced);
+  announced = 0;  // adding an observer announces the current value
+  app.tap(Key::SCREENSHOT);
+  app.tap(Key::SCREENSHOT);
+  CHECK(announced == 2);
+}
+
+TEST_CASE("an ESC already down when the help opens no longer exits, even after it closes") {
+  App app;
+  app.vm.key(Key::ESCAPE, KeyAction::PRESS);
+  app.tap(Key::HELP);
+  app.tap(Key::HELP);
+  app.vm.key(Key::ESCAPE, KeyAction::HOLD);
+  app.vm.key(Key::ESCAPE, KeyAction::RELEASE);
+  CHECK_FALSE(app.quitting());
+  CHECK(app.page() == Page::CAMERA);
 }

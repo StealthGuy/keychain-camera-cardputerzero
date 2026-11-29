@@ -18,8 +18,8 @@ cmake --workflow --preset linux-x86-64-test   # build and run the unit tests
 ./build/linux-x86-64/Debug/keyringcam         # start the simulator
 ```
 
-The first configure downloads LVGL 9.5 and doctest. The keys `4` to `8` select the buttons in the
-bottom bar, `ESC` goes back.
+The first configure downloads LVGL 9.5, doctest and miniaudio. The PC keys `4` to `8` and `Esc`
+are the CardputerZero's keys; `F1` stands for `Fn`+`H` (help) and `F12` for `Fn`+`J` (screenshot).
 
 ## On the CardputerZero
 

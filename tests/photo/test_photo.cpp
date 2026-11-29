@@ -162,6 +162,18 @@ TEST_CASE("writing to an impossible path reports an error") {
   CHECK(keyringcam::photo::write_jpeg("/nonexistent-folder/x.jpg", image, 90).has_value());
 }
 
+TEST_CASE("a full card reports an error, and only files are cleaned up") {
+  const Image image{64, 64, std::vector<std::uint8_t>(64U * 64U * 3U, 128)};
+  const TempDir dir;
+  // A link to /dev/full, a disk that is always full: the link must survive, as /dev/full
+  // itself would when running as root.
+  fs::create_symlink("/dev/full", dir / "full.jpg");
+  const auto error = keyringcam::photo::write_jpeg(dir / "full.jpg", image, 90);
+  REQUIRE(error.has_value());
+  CHECK(error.value_or("").find("cannot") == 0);  // libjpeg or the final close notices it
+  CHECK(fs::is_symlink(dir / "full.jpg"));
+}
+
 TEST_CASE("photo names come from the time and never overwrite") {
   const TempDir dir;
   const fs::path first = keyringcam::photo::next_photo_path(dir.path(), fixed_time());

@@ -6,9 +6,10 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <optional>
 
-#include "viewmodel/app_viewmodel.h"
+#include "viewmodel/keys.h"
 
 namespace app {
 
@@ -18,13 +19,15 @@ class KeyRouter {
  public:
   static constexpr std::uint32_t HOLD_MS = 700;
 
-  explicit KeyRouter(viewmodel::AppViewModel& app);
+  using Send = std::function<void(viewmodel::Key, viewmodel::KeyAction)>;
+
+  explicit KeyRouter(Send send);  // usually AppViewModel::key
 
   void key(std::uint32_t code, bool pressed, std::uint32_t now_ms);
   void tick(std::uint32_t now_ms);  // call often: sends HOLD for a key down long enough
 
  private:
-  viewmodel::AppViewModel& app_;
+  Send send_;
   std::optional<viewmodel::Key> down_;  // the key down now; a second key takes its place
   std::uint32_t down_since_ = 0;
   bool held_                = false;

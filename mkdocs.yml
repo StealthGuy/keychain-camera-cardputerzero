@@ -45,8 +45,7 @@ nav:
   - Using Keyring Cam: usage.md
   - Looks: looks.md
   - Design: design.md
+  - Architecture: architecture.md
   - Roadmap: roadmap.md
   - Changelog: changelog.md
   - Contributing: contributing.md
-  - Reference:
-      - Template reference: reference/template.md

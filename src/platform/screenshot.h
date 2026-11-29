@@ -6,6 +6,7 @@
 
 #include <ctime>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <variant>
 
@@ -13,8 +14,10 @@
 
 namespace platform {
 
-// $HOME/Pictures/Screenshots, or /tmp/Pictures/Screenshots without a usable HOME.
-std::filesystem::path screenshots_folder();
+// Writes an ARGB8888 snapshot as a PNG file; an error message if it cannot (a partly written
+// file is removed).
+std::optional<std::string> write_png(const std::filesystem::path& path,
+                                     const lv_draw_buf_t& snapshot);
 
 // Saves `screen` as keyringcam_YYYYMMDD_HHMMSS.png in `folder` (created if needed).
 // Returns the new file, or why it could not be saved.

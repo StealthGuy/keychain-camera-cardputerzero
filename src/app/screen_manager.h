@@ -18,7 +18,7 @@ namespace app {
 class ScreenManager {
  public:
   ScreenManager(viewmodel::AppViewModel& app, platform::Assets& assets);  // shows the page now
-  ~ScreenManager();
+  ~ScreenManager();  // puts back the screen that was there before
   ScreenManager(const ScreenManager&)            = delete;
   ScreenManager& operator=(const ScreenManager&) = delete;
 
@@ -32,6 +32,7 @@ class ScreenManager {
   viewmodel::AppViewModel& app_;
   platform::Assets& assets_;
   viewmodel::Page page_;
+  lv_obj_t* previous_;  // LVGL must always have a screen to draw
   std::unique_ptr<view::PageScreen> screen_;
   lv_observer_t* observer_;
 };

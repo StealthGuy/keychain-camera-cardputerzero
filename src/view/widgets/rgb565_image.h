@@ -18,7 +18,8 @@ class Rgb565Image {
   Rgb565Image& operator=(const Rgb565Image&) = delete;
 
   std::vector<std::uint16_t>& pixels();  // width * height, row by row; call refresh() after
-  void refresh();                        // draws the pixels again
+  const std::vector<std::uint16_t>& pixels() const;
+  void refresh();  // draws the pixels again
   lv_obj_t* obj() const;
   int width() const;
   int height() const;

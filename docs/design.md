@@ -97,8 +97,21 @@ Anything that can be computed without a screen or a camera lives in small plain-
 (starting with `src/looks/`). They have no LVGL and no global state, and they report errors as
 values. That makes them fast to test and safe to run under AddressSanitizer and UBSan.
 
-### Strict rules only for our code
+### Every key rule in one place
 
-The project is built on the M5Stack template. Keyring Cam code is compiled with warnings as errors,
-sanitizers and clang-tidy. The template code is left as it is, so that updates from the template
-merge cleanly.
+What a key does depends on the page, on whether a delete is waiting, on full screen, on the help
+and on how long ESC is held. All of it is decided in `AppViewModel::key` and the two page view
+models, which the tests drive key by key. The screen only shows what they say, and the keyboard
+code only reports which key went down or up and when.
+
+### A notice is an event
+
+LVGL only tells observers about a string that changed. A notice such as "No screenshot" can
+happen twice in a row, and must show twice, so the app announces every notice even when its text
+is the same.
+
+### One set of rules for all the code
+
+The project started from the M5Stack template, and its code has since been rewritten into the
+same layers and style as the rest. Every target is compiled with warnings as errors, sanitizers in
+Debug builds and clang-tidy, and every line belongs to someone who tests it.

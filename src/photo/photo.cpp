@@ -120,17 +120,15 @@ void yuyv_to_rgb565(const std::uint8_t* yuyv,
   const auto w        = static_cast<std::size_t>(width);
   const auto h        = static_cast<std::size_t>(height);
   out.size            = {width, height};
-  out.bytes.resize(w * h * 2);
-  std::uint8_t* dst = out.bytes.data();
+  out.bytes.clear();  // keeps its memory: the viewfinder reuses one frame
+  out.bytes.reserve(w * h * 2);
   for (std::size_t y = 0; y < h; ++y) {
     const std::uint8_t* src = yuyv + y * stride;
     for (std::size_t x = 0; x < w; ++x) {
       const std::uint8_t* pair = src + (x / 2) * 4;  // Y0 U Y1 V
       std::array<std::uint8_t, 3> rgb{};
       tables.to_rgb(pair[(x % 2) * 2], pair[1], pair[3], rgb.data());
-      const unsigned pixel = pack_rgb565(rgb[0], rgb[1], rgb[2]);
-      *dst++               = static_cast<std::uint8_t>(pixel & 0xFFU);  // native little-endian
-      *dst++               = static_cast<std::uint8_t>(pixel >> 8U);
+      append_rgb565(out.bytes, pack_rgb565(rgb[0], rgb[1], rgb[2]));
     }
   }
 }
@@ -161,7 +159,9 @@ std::optional<std::string> write_jpeg(const fs::path& path, const Image& image, 
     return std::nullopt;
   }
   std::error_code ignored;
-  fs::remove(path, ignored);
+  if (fs::is_regular_file(path, ignored)) {  // never a device such as /dev/full
+    fs::remove(path, ignored);
+  }
   return encoded ? "cannot finish writing " + path.string()
                  : std::string("cannot encode the photo: ") + error.message.data();
 }
