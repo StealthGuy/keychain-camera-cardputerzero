@@ -7,8 +7,8 @@
 
 #include "ui/viewfinder.h"
 
-using keyringcam::camera::Frame;
-using keyringcam::ui::fit_frame;
+using kcam::camera::Frame;
+using kcam::ui::fit_frame;
 
 namespace {
 

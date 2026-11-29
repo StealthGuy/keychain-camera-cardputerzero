@@ -11,7 +11,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace keyringcam::looks {
+namespace kcam::looks {
 namespace {
 
 constexpr std::string_view BLANKS = " \t\r";
@@ -195,4 +195,4 @@ std::variant<CubeLut, CubeError> parse_cube(std::string_view text) {
   return parser.finish();
 }
 
-}  // namespace keyringcam::looks
+}  // namespace kcam::looks

@@ -4,7 +4,7 @@
 
 #include <utility>
 
-namespace keyringcam::ui {
+namespace kcam::ui {
 
 void Gallery::set_photos(std::vector<std::filesystem::path> photos) {
   photos_ = std::move(photos);
@@ -44,4 +44,4 @@ void Gallery::older() {
   }
 }
 
-}  // namespace keyringcam::ui
+}  // namespace kcam::ui

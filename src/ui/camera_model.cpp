@@ -6,7 +6,7 @@
 
 #include "looks/surprise.h"
 
-namespace keyringcam::ui {
+namespace kcam::ui {
 
 CameraModel::CameraModel(std::vector<std::string> look_names) {
   names_.reserve(look_names.size() + 1);
@@ -76,4 +76,4 @@ ShutterState CameraModel::shutter() const { return shutter_; }
 
 const std::string& CameraModel::last_error() const { return last_error_; }
 
-}  // namespace keyringcam::ui
+}  // namespace kcam::ui

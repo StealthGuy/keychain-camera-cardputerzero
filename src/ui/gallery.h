@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace keyringcam::ui {
+namespace kcam::ui {
 
 class Gallery {
  public:
@@ -32,4 +32,4 @@ class Gallery {
   std::size_t index_ = 0;
 };
 
-}  // namespace keyringcam::ui
+}  // namespace kcam::ui

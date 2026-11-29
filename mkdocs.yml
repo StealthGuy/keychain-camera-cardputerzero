@@ -23,7 +23,7 @@ theme:
     - toc.follow
 
 extra_css:
-  - stylesheets/keyringcam.css
+  - stylesheets/keychain-camera.css
 
 markdown_extensions:
   - admonition

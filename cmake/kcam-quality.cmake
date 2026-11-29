@@ -1,23 +1,23 @@
-# Quality gates for every Keychain Camera target, through keyringcam_strict(): warnings are
+# Quality gates for every Keychain Camera target, through kcam_strict(): warnings are
 # errors, Debug builds run AddressSanitizer and UBSan, and clang-tidy can run while compiling
-# with -DKEYRINGCAM_CLANG_TIDY=ON.
+# with -DKCAM_CLANG_TIDY=ON.
 
-option(KEYRINGCAM_SANITIZE "Build Keychain Camera code with ASan and UBSan in Debug" ${USE_DESKTOP})
-option(KEYRINGCAM_CLANG_TIDY "Run clang-tidy while compiling Keychain Camera code" OFF)
+option(KCAM_SANITIZE "Build Keychain Camera code with ASan and UBSan in Debug" ${USE_DESKTOP})
+option(KCAM_CLANG_TIDY "Run clang-tidy while compiling Keychain Camera code" OFF)
 
-if(KEYRINGCAM_CLANG_TIDY)
-    find_program(KEYRINGCAM_CLANG_TIDY_EXE
+if(KCAM_CLANG_TIDY)
+    find_program(KCAM_CLANG_TIDY_EXE
         NAMES clang-tidy
         HINTS "${CMAKE_CURRENT_SOURCE_DIR}/.venv/bin"
         REQUIRED
     )
 endif()
 
-function(keyringcam_strict target)
+function(kcam_strict target)
     target_compile_options(${target} PRIVATE
         $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror>
     )
-    if(KEYRINGCAM_SANITIZE)
+    if(KCAM_SANITIZE)
         set(sanitize_flags -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
         target_compile_options(${target} PRIVATE $<$<CONFIG:Debug>:${sanitize_flags}>)
         # INTERFACE so every executable that links this target also links the runtimes.
@@ -28,7 +28,7 @@ function(keyringcam_strict target)
             target_link_options(${target} INTERFACE $<$<CONFIG:Debug>:${sanitize_flags}>)
         endif()
     endif()
-    if(KEYRINGCAM_CLANG_TIDY)
-        set_target_properties(${target} PROPERTIES CXX_CLANG_TIDY "${KEYRINGCAM_CLANG_TIDY_EXE}")
+    if(KCAM_CLANG_TIDY)
+        set_target_properties(${target} PROPERTIES CXX_CLANG_TIDY "${KCAM_CLANG_TIDY_EXE}")
     endif()
 endfunction()

@@ -9,7 +9,7 @@
 
 #include "camera/camera_backend.h"
 
-namespace keyringcam::camera {
+namespace kcam::camera {
 
 class LatestFrame {
  public:
@@ -26,4 +26,4 @@ class LatestFrame {
   bool fresh_ = false;
 };
 
-}  // namespace keyringcam::camera
+}  // namespace kcam::camera

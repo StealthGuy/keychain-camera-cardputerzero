@@ -8,9 +8,9 @@
 
 #include "camera/i420_layout.h"
 
-using keyringcam::camera::append_rows;
-using keyringcam::camera::i420_regions;
-using keyringcam::camera::PlaneRegion;
+using kcam::camera::append_rows;
+using kcam::camera::i420_regions;
+using kcam::camera::PlaneRegion;
 
 namespace {
 

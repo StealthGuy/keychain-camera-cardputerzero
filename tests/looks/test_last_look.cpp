@@ -10,8 +10,8 @@
 #include "support/temp_dir.h"
 
 namespace fs = std::filesystem;
-using keyringcam::looks::read_last_look;
-using keyringcam::looks::write_last_look;
+using kcam::looks::read_last_look;
+using kcam::looks::write_last_look;
 
 TEST_CASE("the last look is read back after it is written") {
   const TempDir dir;

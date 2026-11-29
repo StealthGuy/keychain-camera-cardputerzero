@@ -32,7 +32,7 @@ void make_label(lv_obj_t* parent,
 CameraScreen::CameraScreen(viewmodel::AppViewModel& app, platform::Assets& assets)
     : PageScreen(app, assets),
       camera_(app.camera()),
-      scene_(keyringcam::ui::make_test_scene(VIEWFINDER_WIDTH, VIEWFINDER_HEIGHT)),
+      scene_(kcam::ui::make_test_scene(VIEWFINDER_WIDTH, VIEWFINDER_HEIGHT)),
       viewfinder_(content(), VIEWFINDER_WIDTH, VIEWFINDER_HEIGHT),
       simulation_(lv_label_create(viewfinder_.obj())) {
   lv_obj_set_pos(viewfinder_.obj(), 4, 1);
@@ -73,9 +73,9 @@ bool CameraScreen::simulated() const { return !lv_obj_has_flag(simulation_, LV_O
 
 void CameraScreen::tick() {
   camera_.poll();
-  keyringcam::camera::LatestFrame* frames = camera_.viewfinder();
+  kcam::camera::LatestFrame* frames = camera_.viewfinder();
   if (frames == nullptr || !frames->take(frame_) ||
-      !keyringcam::ui::fit_frame(frame_, VIEWFINDER_WIDTH, VIEWFINDER_HEIGHT, scene_)) {
+      !kcam::ui::fit_frame(frame_, VIEWFINDER_WIDTH, VIEWFINDER_HEIGHT, scene_)) {
     return;
   }
   lv_obj_add_flag(simulation_, LV_OBJ_FLAG_HIDDEN);
@@ -84,9 +84,8 @@ void CameraScreen::tick() {
 
 // A look's preview table turns each RGB565 pixel into its looked-at colour in one step.
 void CameraScreen::use_look_() {
-  const keyringcam::looks::CubeLut* lut = camera_.current_lut();
-  table_ =
-      lut != nullptr ? keyringcam::looks::build_preview_table(*lut) : std::vector<std::uint16_t>{};
+  const kcam::looks::CubeLut* lut = camera_.current_lut();
+  table_ = lut != nullptr ? kcam::looks::build_preview_table(*lut) : std::vector<std::uint16_t>{};
   render_();
 }
 

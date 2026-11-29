@@ -11,16 +11,16 @@
 #
 # Every file includes others by their path from this folder, e.g. "looks/cube_lut.h".
 
-# keyringcam_library(<name> <source>... [LINKS <target>...])
-function(keyringcam_library name)
+# kcam_library(<name> <source>... [LINKS <target>...])
+function(kcam_library name)
     cmake_parse_arguments(ARG "" "" "LINKS" ${ARGN})
-    add_library(keyringcam_${name} STATIC ${ARG_UNPARSED_ARGUMENTS})
-    target_include_directories(keyringcam_${name} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(keyringcam_${name} PUBLIC ${ARG_LINKS})
-    keyringcam_strict(keyringcam_${name})
+    add_library(kcam_${name} STATIC ${ARG_UNPARSED_ARGUMENTS})
+    target_include_directories(kcam_${name} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(kcam_${name} PUBLIC ${ARG_LINKS})
+    kcam_strict(kcam_${name})
 endfunction()
 
-keyringcam_library(looks
+kcam_library(looks
     looks/apply_lut.cpp
     looks/colour.cpp
     looks/cube_lut.cpp
@@ -29,45 +29,45 @@ keyringcam_library(looks
     looks/preview_table.cpp
     looks/surprise.cpp
 )
-keyringcam_library(camera
+kcam_library(camera
     camera/camera_session.cpp
     camera/i420_layout.cpp
     camera/latest_frame.cpp
     LINKS Threads::Threads
 )
-keyringcam_library(logger logger/logger.cpp LINKS fmt::fmt)
-keyringcam_library(photo
+kcam_library(logger logger/logger.cpp LINKS fmt::fmt)
+kcam_library(photo
     photo/album.cpp
     photo/photo.cpp
-    LINKS keyringcam_looks keyringcam_camera keyringcam::jpeg
+    LINKS kcam_looks kcam_camera kcam::jpeg
 )
-keyringcam_library(ui
+kcam_library(ui
     ui/camera_model.cpp
     ui/gallery.cpp
     ui/test_scene.cpp
     ui/viewfinder.cpp
-    LINKS keyringcam_looks keyringcam_camera
+    LINKS kcam_looks kcam_camera
 )
-keyringcam_library(viewmodel
+kcam_library(viewmodel
     reactive/subjects.cpp
     viewmodel/app_viewmodel.cpp
     viewmodel/camera_viewmodel.cpp
     viewmodel/gallery_viewmodel.cpp
-    LINKS lvgl keyringcam_ui keyringcam_photo
+    LINKS lvgl kcam_ui kcam_photo
 )
-keyringcam_library(platform
+kcam_library(platform
     platform/assets.cpp
     platform/clock.cpp
     platform/device_status.cpp
     platform/key_input.cpp
     platform/screenshot.cpp
-    LINKS lvgl keyringcam_logger keyringcam_photo keyringcam::png
+    LINKS lvgl kcam_logger kcam_photo kcam::png
 )
-target_compile_definitions(keyringcam_platform PRIVATE
+target_compile_definitions(kcam_platform PRIVATE
     APP_NAME="${APP_NAME}"
     APP_SOURCE_ASSETS_ROOT="${PROJECT_SOURCE_DIR}/assets"
 )
-keyringcam_library(view
+kcam_library(view
     view/theme.cpp
     view/screens/camera_screen.cpp
     view/screens/gallery_screen.cpp
@@ -77,9 +77,9 @@ keyringcam_library(view
     view/widgets/notice_bar.cpp
     view/widgets/rgb565_image.cpp
     view/widgets/title_bar.cpp
-    LINKS keyringcam_viewmodel keyringcam_platform
+    LINKS kcam_viewmodel kcam_platform
 )
-keyringcam_library(app
+kcam_library(app
     app/app.cpp
     app/camera_link.cpp
     app/key_router.cpp
@@ -87,24 +87,24 @@ keyringcam_library(app
     app/shutter_sound.cpp
     app/startup.cpp
     $<$<BOOL:${USE_DESKTOP}>:app/desktop_simulator.cpp>
-    LINKS keyringcam_view miniaudio
+    LINKS kcam_view miniaudio
 )
-target_compile_definitions(keyringcam_app PRIVATE
+target_compile_definitions(kcam_app PRIVATE
     APP_CONFIG_FILE="${APP_CONFIG_FILE}"
     APP_FRAMEBUFFER_DEVICE="${APP_FRAMEBUFFER_DEVICE}"
 )
 
 if(NOT USE_DESKTOP)
     # The real camera exists only on the device; tests use a fake one.
-    keyringcam_library(camera_libcamera
+    kcam_library(camera_libcamera
         camera/libcamera_backend.cpp
-        LINKS keyringcam_camera keyringcam_photo cm0_camera cm0_camera_base
+        LINKS kcam_camera kcam_photo cm0_camera cm0_camera_base
     )
-    target_link_libraries(keyringcam_app PUBLIC keyringcam_camera_libcamera)
+    target_link_libraries(kcam_app PUBLIC kcam_camera_libcamera)
 endif()
 
-add_executable(keyringcam main.cpp)
-target_link_libraries(keyringcam PRIVATE keyringcam_app)
-# build/<preset>/<config>/keyringcam, where the documentation says it is.
-set_target_properties(keyringcam PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
-keyringcam_strict(keyringcam)
+add_executable(keychain-camera main.cpp)
+target_link_libraries(keychain-camera PRIVATE kcam_app)
+# build/<preset>/<config>/keychain-camera, where the documentation says it is.
+set_target_properties(keychain-camera PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
+kcam_strict(keychain-camera)

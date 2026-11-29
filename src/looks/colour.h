@@ -11,7 +11,7 @@
 
 #include "looks/cube_lut.h"
 
-namespace keyringcam::looks {
+namespace kcam::looks {
 
 // Clamps to [0, 1]; NaN fails both comparisons and becomes 0.
 inline float clamp_unit(float value) {
@@ -27,4 +27,4 @@ Rgb rgb565_to_rgb(std::uint16_t colour);
 // Clamps each channel to [0, 1] (NaN counts as 0) and rounds it to the nearest level.
 std::uint16_t rgb_to_rgb565(Rgb colour);
 
-}  // namespace keyringcam::looks
+}  // namespace kcam::looks

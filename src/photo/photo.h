@@ -16,7 +16,7 @@
 #include "camera/camera_backend.h"
 #include "looks/cube_lut.h"
 
-namespace keyringcam::photo {
+namespace kcam::photo {
 
 constexpr int JPEG_QUALITY = 90;
 
@@ -74,4 +74,4 @@ std::variant<std::filesystem::path, std::string> save_photo(const camera::Frame&
                                                             const std::filesystem::path& folder,
                                                             const std::tm& when);
 
-}  // namespace keyringcam::photo
+}  // namespace kcam::photo

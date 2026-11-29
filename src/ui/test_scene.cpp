@@ -7,7 +7,7 @@
 
 #include "looks/colour.h"
 
-namespace keyringcam::ui {
+namespace kcam::ui {
 
 std::vector<std::uint16_t> make_test_scene(int width, int height) {
   std::vector<std::uint16_t> pixels;
@@ -36,4 +36,4 @@ std::vector<std::uint16_t> make_test_scene(int width, int height) {
   return pixels;
 }
 
-}  // namespace keyringcam::ui
+}  // namespace kcam::ui

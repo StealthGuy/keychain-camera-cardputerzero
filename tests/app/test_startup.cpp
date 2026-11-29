@@ -21,7 +21,7 @@ using viewmodel::Key;
 namespace {
 
 fs::path settings(const TempDir& dir, const char* text) {
-  const fs::path file = dir / "keyringcam.conf";
+  const fs::path file = dir / "keychain-camera.conf";
   std::ofstream(file) << text;
   return file;
 }
@@ -32,12 +32,12 @@ TEST_CASE("photos and screenshots go under Pictures in the home folder, else in 
   {
     const ScopedEnv home("HOME", "/home/someone");
     CHECK(app::home_folder() == fs::path("/home/someone"));
-    CHECK(app::photos_folder() == fs::path("/home/someone/Pictures/KeyringCam"));
+    CHECK(app::photos_folder() == fs::path("/home/someone/Pictures/KeychainCamera"));
     CHECK(app::screenshots_folder() == fs::path("/home/someone/Pictures/Screenshots"));
   }
   for (const char* unusable : {static_cast<const char*>(nullptr), "", "relative/home"}) {
     const ScopedEnv home("HOME", unusable);
-    CHECK(app::photos_folder() == fs::path("/tmp/Pictures/KeyringCam"));
+    CHECK(app::photos_folder() == fs::path("/tmp/Pictures/KeychainCamera"));
     CHECK(app::screenshots_folder() == fs::path("/tmp/Pictures/Screenshots"));
   }
 }
@@ -46,14 +46,14 @@ TEST_CASE("settings live in XDG_CONFIG_HOME, else in ~/.config") {
   const ScopedEnv home("HOME", "/home/someone");
   {
     const ScopedEnv xdg("XDG_CONFIG_HOME", "/config");
-    CHECK(config_folder() == fs::path("/config/keyringcam"));
+    CHECK(config_folder() == fs::path("/config/keychain-camera"));
   }
   for (const char* unusable : {"", "relative"}) {
     const ScopedEnv xdg("XDG_CONFIG_HOME", unusable);
-    CHECK(config_folder() == fs::path("/home/someone/.config/keyringcam"));
+    CHECK(config_folder() == fs::path("/home/someone/.config/keychain-camera"));
   }
   const ScopedEnv no_xdg("XDG_CONFIG_HOME", nullptr);
-  CHECK(config_folder() == fs::path("/home/someone/.config/keyringcam"));
+  CHECK(config_folder() == fs::path("/home/someone/.config/keychain-camera"));
 }
 
 TEST_CASE("without an absolute home there is no settings folder") {
@@ -67,17 +67,18 @@ TEST_CASE("without an absolute home there is no settings folder") {
 TEST_CASE("the user's settings file wins over the system one") {
   const TempDir dir;
   const ScopedEnv xdg("XDG_CONFIG_HOME", dir.path().c_str());
-  CHECK(settings_file("/etc/keyringcam.conf") == fs::path("/etc/keyringcam.conf"));
+  CHECK(settings_file("/etc/keychain-camera.conf") == fs::path("/etc/keychain-camera.conf"));
 
-  fs::create_directories(dir / "keyringcam");
-  std::ofstream(dir / "keyringcam" / "keyringcam.conf") << "[application]\n";
-  CHECK(settings_file("/etc/keyringcam.conf") == dir / "keyringcam" / "keyringcam.conf");
+  fs::create_directories(dir / "keychain-camera");
+  std::ofstream(dir / "keychain-camera" / "keychain-camera.conf") << "[application]\n";
+  CHECK(settings_file("/etc/keychain-camera.conf") ==
+        dir / "keychain-camera" / "keychain-camera.conf");
 }
 
 TEST_CASE("without a home the system settings file is used") {
   const ScopedEnv xdg("XDG_CONFIG_HOME", nullptr);
   const ScopedEnv home("HOME", nullptr);
-  CHECK(settings_file("/etc/keyringcam.conf") == fs::path("/etc/keyringcam.conf"));
+  CHECK(settings_file("/etc/keychain-camera.conf") == fs::path("/etc/keychain-camera.conf"));
 }
 
 TEST_CASE("dark mode accepts yes/no, true/false and 1/0, in any case and spacing") {

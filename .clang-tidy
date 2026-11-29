@@ -141,7 +141,8 @@ Checks: >-
   -readability-use-concise-preprocessor-directives,
 WarningsAsErrors: '*'
 # Report only Keychain Camera's own headers; template headers keep their upstream style.
-HeaderFilterRegex: '.*/keyringcam/(src|tests)/.*'
+HeaderFilterRegex: '.*/(src|tests)/.*'
+ExcludeHeaderFilterRegex: '.*/(\.cache|build)/.*'  # downloaded and generated code
 FormatStyle: '{ BasedOnStyle: google, IndentWidth: 2, UseTab: Never, BinPackParameters: false, BinPackArguments: false, PackConstructorInitializers: Never, AllowAllArgumentsOnNextLine: false ,AllowAllParametersOfDeclarationOnNextLine: false }'
 CheckOptions:
   - key:             google-readability-function-size.StatementThreshold

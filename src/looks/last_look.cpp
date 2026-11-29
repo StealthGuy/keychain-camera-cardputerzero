@@ -5,7 +5,7 @@
 #include <cctype>
 #include <fstream>
 
-namespace keyringcam::looks {
+namespace kcam::looks {
 
 std::string read_last_look(const std::filesystem::path& file) {
   std::ifstream input(file);
@@ -31,4 +31,4 @@ bool write_last_look(const std::filesystem::path& file, const std::string& id) {
   return !output.fail();
 }
 
-}  // namespace keyringcam::looks
+}  // namespace kcam::looks

@@ -11,10 +11,10 @@
 
 namespace app {
 
-using keyringcam::camera::Frame;
+using kcam::camera::Frame;
 
 CameraLink::CameraLink(viewmodel::CameraViewModel& camera,
-                       std::unique_ptr<keyringcam::camera::CameraBackend> backend,
+                       std::unique_ptr<kcam::camera::CameraBackend> backend,
                        std::filesystem::path photos_folder,
                        platform::Clock now)
     : camera_(camera),
@@ -23,16 +23,15 @@ CameraLink::CameraLink(viewmodel::CameraViewModel& camera,
   if (!backend) {
     return;
   }
-  session_ =
-      std::make_unique<keyringcam::camera::CameraSession>(std::move(backend),
-                                                          keyringcam::camera::DEFAULT_CONFIG);
+  session_ = std::make_unique<kcam::camera::CameraSession>(std::move(backend),
+                                                           kcam::camera::DEFAULT_CONFIG);
   if (auto error = session_->start([this](const Frame& frame) { frames_.put(frame); })) {
     logger::warn("camera unavailable: {}", *error);
     session_.reset();
     return;
   }
   camera_.set_viewfinder(&frames_);
-  camera_.set_photo_handler([this](const keyringcam::looks::CubeLut* look) {
+  camera_.set_photo_handler([this](const kcam::looks::CubeLut* look) {
     return std::async(std::launch::async, [this, look] { return take_photo_(look); });
   });
 }
@@ -47,14 +46,13 @@ CameraLink::~CameraLink() {
 bool CameraLink::running() const { return session_ != nullptr; }
 
 // Runs on its own thread. Messages are short: they are shown under the look's name.
-std::optional<std::string> CameraLink::take_photo_(const keyringcam::looks::CubeLut* look) {
-  const keyringcam::camera::StillResult still = session_->capture_still(STILL_TIMEOUT);
+std::optional<std::string> CameraLink::take_photo_(const kcam::looks::CubeLut* look) {
+  const kcam::camera::StillResult still = session_->capture_still(STILL_TIMEOUT);
   if (const auto* error = std::get_if<std::string>(&still)) {
     logger::warn("photo failed: {}", *error);
     return std::string("Camera error");
   }
-  const auto saved =
-      keyringcam::photo::save_photo(std::get<Frame>(still), look, photos_folder_, now_());
+  const auto saved = kcam::photo::save_photo(std::get<Frame>(still), look, photos_folder_, now_());
   if (const auto* error = std::get_if<std::string>(&saved)) {
     logger::warn("photo not saved: {}", *error);
     return std::string("Not saved");

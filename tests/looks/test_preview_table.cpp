@@ -10,13 +10,13 @@
 #include "looks/colour.h"
 #include "looks/preview_table.h"
 
-using keyringcam::looks::apply_lut;
-using keyringcam::looks::build_preview_table;
-using keyringcam::looks::CubeLut;
-using keyringcam::looks::parse_cube;
-using keyringcam::looks::PREVIEW_TABLE_SIZE;
-using keyringcam::looks::rgb565_to_rgb;
-using keyringcam::looks::rgb_to_rgb565;
+using kcam::looks::apply_lut;
+using kcam::looks::build_preview_table;
+using kcam::looks::CubeLut;
+using kcam::looks::parse_cube;
+using kcam::looks::PREVIEW_TABLE_SIZE;
+using kcam::looks::rgb565_to_rgb;
+using kcam::looks::rgb_to_rgb565;
 
 namespace {
 

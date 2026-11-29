@@ -9,7 +9,7 @@
 
 #include "looks/surprise.h"
 
-using keyringcam::looks::draw_surprise;
+using kcam::looks::draw_surprise;
 
 namespace {
 

@@ -24,7 +24,7 @@ class CameraLink {
   static constexpr std::chrono::seconds STILL_TIMEOUT{5};
 
   CameraLink(viewmodel::CameraViewModel& camera,
-             std::unique_ptr<keyringcam::camera::CameraBackend> backend,  // nullptr: no camera
+             std::unique_ptr<kcam::camera::CameraBackend> backend,  // nullptr: no camera
              std::filesystem::path photos_folder,
              platform::Clock now = platform::local_time_now);
   ~CameraLink();  // finishes a photo in progress, then stops the camera
@@ -34,13 +34,13 @@ class CameraLink {
   bool running() const;
 
  private:
-  std::optional<std::string> take_photo_(const keyringcam::looks::CubeLut* look);
+  std::optional<std::string> take_photo_(const kcam::looks::CubeLut* look);
 
   viewmodel::CameraViewModel& camera_;
   std::filesystem::path photos_folder_;
   platform::Clock now_;
-  keyringcam::camera::LatestFrame frames_;
-  std::unique_ptr<keyringcam::camera::CameraSession> session_;
+  kcam::camera::LatestFrame frames_;
+  std::unique_ptr<kcam::camera::CameraSession> session_;
 };
 
 }  // namespace app

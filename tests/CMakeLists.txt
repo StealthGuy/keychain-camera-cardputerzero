@@ -11,7 +11,7 @@ set(DOCTEST_NO_INSTALL ON CACHE BOOL "Keep doctest out of the Debian package" FO
 FetchContent_MakeAvailable(doctest)
 include("${doctest_SOURCE_DIR}/scripts/cmake/doctest.cmake")
 
-add_executable(keyringcam_tests
+add_executable(kcam_tests
     test_main.cpp
     app/test_camera_link.cpp
     $<$<BOOL:${USE_DESKTOP}>:app/test_desktop_simulator.cpp>
@@ -50,41 +50,41 @@ add_executable(keyringcam_tests
     viewmodel/test_camera_viewmodel.cpp
     viewmodel/test_gallery_viewmodel.cpp
 )
-target_link_libraries(keyringcam_tests PRIVATE keyringcam_app doctest::doctest)
-target_compile_definitions(keyringcam_tests
+target_link_libraries(kcam_tests PRIVATE kcam_app doctest::doctest)
+target_compile_definitions(kcam_tests
     PRIVATE
-        KEYRINGCAM_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
+        KCAM_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
 )
-target_include_directories(keyringcam_tests
+target_include_directories(kcam_tests
     PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}"  # helpers: support/*.h, camera/fake_camera_backend.h
 )
-keyringcam_strict(keyringcam_tests)
+kcam_strict(kcam_tests)
 
 if(CMAKE_CROSSCOMPILING)
     # Test binaries for the CardputerZero cannot run here: copy them to the device and run
     # them there (see CONTRIBUTING.md). The device also gets the real-camera contract tests.
-    add_executable(keyringcam_device_tests
+    add_executable(kcam_device_tests
         test_main.cpp
         device/test_key_input.cpp
         device/test_libcamera_backend.cpp
     )
-    target_link_libraries(keyringcam_device_tests
+    target_link_libraries(kcam_device_tests
         PRIVATE
-            keyringcam_camera_libcamera
-            keyringcam_platform
+            kcam_camera_libcamera
+            kcam_platform
             doctest::doctest
     )
-    target_include_directories(keyringcam_device_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-    keyringcam_strict(keyringcam_device_tests)
+    target_include_directories(kcam_device_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    kcam_strict(kcam_device_tests)
 else()
     # One CTest entry per doctest TEST_CASE, so failures are reported by name.
-    doctest_discover_tests(keyringcam_tests)
+    doctest_discover_tests(kcam_tests)
 
     # The whole app, end to end, in the desktop simulator without a window.
     add_test(NAME "the app starts, shows a photo full screen, takes a screenshot and exits"
         COMMAND "${CMAKE_COMMAND}"
-            -DAPP=$<TARGET_FILE:keyringcam>
+            -DAPP=$<TARGET_FILE:keychain-camera>
             -DWORK=${CMAKE_CURRENT_BINARY_DIR}/app-smoke
             -DPHOTO=${CMAKE_CURRENT_SOURCE_DIR}/data/photo.jpg
             -P "${CMAKE_CURRENT_SOURCE_DIR}/app_smoke.cmake")

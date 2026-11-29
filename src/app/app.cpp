@@ -31,7 +31,7 @@
 #endif
 
 #ifndef APP_CONFIG_FILE
-#define APP_CONFIG_FILE "/etc/keyringcam.conf"
+#define APP_CONFIG_FILE "/etc/keychain-camera.conf"
 #endif
 #ifndef APP_FRAMEBUFFER_DEVICE
 #define APP_FRAMEBUFFER_DEVICE "/dev/fb0"
@@ -43,12 +43,12 @@ namespace {
 constexpr std::uint32_t LOOP_MS = 5;
 
 // The built-in looks, then the user's own: a user look replaces a built-in one with its id.
-std::vector<keyringcam::looks::Look> load_looks(const platform::Assets& assets) {
+std::vector<kcam::looks::Look> load_looks(const platform::Assets& assets) {
   std::vector<std::filesystem::path> folders = {assets.find("looks")};
   if (const std::filesystem::path config = config_folder(); !config.empty()) {
     folders.push_back(config / "looks");
   }
-  auto library = keyringcam::looks::load_looks(folders);
+  auto library = kcam::looks::load_looks(folders);
   for (const auto& problem : library.problems) {
     logger::warn("look skipped: {} (line {}): {}",
                  problem.path.string(),
@@ -89,17 +89,17 @@ lv_display_t* device_display() {
 }
 #endif
 
-// Development aid, for screenshots without a keyboard: KEYRINGCAM_SCREENSHOT_AND_QUIT=1
+// Development aid, for screenshots without a keyboard: KCAM_SCREENSHOT_AND_QUIT=1
 // saves one screenshot once the screen has settled (and a photo is saved), then exits.
-// KEYRINGCAM_SCREENSHOT_KEYS presses keys 4 to 8 first, for example "47".
+// KCAM_SCREENSHOT_KEYS presses keys 4 to 8 first, for example "47".
 class ScreenshotAid {
  public:
   explicit ScreenshotAid(viewmodel::AppViewModel& app)
-      : on_(std::getenv("KEYRINGCAM_SCREENSHOT_AND_QUIT") != nullptr) {
+      : on_(std::getenv("KCAM_SCREENSHOT_AND_QUIT") != nullptr) {
     if (!on_) {
       return;
     }
-    for (const viewmodel::Key key : keys_from(std::getenv("KEYRINGCAM_SCREENSHOT_KEYS"))) {
+    for (const viewmodel::Key key : keys_from(std::getenv("KCAM_SCREENSHOT_KEYS"))) {
       app.key(key, viewmodel::KeyAction::PRESS);
       app.key(key, viewmodel::KeyAction::RELEASE);
     }
@@ -138,11 +138,11 @@ int run() {
   DesktopSimulator simulator(assets, on_key);
   simulator.set_dark_mode(lv_subject_get_int(app.dark_mode_subject()) != 0);
   lv_display_t* display = simulator.display();
-  auto backend          = std::unique_ptr<keyringcam::camera::CameraBackend>();
+  auto backend          = std::unique_ptr<kcam::camera::CameraBackend>();
 #else
   lv_display_t* display = device_display();
   platform::KeyInput keys(on_key);
-  auto backend = keyringcam::camera::make_libcamera_backend();
+  auto backend = kcam::camera::make_libcamera_backend();
 #endif
   if (display == nullptr) {
     logger::error("no display");

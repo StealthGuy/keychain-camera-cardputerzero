@@ -6,7 +6,7 @@
 
 #include "looks/cube_lut.h"
 
-namespace keyringcam::looks {
+namespace kcam::looks {
 
 // Returns the colour that `lut` assigns to `input`.
 // - Input channels are clamped to [0, 1]; NaN counts as 0.
@@ -16,4 +16,4 @@ namespace keyringcam::looks {
 // Precondition: `lut` comes from parse_cube() (size >= 2, size^3 table entries).
 Rgb apply_lut(const CubeLut& lut, Rgb input);
 
-}  // namespace keyringcam::looks
+}  // namespace kcam::looks

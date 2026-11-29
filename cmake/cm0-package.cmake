@@ -6,7 +6,7 @@
 
 include(GNUInstallDirs)
 
-set(APP_DISPLAY_NAME "KeyringCam" CACHE STRING "Package and file name (no spaces); its lower case is the Debian package")
+set(APP_DISPLAY_NAME "KeychainCamera" CACHE STRING "Name of the .deb file (no spaces)")
 set(APP_LAUNCHER_NAME "Keychain Camera" CACHE STRING "The name shown in the launcher")
 set(APP_DEBIAN_REVISION "rev1" CACHE STRING "Debian package revision/vendor suffix")
 set(APP_DEBIAN_ARCHITECTURE "arm64" CACHE STRING "Debian package architecture")
@@ -34,7 +34,7 @@ install(TARGETS ${PROJECT_NAME}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/config/keyringcam.conf"
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/config/keychain-camera.conf"
     DESTINATION "/etc"
 )
 
@@ -53,7 +53,7 @@ install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/assets/sounds/shutter.wav"
 install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/images/"
     DESTINATION "${CMAKE_INSTALL_DATADIR}/APPLaunch/share/images"
     FILES_MATCHING
-    PATTERN "keyringcam*.png"
+    PATTERN "keychain-camera*.png"
 )
 
 install(FILES "${APP_GENERATED_DIR}/${PROJECT_NAME}.desktop"
@@ -85,8 +85,7 @@ set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
 set(CPACK_PACKAGE_FILE_NAME "${APP_DISPLAY_NAME}_${PROJECT_VERSION}_${APP_DEBIAN_REVISION}_${APP_DEBIAN_ARCHITECTURE}")
 set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts/LICENSE.txt")
 
-string(TOLOWER "${APP_DISPLAY_NAME}" APP_DEBIAN_PACKAGE_NAME)
-string(REGEX REPLACE "[^a-z0-9+.-]" "-" APP_DEBIAN_PACKAGE_NAME "${APP_DEBIAN_PACKAGE_NAME}")
+set(APP_DEBIAN_PACKAGE_NAME "${PROJECT_NAME}")  # keychain-camera, as in app-builder.json
 set(CPACK_DEBIAN_PACKAGE_NAME "${APP_DEBIAN_PACKAGE_NAME}")
 set(CPACK_DEBIAN_PACKAGE_VERSION "${PROJECT_VERSION}")
 set(CPACK_DEBIAN_PACKAGE_RELEASE "${APP_DEBIAN_REVISION}")

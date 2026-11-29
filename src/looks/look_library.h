@@ -11,7 +11,7 @@
 
 #include "looks/cube_lut.h"
 
-namespace keyringcam::looks {
+namespace kcam::looks {
 
 // Larger files are reported as problems without being read. A 65-point table is about 8 MB.
 constexpr std::uintmax_t MAX_CUBE_FILE_BYTES = 16U * 1024U * 1024U;
@@ -38,4 +38,4 @@ struct LookLibrary {
 // invalid files and unreadable folders are listed in `problems`. Never throws.
 LookLibrary load_looks(const std::vector<std::filesystem::path>& folders);
 
-}  // namespace keyringcam::looks
+}  // namespace kcam::looks

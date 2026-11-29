@@ -7,7 +7,7 @@
 
 #include "ui/gallery.h"
 
-using keyringcam::ui::Gallery;
+using kcam::ui::Gallery;
 
 namespace {
 

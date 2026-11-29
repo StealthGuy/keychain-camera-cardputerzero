@@ -12,7 +12,7 @@
 #include <variant>
 #include <vector>
 
-namespace keyringcam::camera {
+namespace kcam::camera {
 
 struct Size {
   int width;
@@ -61,4 +61,4 @@ class CameraBackend {
   virtual void stop() noexcept = 0;
 };
 
-}  // namespace keyringcam::camera
+}  // namespace kcam::camera

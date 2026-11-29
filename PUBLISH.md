@@ -17,19 +17,19 @@ Rebuild and validate after any change here:
 
 ```bash
 cmake --workflow --preset cp0-cross-package --fresh   # --fresh picks up changed settings
-cmake -DPACKAGE_FILE=dist/KeyringCam_0.1.0_rev1_arm64.deb \
+cmake -DPACKAGE_FILE=dist/KeychainCamera_0.1.0_rev1_arm64.deb \
   -P .agents/skills/cardputerzero-package-release/scripts/validate_app_builder.cmake
 ```
 
 ## Package
 
-- Debian package: `dist/KeyringCam_0.1.0_rev1_arm64.deb` (built by `cp0-cross-package`)
-- Package: `keyringcam`
+- Debian package: `dist/KeychainCamera_0.1.0_rev1_arm64.deb` (built by `cp0-cross-package`)
+- Package: `keychain-camera`
 - Version: `0.1.0-rev1`
 - Architecture: `arm64`
 - Maintainer: `StealthGuy <146075663+StealthGuy@users.noreply.github.com>`
-- APPLaunch entry: `/usr/share/APPLaunch/applications/keyringcam.desktop`
-- Executable: `/usr/bin/keyringcam`
+- APPLaunch entry: `/usr/share/APPLaunch/applications/keychain-camera.desktop`
+- Executable: `/usr/bin/keychain-camera`
 
 ## Listing (from `app-builder.json`)
 
@@ -43,9 +43,9 @@ cmake -DPACKAGE_FILE=dist/KeyringCam_0.1.0_rev1_arm64.deb \
 
 ## Assets
 
-- Store icon (256 × 256): `assets/images/keyringcam_256.png`
-- Launcher icons in the `.deb`: `keyringcam.png`, `keyringcam_80.png`, `keyringcam_100.png`
-- Screenshots (320 × 170): `docs/assets/screenshots/keyringcam-{natural-light,warm-light,mono-dark,pop-dark}.png`
+- Store icon (256 × 256): `assets/images/keychain-camera_256.png`
+- Launcher icons in the `.deb`: `keychain-camera.png`, `keychain-camera_80.png`, `keychain-camera_100.png`
+- Screenshots (320 × 170): `docs/assets/screenshots/keychain-camera-{natural-light,warm-light,mono-dark,pop-dark}.png`
 
 ## Preflight
 
@@ -63,12 +63,13 @@ cmake -DPACKAGE_FILE=dist/KeyringCam_0.1.0_rev1_arm64.deb \
       row (the six desktop-only tests do not apply), 11/11 device tests (camera and keyboard:
       `event0` and `event3` found). The new package is installed: the app shows the live
       viewfinder, saves a photo ("Saved"), shows it full screen in the gallery, and its shutter
-      sound plays through PipeWire to the speaker (`keyringcam` linked to the ES8389 output)
+      sound plays through PipeWire to the speaker (`keychain-camera` linked to the ES8389 output)
 - [x] Package installed on the device; the app shows the live viewfinder with the look,
-      takes photos and saves them upright, with the look, in `~/Pictures/KeyringCam`; the
+      takes photos and saves them upright, with the look, in `~/Pictures/KeychainCamera`; the
       gallery shows them and asks before deleting (screenshots of the real photos)
-- [x] Store screenshots taken on the device. They show the room they were taken in: retake
-      them (`KEYRINGCAM_SCREENSHOT_AND_QUIT=1`, see CONTRIBUTING.md) if you prefer another view
+- [x] Store screenshots made in the desktop simulator (its drawn test scene, marked SIMULATION):
+      nothing private in them. Retake them on the device (`KCAM_SCREENSHOT_AND_QUIT=1`, see
+      CONTRIBUTING.md) pointed at something neutral if you prefer real photos
 - [ ] Open Keychain Camera once from the launcher, try the keys by hand and listen to the shutter
       (the device checks ran the app from SSH and cannot hear)
 - [ ] Repository pushed to GitHub and CI green (CI has not run yet: no remote so far)

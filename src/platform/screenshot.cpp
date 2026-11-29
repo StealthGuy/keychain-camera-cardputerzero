@@ -69,8 +69,7 @@ save_screenshot(lv_obj_t* screen, const std::filesystem::path& folder, const std
   if (snapshot == nullptr) {
     return std::string("cannot take a snapshot of the screen");
   }
-  std::filesystem::path path =
-      keyringcam::photo::next_free_path(folder, "keyringcam_", when, ".png");
+  std::filesystem::path path        = kcam::photo::next_free_path(folder, "kcam_", when, ".png");
   std::optional<std::string> failed = write_png(path, *snapshot);
   lv_draw_buf_destroy(snapshot);
   if (failed) {

@@ -9,7 +9,7 @@
 #include "photo/jpeg.h"
 #include "photo/photo.h"
 
-namespace keyringcam::photo {
+namespace kcam::photo {
 namespace {
 
 namespace fs = std::filesystem;
@@ -97,4 +97,4 @@ std::variant<camera::Frame, std::string> read_preview(const fs::path& path,
   return frame;
 }
 
-}  // namespace keyringcam::photo
+}  // namespace kcam::photo

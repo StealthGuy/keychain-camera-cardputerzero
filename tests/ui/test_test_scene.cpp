@@ -7,7 +7,7 @@
 #include "looks/colour.h"
 #include "ui/test_scene.h"
 
-using keyringcam::ui::make_test_scene;
+using kcam::ui::make_test_scene;
 
 TEST_CASE("the test scene fills the requested size, row by row") {
   CHECK(make_test_scene(144, 108).size() == 144U * 108U);
@@ -18,8 +18,8 @@ TEST_CASE("the test scene fills the requested size, row by row") {
 
 TEST_CASE("the test scene has sky above, a field below and enough colours for a look") {
   const auto scene = make_test_scene(144, 108);
-  const auto sky   = keyringcam::looks::rgb565_to_rgb(scene[10]);               // top left
-  const auto field = keyringcam::looks::rgb565_to_rgb(scene[107U * 144U + 5]);  // bottom left
+  const auto sky   = kcam::looks::rgb565_to_rgb(scene[10]);               // top left
+  const auto field = kcam::looks::rgb565_to_rgb(scene[107U * 144U + 5]);  // bottom left
   CHECK(sky.b > sky.r);
   CHECK(field.r > field.b);
   CHECK(std::set<std::uint16_t>(scene.begin(), scene.end()).size() > 20);  // 29 today

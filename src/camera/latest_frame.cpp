@@ -4,7 +4,7 @@
 
 #include <utility>
 
-namespace keyringcam::camera {
+namespace kcam::camera {
 
 void LatestFrame::put(const Frame& frame) {
   const std::scoped_lock lock(mutex_);
@@ -23,4 +23,4 @@ bool LatestFrame::take(Frame& out) {
   return true;
 }
 
-}  // namespace keyringcam::camera
+}  // namespace kcam::camera

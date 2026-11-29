@@ -1,22 +1,22 @@
 {
   "app_name": "Keychain Camera",
-  "package_name": "keyringcam",
+  "package_name": "keychain-camera",
   "version": "0.1.0",
   "description": "Retro keychain-style camera for CardputerZero with surprise film looks",
   "store": {
     "summary": "Tiny rainbow camera: 2 MP photos, film looks and a surprise button",
-    "description": "Keychain Camera turns the CardputerZero into a tiny keychain-style camera. Pick a look with 5 and 7, press 8 for a surprise look, 6 to take a photo and 4 to look back at your photos (6 full screen, 8 deletes one). Photos are saved as 2 MP JPEGs with the look applied in ~/Pictures/KeyringCam. Five looks are built in (Warm Afternoon, Cool Morning, Mono, Faded Print, Pop); drop your own 3D .cube files into ~/.config/keyringcam/looks to add more. No network, no account: everything stays on the device.",
+    "description": "Keychain Camera turns the CardputerZero into a tiny keychain-style camera. Pick a look with 5 and 7, press 8 for a surprise look, 6 to take a photo and 4 to look back at your photos (6 full screen, 8 deletes one). Photos are saved as 2 MP JPEGs with the look applied in ~/Pictures/KeychainCamera. Five looks are built in (Warm Afternoon, Cool Morning, Mono, Faded Print, Pop); drop your own 3D .cube files into ~/.config/keychain-camera/looks to add more. No network, no account: everything stays on the device.",
     "categories": [
       "Media",
       "Creative & Office"
     ],
     "screenshots": [
-      "docs/assets/screenshots/keyringcam-natural-light.png",
-      "docs/assets/screenshots/keyringcam-warm-light.png",
-      "docs/assets/screenshots/keyringcam-mono-dark.png",
-      "docs/assets/screenshots/keyringcam-pop-dark.png"
+      "docs/assets/screenshots/keychain-camera-natural-light.png",
+      "docs/assets/screenshots/keychain-camera-warm-light.png",
+      "docs/assets/screenshots/keychain-camera-mono-dark.png",
+      "docs/assets/screenshots/keychain-camera-pop-dark.png"
     ],
-    "icon": "assets/images/keyringcam_256.png",
+    "icon": "assets/images/keychain-camera_256.png",
     "license": "MIT",
     "source_repo": "https://github.com/StealthGuy/keychain-camera-cardputerzero",
     "author": {

@@ -18,7 +18,7 @@ described it. Hardware steps were also checked by contract tests on a CardputerZ
 | 9 | Package and store listing | Only the app's files in the `.deb`; the store validator passes |
 | 10 | Gallery | Newest first, JPEG files only; previews decoded at 1/8 scale; keys 4 to 8 and ESC do the right thing on each page |
 | 11 | Delete a photo | `8` asks, `8` again deletes; any other key or ESC cancels; nothing to delete in an empty gallery |
-| 12 | Remember the look | Saved in `~/.config/keyringcam/last_look` on every change; a look that is gone falls back to Natural without forgetting it |
+| 12 | Remember the look | Saved in `~/.config/keychain-camera/last_look` on every change; a look that is gone falls back to Natural without forgetting it |
 | 13 | Full screen photo | `6` in the gallery; the whole 4:3 photo on black; only 5 and 7 keep it open |
 | 14 | Shutter sound | Played only when a photo is really taken; synthesised by `tools/make_sounds.py`; silent without audio |
 | 15 | Test every layer, then rewrite | Widgets, screens, keyboard, simulator and the whole app tested; one set of layers and rules for all the code |

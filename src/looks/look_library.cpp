@@ -12,7 +12,7 @@
 #include <utility>
 #include <variant>
 
-namespace keyringcam::looks {
+namespace kcam::looks {
 namespace {
 
 namespace fs = std::filesystem;
@@ -100,4 +100,4 @@ LookLibrary load_looks(const std::vector<fs::path>& folders) {
   return library;
 }
 
-}  // namespace keyringcam::looks
+}  // namespace kcam::looks

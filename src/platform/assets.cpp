@@ -12,7 +12,7 @@
 #endif
 
 #ifndef APP_NAME
-#define APP_NAME "keyringcam"
+#define APP_NAME "keychain-camera"
 #endif
 #ifndef APP_SOURCE_ASSETS_ROOT
 #define APP_SOURCE_ASSETS_ROOT "assets"

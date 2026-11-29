@@ -20,7 +20,7 @@ GalleryViewModel::GalleryViewModel()
     : position_(NO_PHOTOS) {}
 
 void GalleryViewModel::open(const std::filesystem::path& folder) {
-  gallery_.set_photos(keyringcam::photo::list_photos(folder));
+  gallery_.set_photos(kcam::photo::list_photos(folder));
   cancel();
   publish_();
 }

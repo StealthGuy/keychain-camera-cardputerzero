@@ -4,7 +4,7 @@
 
 #include <cmath>
 
-namespace keyringcam::looks {
+namespace kcam::looks {
 namespace {
 
 constexpr unsigned RED_MAX   = 31;  // 5 bits
@@ -36,4 +36,4 @@ std::uint16_t rgb_to_rgb565(Rgb colour) {
                                     quantize(colour.b, BLUE_MAX));
 }
 
-}  // namespace keyringcam::looks
+}  // namespace kcam::looks

@@ -19,13 +19,13 @@
 #include "camera/latest_frame.h"
 #include "camera/libcamera_backend.h"
 
-using keyringcam::camera::CameraSession;
-using keyringcam::camera::DEFAULT_CONFIG;
-using keyringcam::camera::Frame;
-using keyringcam::camera::LatestFrame;
-using keyringcam::camera::make_libcamera_backend;
-using keyringcam::camera::SessionState;
-using keyringcam::camera::StillResult;
+using kcam::camera::CameraSession;
+using kcam::camera::DEFAULT_CONFIG;
+using kcam::camera::Frame;
+using kcam::camera::LatestFrame;
+using kcam::camera::make_libcamera_backend;
+using kcam::camera::SessionState;
+using kcam::camera::StillResult;
 using std::chrono::milliseconds;
 
 namespace {
@@ -67,8 +67,8 @@ TEST_CASE("a still arrives at 2 MP as packed I420 and shows a real image") {
   const auto [lowest, highest] = std::minmax_element(frame.bytes.begin(), luma_end);
   CHECK(*highest - *lowest > 10);
 
-  // For a visual check: KEYRINGCAM_SAVE_STILL=/path/photo.yuv saves the raw I420 frame.
-  if (const char* path = std::getenv("KEYRINGCAM_SAVE_STILL")) {
+  // For a visual check: KCAM_SAVE_STILL=/path/photo.yuv saves the raw I420 frame.
+  if (const char* path = std::getenv("KCAM_SAVE_STILL")) {
     std::ofstream out(path, std::ios::binary);
     out.write(reinterpret_cast<const char*>(frame.bytes.data()),
               static_cast<std::streamsize>(frame.bytes.size()));
@@ -168,8 +168,8 @@ TEST_CASE("viewfinder frames stream at the configured size as packed RGB565") {
   CHECK(frame.size.height == 108);
   CHECK(frame.bytes.size() == PREVIEW_BYTES);
 
-  // For a visual check: KEYRINGCAM_SAVE_PREVIEW=/path/frame.rgb565 saves the raw frame.
-  if (const char* path = std::getenv("KEYRINGCAM_SAVE_PREVIEW")) {
+  // For a visual check: KCAM_SAVE_PREVIEW=/path/frame.rgb565 saves the raw frame.
+  if (const char* path = std::getenv("KCAM_SAVE_PREVIEW")) {
     std::ofstream out(path, std::ios::binary);
     out.write(reinterpret_cast<const char*>(frame.bytes.data()),
               static_cast<std::streamsize>(frame.bytes.size()));

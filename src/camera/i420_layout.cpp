@@ -2,7 +2,7 @@
 
 #include "camera/i420_layout.h"
 
-namespace keyringcam::camera {
+namespace kcam::camera {
 
 std::optional<std::array<PlaneRegion, 3>> i420_regions(std::size_t planes,
                                                        std::size_t width,
@@ -32,4 +32,4 @@ void append_rows(const std::uint8_t* plane,
   }
 }
 
-}  // namespace keyringcam::camera
+}  // namespace kcam::camera

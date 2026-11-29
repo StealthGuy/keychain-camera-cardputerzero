@@ -18,9 +18,9 @@ void draw(Rgb565Image& image, const std::filesystem::path* photo) {
   std::vector<std::uint16_t>& pixels = image.pixels();
   std::fill(pixels.begin(), pixels.end(), 0);
   if (photo != nullptr) {
-    const auto preview = keyringcam::photo::read_preview(*photo, image.width(), image.height());
-    if (const auto* frame = std::get_if<keyringcam::camera::Frame>(&preview)) {
-      keyringcam::ui::fit_frame(*frame, image.width(), image.height(), pixels);
+    const auto preview = kcam::photo::read_preview(*photo, image.width(), image.height());
+    if (const auto* frame = std::get_if<kcam::camera::Frame>(&preview)) {
+      kcam::ui::fit_frame(*frame, image.width(), image.height(), pixels);
     }
   }
   image.refresh();

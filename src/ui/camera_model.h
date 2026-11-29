@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace keyringcam::ui {
+namespace kcam::ui {
 
 // Shown as the first choice: the photo without any look.
 constexpr const char* NATURAL_LOOK_NAME = "Natural";
@@ -55,4 +55,4 @@ class CameraModel {
   std::string last_error_;
 };
 
-}  // namespace keyringcam::ui
+}  // namespace kcam::ui

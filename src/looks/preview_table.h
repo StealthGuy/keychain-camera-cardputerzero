@@ -10,7 +10,7 @@
 
 #include "looks/cube_lut.h"
 
-namespace keyringcam::looks {
+namespace kcam::looks {
 
 // One entry for every RGB565 colour.
 constexpr std::size_t PREVIEW_TABLE_SIZE = 65536;
@@ -20,4 +20,4 @@ constexpr std::size_t PREVIEW_TABLE_SIZE = 65536;
 // Precondition: `lut` comes from parse_cube().
 std::vector<std::uint16_t> build_preview_table(const CubeLut& lut);
 
-}  // namespace keyringcam::looks
+}  // namespace kcam::looks

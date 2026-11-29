@@ -61,7 +61,7 @@
       ],
       "cacheVariables": {
         "CMAKE_CONFIGURATION_TYPES": "Debug",
-        "KEYRINGCAM_SANITIZE": "OFF",
+        "KCAM_SANITIZE": "OFF",
         "CMAKE_CXX_FLAGS": "-fsanitize=thread -g",
         "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=thread"
       }
@@ -75,7 +75,7 @@
       ],
       "cacheVariables": {
         "CMAKE_CONFIGURATION_TYPES": "Debug",
-        "KEYRINGCAM_SANITIZE": "OFF",
+        "KCAM_SANITIZE": "OFF",
         "CMAKE_CXX_FLAGS": "--coverage -O0 -g",
         "CMAKE_C_FLAGS": "--coverage -O0 -g",
         "CMAKE_EXE_LINKER_FLAGS": "--coverage"

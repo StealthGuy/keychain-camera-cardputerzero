@@ -11,7 +11,7 @@
 #include <optional>
 #include <vector>
 
-namespace keyringcam::camera {
+namespace kcam::camera {
 
 struct PlaneRegion {
   std::size_t plane;   // which buffer plane holds it
@@ -33,4 +33,4 @@ void append_rows(const std::uint8_t* plane,
                  const PlaneRegion& region,
                  std::vector<std::uint8_t>& out);
 
-}  // namespace keyringcam::camera
+}  // namespace kcam::camera

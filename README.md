@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/assets/logo.svg" alt="Keychain Camera logo: a black pocket camera with a rainbow ribbon and a keyring" width="160">
+  <img src="docs/assets/logo.svg" alt="Keychain Camera logo: a black pocket camera with a rainbow ribbon and a keychain ring" width="160">
 </p>
 
 <h1 align="center">Keychain Camera</h1>
 
 <p align="center">
-  <img src="docs/assets/screenshots/keyringcam-warm-light.png" alt="Keychain Camera screen with the Warm Afternoon look" width="320">
-  <img src="docs/assets/screenshots/keyringcam-pop-dark.png" alt="Keychain Camera screen with the Pop look in dark mode" width="320">
+  <img src="docs/assets/screenshots/keychain-camera-warm-light.png" alt="Keychain Camera screen with the Warm Afternoon look" width="320">
+  <img src="docs/assets/screenshots/keychain-camera-pop-dark.png" alt="Keychain Camera screen with the Pop look in dark mode" width="320">
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@ cameras sold in surprise boxes: simple, cheerful and a little unpredictable.
 | `8` | Surprise look | Delete the photo (press `8` again to confirm) |
 | `ESC` | Hold to exit | Back to the camera, or cancel a delete |
 
-Photos go to `~/Pictures/KeyringCam`. Nothing leaves the device: no network, no account.
+Photos go to `~/Pictures/KeychainCamera`. Nothing leaves the device: no network, no account.
 
 ## How do I install it?
 
@@ -64,7 +64,7 @@ sudo apt install -y build-essential cmake ninja-build git \
 git clone https://github.com/StealthGuy/keychain-camera-cardputerzero.git && cd keychain-camera-cardputerzero
 
 cmake --workflow --preset linux-x86-64-test   # build and run the tests
-./build/linux-x86-64/Debug/keyringcam         # the 320×170 screen in a window
+./build/linux-x86-64/Debug/keychain-camera         # the 320×170 screen in a window
 ```
 
 The simulator has no camera: its viewfinder shows a generated scene marked SIMULATION.
@@ -72,8 +72,8 @@ The simulator has no camera: its viewfinder shows a generated scene marked SIMUL
 ### Example: add your own look
 
 ```bash
-mkdir -p ~/.config/keyringcam/looks
-cp "My Film.cube" ~/.config/keyringcam/looks/
+mkdir -p ~/.config/keychain-camera/looks
+cp "My Film.cube" ~/.config/keychain-camera/looks/
 ```
 
 The next time Keychain Camera starts, the look is there. [Looks](docs/looks.md) explains which

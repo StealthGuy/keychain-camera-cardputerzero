@@ -8,9 +8,9 @@
 
 #include "looks/apply_lut.h"
 
-using keyringcam::looks::apply_lut;
-using keyringcam::looks::CubeLut;
-using keyringcam::looks::Rgb;
+using kcam::looks::apply_lut;
+using kcam::looks::CubeLut;
+using kcam::looks::Rgb;
 
 namespace {
 

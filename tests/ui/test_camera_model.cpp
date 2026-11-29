@@ -9,9 +9,9 @@
 
 #include "ui/camera_model.h"
 
-using keyringcam::ui::CameraModel;
-using keyringcam::ui::NATURAL_LOOK_NAME;
-using keyringcam::ui::ShutterState;
+using kcam::ui::CameraModel;
+using kcam::ui::NATURAL_LOOK_NAME;
+using kcam::ui::ShutterState;
 
 namespace {
 

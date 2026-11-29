@@ -84,7 +84,7 @@ jobs:
           cmp assets/sounds/shutter.wav /tmp/sounds/shutter.wav
       - name: clang-tidy (warnings are errors)
         run: |
-          cmake --preset linux-x86-64 -DKEYRINGCAM_CLANG_TIDY=ON -DKEYRINGCAM_SANITIZE=OFF
+          cmake --preset linux-x86-64 -DKCAM_CLANG_TIDY=ON -DKCAM_SANITIZE=OFF
           cmake --build --preset linux-x86-64-dbg
 
   docs:

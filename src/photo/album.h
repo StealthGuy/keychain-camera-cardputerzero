@@ -11,7 +11,7 @@
 
 #include "camera/camera_backend.h"
 
-namespace keyringcam::photo {
+namespace kcam::photo {
 
 // The .jpg/.jpeg files directly in `folder`, newest first (photo names sort by time).
 // A missing folder has no photos.
@@ -24,4 +24,4 @@ std::variant<camera::Frame, std::string> read_preview(const std::filesystem::pat
                                                       int min_width,
                                                       int min_height);
 
-}  // namespace keyringcam::photo
+}  // namespace kcam::photo

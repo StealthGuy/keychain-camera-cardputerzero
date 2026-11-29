@@ -15,9 +15,9 @@
 #include "support/temp_dir.h"
 
 namespace fs = std::filesystem;
-using keyringcam::camera::Frame;
-using keyringcam::looks::CubeLut;
-using keyringcam::photo::Image;
+using kcam::camera::Frame;
+using kcam::looks::CubeLut;
+using kcam::photo::Image;
 
 namespace {
 
@@ -33,7 +33,7 @@ Frame flat_frame(int width, int height, std::uint8_t y, std::uint8_t u, std::uin
 
 // Converts and fails the test if the frame is rejected.
 Image convert(const Frame& frame) {
-  const std::optional<Image> image = keyringcam::photo::i420_to_rgb(frame);
+  const std::optional<Image> image = kcam::photo::i420_to_rgb(frame);
   REQUIRE(image.has_value());
   return image.value_or(Image{});
 }
@@ -119,7 +119,7 @@ TEST_CASE("each 2x2 block shares one chroma sample") {
 TEST_CASE("a frame whose size does not match is rejected") {
   Frame frame = flat_frame(4, 2, 0, 128, 128);
   frame.bytes.pop_back();
-  CHECK_FALSE(keyringcam::photo::i420_to_rgb(frame).has_value());
+  CHECK_FALSE(kcam::photo::i420_to_rgb(frame).has_value());
 }
 
 TEST_CASE("a look is applied to every pixel") {
@@ -134,7 +134,7 @@ TEST_CASE("a look is applied to every pixel") {
     }
   }
   Image image{2, 1, {200, 100, 10, 0, 50, 255}};
-  keyringcam::photo::apply_look(image, swap);
+  kcam::photo::apply_look(image, swap);
   CHECK(image.rgb == std::vector<std::uint8_t>{10, 100, 200, 255, 50, 0});
 }
 
@@ -149,7 +149,7 @@ TEST_CASE("a JPEG is written and reads back with the same size and colour") {
   }
   const fs::path path = dir.path() / "orange.jpg";
 
-  REQUIRE_FALSE(keyringcam::photo::write_jpeg(path, orange, 90).has_value());
+  REQUIRE_FALSE(kcam::photo::write_jpeg(path, orange, 90).has_value());
 
   const Image back = read_jpeg(path);
   CHECK(back.width == 16);
@@ -160,7 +160,7 @@ TEST_CASE("a JPEG is written and reads back with the same size and colour") {
 
 TEST_CASE("writing to an impossible path reports an error") {
   const Image image{2, 2, std::vector<std::uint8_t>(12, 0)};
-  CHECK(keyringcam::photo::write_jpeg("/nonexistent-folder/x.jpg", image, 90).has_value());
+  CHECK(kcam::photo::write_jpeg("/nonexistent-folder/x.jpg", image, 90).has_value());
 }
 
 TEST_CASE("a full card reports an error, and only files are cleaned up") {
@@ -169,7 +169,7 @@ TEST_CASE("a full card reports an error, and only files are cleaned up") {
   // A link to /dev/full, a disk that is always full: the link must survive, as /dev/full
   // itself would when running as root.
   fs::create_symlink("/dev/full", dir / "full.jpg");
-  const auto error = keyringcam::photo::write_jpeg(dir / "full.jpg", image, 90);
+  const auto error = kcam::photo::write_jpeg(dir / "full.jpg", image, 90);
   REQUIRE(error.has_value());
   CHECK(error.value_or("").find("cannot") == 0);  // libjpeg or the final close notices it
   CHECK(fs::is_symlink(dir / "full.jpg"));
@@ -177,39 +177,38 @@ TEST_CASE("a full card reports an error, and only files are cleaned up") {
 
 TEST_CASE("photo names come from the time and never overwrite") {
   const TempDir dir;
-  const fs::path first = keyringcam::photo::next_photo_path(dir.path(), fixed_time());
+  const fs::path first = kcam::photo::next_photo_path(dir.path(), fixed_time());
   CHECK(first == dir.path() / "KC_20261128_090507.jpg");
 
   touch(first);
-  const fs::path second = keyringcam::photo::next_photo_path(dir.path(), fixed_time());
+  const fs::path second = kcam::photo::next_photo_path(dir.path(), fixed_time());
   CHECK(second == dir.path() / "KC_20261128_090507_2.jpg");
 
   touch(second);
-  CHECK(keyringcam::photo::next_photo_path(dir.path(), fixed_time()) ==
+  CHECK(kcam::photo::next_photo_path(dir.path(), fixed_time()) ==
         dir.path() / "KC_20261128_090507_3.jpg");
 }
 
 TEST_CASE("any file can get a name from the time that never overwrites") {
   const TempDir dir;
-  const fs::path first =
-      keyringcam::photo::next_free_path(dir.path(), "shot_", fixed_time(), ".png");
+  const fs::path first = kcam::photo::next_free_path(dir.path(), "shot_", fixed_time(), ".png");
   CHECK(first == dir.path() / "shot_20261128_090507.png");
   touch(first);
-  CHECK(keyringcam::photo::next_free_path(dir.path(), "shot_", fixed_time(), ".png") ==
+  CHECK(kcam::photo::next_free_path(dir.path(), "shot_", fixed_time(), ".png") ==
         dir.path() / "shot_20261128_090507_2.png");
-  CHECK(keyringcam::photo::next_free_path(dir.path(), "other_", fixed_time(), ".png") ==
+  CHECK(kcam::photo::next_free_path(dir.path(), "other_", fixed_time(), ".png") ==
         dir.path() / "other_20261128_090507.png");
 }
 
 TEST_CASE("saving a photo creates the folder and a readable JPEG with the look") {
   const TempDir dir;
-  const fs::path folder = dir.path() / "Pictures" / "KeyringCam";
+  const fs::path folder = dir.path() / "Pictures" / "KeychainCamera";
   CubeLut black;  // maps everything to black
   black.size = 2;
   black.table.assign(8, {0.0F, 0.0F, 0.0F});
 
   const auto saved =
-      keyringcam::photo::save_photo(flat_frame(16, 8, 255, 128, 128), &black, folder, fixed_time());
+      kcam::photo::save_photo(flat_frame(16, 8, 255, 128, 128), &black, folder, fixed_time());
 
   REQUIRE(std::holds_alternative<fs::path>(saved));
   const fs::path& path = std::get<fs::path>(saved);
@@ -223,7 +222,7 @@ TEST_CASE("saving reports a bad frame instead of writing a file") {
   const TempDir dir;
   Frame broken = flat_frame(4, 2, 0, 128, 128);
   broken.bytes.resize(3);
-  const auto saved = keyringcam::photo::save_photo(broken, nullptr, dir.path(), fixed_time());
+  const auto saved = kcam::photo::save_photo(broken, nullptr, dir.path(), fixed_time());
   CHECK(std::holds_alternative<std::string>(saved));
   CHECK(fs::is_empty(dir.path()));
 }
@@ -242,7 +241,7 @@ TEST_CASE("YUYV white, black and red convert to RGB565") {
   // One row of four pixels: white, white, then the saturated red pair, YUYV order.
   const std::vector<std::uint8_t> row{255, 128, 255, 128, 81, 90, 81, 240};
   Frame out;
-  keyringcam::photo::yuyv_to_rgb565(row.data(), row.size(), 4, 1, out);
+  kcam::photo::yuyv_to_rgb565(row.data(), row.size(), 4, 1, out);
 
   REQUIRE(out.bytes.size() == 8);
   CHECK(out.size.width == 4);
@@ -260,7 +259,7 @@ TEST_CASE("YUYV rows are read with their stride and the padding is dropped") {
   const std::vector<std::uint8_t>
       rows{0, 128, 0, 128, 255, 255, 255, 255, 0, 128, 0, 128, 255, 255, 255, 255};
   Frame out;
-  keyringcam::photo::yuyv_to_rgb565(rows.data(), 8, 2, 2, out);
+  kcam::photo::yuyv_to_rgb565(rows.data(), 8, 2, 2, out);
 
   REQUIRE(out.bytes.size() == 8);
   CHECK(out.bytes == std::vector<std::uint8_t>(8, 0));
@@ -275,7 +274,7 @@ TEST_CASE("a folder that cannot be written to gives an error and no photo") {
   const fs::path folder = dir.subfolder("read-only");
   fs::permissions(folder, fs::perms::owner_read | fs::perms::owner_exec);
   const auto result =
-      keyringcam::photo::save_photo(flat_frame(4, 2, 128, 128, 128), nullptr, folder, fixed_time());
+      kcam::photo::save_photo(flat_frame(4, 2, 128, 128, 128), nullptr, folder, fixed_time());
   fs::permissions(folder, fs::perms::owner_all);
   REQUIRE(std::holds_alternative<std::string>(result));
   CHECK(std::get<std::string>(result).find("cannot create") == 0);

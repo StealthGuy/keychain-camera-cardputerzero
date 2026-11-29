@@ -16,10 +16,10 @@ First version.
   screen; `8` twice deletes it.
 - A 2000s pocket-camera shutter sound (beep-beep, click-clack) for each photo.
 - 2 MP photos (1640 × 1232, full sensor field) saved as JPEG with the look in
-  `~/Pictures/KeyringCam`, without blocking the screen.
+  `~/Pictures/KeychainCamera`, without blocking the screen.
 - The look in use is remembered and comes back the next time the app starts.
 - Five built-in looks: Warm Afternoon, Cool Morning, Mono, Faded Print, Pop.
-- Your own 3D `.cube` looks from `~/.config/keyringcam/looks`; broken files are skipped
+- Your own 3D `.cube` looks from `~/.config/keychain-camera/looks`; broken files are skipped
   and logged.
 - Washi, sumi and rainbow theme in light and dark mode, with text contrast checked by tests.
 

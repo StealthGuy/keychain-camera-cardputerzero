@@ -15,7 +15,7 @@
 
 #include "camera/camera_backend.h"
 
-namespace keyringcam::camera::testing {
+namespace kcam::camera::testing {
 
 enum class StillMode {
   IMMEDIATE,  // deliver the frame inside request_still()
@@ -116,4 +116,4 @@ class FakeCameraBackend : public CameraBackend {
   std::thread worker_;
 };
 
-}  // namespace keyringcam::camera::testing
+}  // namespace kcam::camera::testing

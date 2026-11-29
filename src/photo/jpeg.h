@@ -14,7 +14,7 @@
 #include <array>
 #include <csetjmp>
 
-namespace keyringcam::photo {
+namespace kcam::photo {
 
 // libjpeg reports errors through error_exit; jump back to the caller instead of exiting.
 // Functions using it must keep only trivially destructible state in the frame that calls
@@ -33,4 +33,4 @@ struct JpegError {
   std::longjmp(error->jump, 1);
 }
 
-}  // namespace keyringcam::photo
+}  // namespace kcam::photo

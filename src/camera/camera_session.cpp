@@ -7,7 +7,7 @@
 #include <mutex>
 #include <utility>
 
-namespace keyringcam::camera {
+namespace kcam::camera {
 namespace {
 
 // The result slot of one capture. The backend callback holds it by shared_ptr, so a
@@ -97,4 +97,4 @@ void CameraSession::release_() noexcept {
   }
 }
 
-}  // namespace keyringcam::camera
+}  // namespace kcam::camera

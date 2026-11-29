@@ -13,7 +13,7 @@ things, and each of them is covered by tests:
 - **Surprise me**: one key draws a random look.
 - **Bring your own looks**: any 3D `.cube` file you add joins the draw.
 
-![Keychain Camera with the Warm Afternoon look](assets/screenshots/keyringcam-warm-light.png)
+![Keychain Camera with the Warm Afternoon look](assets/screenshots/keychain-camera-warm-light.png)
 
 ## Where to go next
 

@@ -27,17 +27,17 @@ class CameraViewModel {
   // Starts taking a photo with `look` (nullptr for Natural); the future holds an error
   // message, or nothing once the photo is saved.
   using PhotoResult  = std::future<std::optional<std::string>>;
-  using PhotoHandler = std::function<PhotoResult(const keyringcam::looks::CubeLut* look)>;
+  using PhotoHandler = std::function<PhotoResult(const kcam::looks::CubeLut* look)>;
 
   explicit CameraViewModel(std::uint32_t seed = std::random_device{}());
 
   // Where the look in use is remembered between runs. Set it before set_looks, which goes
   // back to the remembered look; every change of look is then saved there.
   void set_last_look_file(std::filesystem::path file);
-  void set_looks(std::vector<keyringcam::looks::Look> looks);
+  void set_looks(std::vector<kcam::looks::Look> looks);
   void set_photo_handler(PhotoHandler handler);  // none: "No camera"
   void set_shutter_sound(std::function<void()> play);
-  void set_viewfinder(keyringcam::camera::LatestFrame* frames);  // nullptr: no live image
+  void set_viewfinder(kcam::camera::LatestFrame* frames);  // nullptr: no live image
 
   void press(Key key);
   void poll();            // call often from the UI thread: finishes a photo
@@ -45,11 +45,11 @@ class CameraViewModel {
   bool photo_in_progress() const;
 
   lv_subject_t* look_name_subject();
-  lv_subject_t* look_position_subject();                  // "2/6"
-  lv_subject_t* look_index_subject();                     // 0 = Natural
-  lv_subject_t* status_subject();                         // "" when there is nothing to say
-  const keyringcam::looks::CubeLut* current_lut() const;  // nullptr for Natural
-  keyringcam::camera::LatestFrame* viewfinder() const;
+  lv_subject_t* look_position_subject();            // "2/6"
+  lv_subject_t* look_index_subject();               // 0 = Natural
+  lv_subject_t* status_subject();                   // "" when there is nothing to say
+  const kcam::looks::CubeLut* current_lut() const;  // nullptr for Natural
+  kcam::camera::LatestFrame* viewfinder() const;
 
  private:
   void change_look_(bool changed);
@@ -57,13 +57,13 @@ class CameraViewModel {
   void publish_look_();
   void remember_look_();
 
-  std::vector<keyringcam::looks::Look> looks_;
-  keyringcam::ui::CameraModel camera_{{}};
+  std::vector<kcam::looks::Look> looks_;
+  kcam::ui::CameraModel camera_{{}};
   std::mt19937 rng_;
   PhotoHandler photo_handler_;
   PhotoResult pending_photo_;
   std::function<void()> shutter_sound_;
-  keyringcam::camera::LatestFrame* viewfinder_ = nullptr;
+  kcam::camera::LatestFrame* viewfinder_ = nullptr;
   std::filesystem::path last_look_file_;
   std::string saved_look_id_;  // the look id in last_look_file_, as far as we know
 

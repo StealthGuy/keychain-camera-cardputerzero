@@ -18,10 +18,10 @@
 
 namespace fs = std::filesystem;
 using app::CameraLink;
-using keyringcam::camera::Frame;
-using keyringcam::camera::testing::FakeCameraBackend;
-using keyringcam::camera::testing::FakeCameraScript;
-using keyringcam::camera::testing::StillMode;
+using kcam::camera::Frame;
+using kcam::camera::testing::FakeCameraBackend;
+using kcam::camera::testing::FakeCameraScript;
+using kcam::camera::testing::StillMode;
 using viewmodel::CameraViewModel;
 using viewmodel::Key;
 
@@ -37,7 +37,7 @@ std::tm fixed_time() {
 }
 
 struct Link : WithLvgl {
-  Link() { camera.set_looks(keyringcam::looks::load_looks({builtin_looks_dir()}).looks); }
+  Link() { camera.set_looks(kcam::looks::load_looks({builtin_looks_dir()}).looks); }
   std::unique_ptr<FakeCameraBackend> backend() const {
     return std::make_unique<FakeCameraBackend>(script);
   }

@@ -8,8 +8,8 @@
 #include <cstdint>
 #include <vector>
 
-namespace keyringcam::ui {
+namespace kcam::ui {
 
 std::vector<std::uint16_t> make_test_scene(int width, int height);  // RGB565, row by row
 
-}  // namespace keyringcam::ui
+}  // namespace kcam::ui

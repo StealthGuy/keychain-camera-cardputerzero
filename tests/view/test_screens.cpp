@@ -41,7 +41,7 @@ platform::Assets& assets() {
 // The app with the built-in looks and a folder for photos.
 struct Screens : WithLvgl {
   Screens() {
-    app.camera().set_looks(keyringcam::looks::load_looks({builtin_looks_dir()}).looks);
+    app.camera().set_looks(kcam::looks::load_looks({builtin_looks_dir()}).looks);
     app.set_photos_folder(photos.path());
   }
   void tap(Key key) {
@@ -50,13 +50,13 @@ struct Screens : WithLvgl {
   }
   // A flat 1640x1232 photo of `rgb`, like the camera's, named so it sorts as photo `n`.
   void add_photo(int n, std::uint8_t r, std::uint8_t g, std::uint8_t b) const {
-    keyringcam::photo::Image image{1640, 1232, {}};
+    kcam::photo::Image image{1640, 1232, {}};
     image.rgb.reserve(1640U * 1232U * 3U);
     for (int i = 0; i < 1640 * 1232; ++i) {
       image.rgb.insert(image.rgb.end(), {r, g, b});
     }
     const fs::path path = photos / ("KC_2026112" + std::to_string(n) + "_120000.jpg");
-    REQUIRE_FALSE(keyringcam::photo::write_jpeg(path, image, 90).has_value());
+    REQUIRE_FALSE(kcam::photo::write_jpeg(path, image, 90).has_value());
   }
 
   TempDir photos;
@@ -91,7 +91,7 @@ TEST_CASE("without a camera the viewfinder shows the test scene, marked SIMULATI
   Screens s;
   CameraScreen screen(s.app, assets());
   CHECK(screen.simulated());
-  CHECK(screen.viewfinder().pixels() == keyringcam::ui::make_test_scene(144, 108));
+  CHECK(screen.viewfinder().pixels() == kcam::ui::make_test_scene(144, 108));
   screen.tick();
   CHECK(screen.simulated());
 }
@@ -108,11 +108,11 @@ TEST_CASE("the viewfinder shows the look in use, and Natural again unchanged") {
 
 TEST_CASE("camera frames replace the test scene, with the look applied") {
   Screens s;
-  keyringcam::camera::LatestFrame frames;
+  kcam::camera::LatestFrame frames;
   s.app.camera().set_viewfinder(&frames);
   CameraScreen screen(s.app, assets());
 
-  keyringcam::camera::Frame red{{144, 108}, {}};
+  kcam::camera::Frame red{{144, 108}, {}};
   for (int i = 0; i < 144 * 108; ++i) {
     red.bytes.insert(red.bytes.end(), {0x00, 0xF8});  // RGB565 red, little-endian
   }
@@ -131,7 +131,7 @@ TEST_CASE("camera frames replace the test scene, with the look applied") {
 TEST_CASE("the camera screen finishes a photo while it runs") {
   Screens s;
   CameraScreen screen(s.app, assets());
-  s.app.camera().set_photo_handler([](const keyringcam::looks::CubeLut*) {
+  s.app.camera().set_photo_handler([](const kcam::looks::CubeLut*) {
     std::promise<std::optional<std::string>> done;
     done.set_value(std::nullopt);
     return done.get_future();

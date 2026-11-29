@@ -15,7 +15,7 @@
 #include "camera/i420_layout.h"
 #include "photo/photo.h"
 
-namespace keyringcam::camera {
+namespace kcam::camera {
 namespace {
 
 std::string errno_text(int negative_errno) { return std::strerror(-negative_errno); }
@@ -406,4 +406,4 @@ std::unique_ptr<CameraBackend> make_libcamera_backend() {
   return std::make_unique<LibcameraBackend>();
 }
 
-}  // namespace keyringcam::camera
+}  // namespace kcam::camera

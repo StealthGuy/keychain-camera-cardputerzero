@@ -22,26 +22,26 @@ constexpr const char* NO_LOOKS  = "No looks";
 
 CameraViewModel::CameraViewModel(std::uint32_t seed)
     : rng_(seed),
-      look_name_(keyringcam::ui::NATURAL_LOOK_NAME),
+      look_name_(kcam::ui::NATURAL_LOOK_NAME),
       look_position_("1/1") {}
 
 void CameraViewModel::set_last_look_file(std::filesystem::path file) {
   last_look_file_ = std::move(file);
 }
 
-void CameraViewModel::set_looks(std::vector<keyringcam::looks::Look> looks) {
+void CameraViewModel::set_looks(std::vector<kcam::looks::Look> looks) {
   looks_ = std::move(looks);
   std::vector<std::string> names;
   names.reserve(looks_.size());
   for (const auto& look : looks_) {
     names.push_back(look.name);
   }
-  camera_ = keyringcam::ui::CameraModel(std::move(names));
+  camera_ = kcam::ui::CameraModel(std::move(names));
 
   // Back to the remembered look, which then counts as saved.
   saved_look_id_.clear();
   if (!last_look_file_.empty()) {
-    const std::string id = keyringcam::looks::read_last_look(last_look_file_);
+    const std::string id = kcam::looks::read_last_look(last_look_file_);
     const auto found     = std::find_if(looks_.begin(), looks_.end(), [&id](const auto& look) {
       return look.id == id;
     });
@@ -62,9 +62,7 @@ void CameraViewModel::set_shutter_sound(std::function<void()> play) {
   shutter_sound_ = std::move(play);
 }
 
-void CameraViewModel::set_viewfinder(keyringcam::camera::LatestFrame* frames) {
-  viewfinder_ = frames;
-}
+void CameraViewModel::set_viewfinder(kcam::camera::LatestFrame* frames) { viewfinder_ = frames; }
 
 void CameraViewModel::press(Key key) {
   switch (key) {
@@ -90,7 +88,7 @@ void CameraViewModel::press(Key key) {
 // After a key that changes the look: nothing while shooting (the look is locked), otherwise
 // show the new look, or say there is no other look to draw.
 void CameraViewModel::change_look_(bool changed) {
-  if (camera_.shutter() != keyringcam::ui::ShutterState::READY) {
+  if (camera_.shutter() != kcam::ui::ShutterState::READY) {
     return;
   }
   status_.set(changed || camera_.look_count() > 1 ? READY : NO_LOOKS);
@@ -137,12 +135,12 @@ lv_subject_t* CameraViewModel::look_position_subject() { return look_position_.n
 lv_subject_t* CameraViewModel::look_index_subject() { return look_index_.native(); }
 lv_subject_t* CameraViewModel::status_subject() { return status_.native(); }
 
-const keyringcam::looks::CubeLut* CameraViewModel::current_lut() const {
+const kcam::looks::CubeLut* CameraViewModel::current_lut() const {
   const std::size_t index = camera_.current_look();
   return index == 0 ? nullptr : &looks_[index - 1].lut;
 }
 
-keyringcam::camera::LatestFrame* CameraViewModel::viewfinder() const { return viewfinder_; }
+kcam::camera::LatestFrame* CameraViewModel::viewfinder() const { return viewfinder_; }
 
 void CameraViewModel::publish_look_() {
   look_name_.set(camera_.current_look_name().c_str());
@@ -161,7 +159,7 @@ void CameraViewModel::remember_look_() {
   if (last_look_file_.empty() || id == saved_look_id_) {
     return;
   }
-  keyringcam::looks::write_last_look(last_look_file_, id);  // if it fails, only the memory is lost
+  kcam::looks::write_last_look(last_look_file_, id);  // if it fails, only the memory is lost
   saved_look_id_ = std::move(id);
 }
 

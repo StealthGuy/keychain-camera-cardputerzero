@@ -16,16 +16,16 @@ namespace app {
 // $HOME, or /tmp when HOME is unset or not an absolute path.
 std::filesystem::path home_folder();
 
-// Where photos and screenshots go: <home>/Pictures/KeyringCam and <home>/Pictures/Screenshots.
+// Where photos and screenshots go: <home>/Pictures/KeychainCamera and <home>/Pictures/Screenshots.
 std::filesystem::path photos_folder();
 std::filesystem::path screenshots_folder();
 
-// $XDG_CONFIG_HOME/keyringcam, else ~/.config/keyringcam; "" without an absolute home, so
+// $XDG_CONFIG_HOME/keychain-camera, else ~/.config/keychain-camera; "" without an absolute home, so
 // settings are never read from or written to /tmp.
 // The user's looks go in its "looks" folder, the remembered look in "last_look".
 std::filesystem::path config_folder();
 
-// The settings file: the user's keyringcam.conf if there is one, else `system_file`.
+// The settings file: the user's keychain-camera.conf if there is one, else `system_file`.
 std::filesystem::path settings_file(const std::filesystem::path& system_file);
 
 // dark_mode in the [application] section of a settings file: yes/no, true/false or 1/0.

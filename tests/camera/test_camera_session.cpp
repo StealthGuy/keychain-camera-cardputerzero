@@ -10,15 +10,15 @@
 #include "camera/camera_session.h"
 #include "camera/fake_camera_backend.h"
 
-using keyringcam::camera::CameraConfig;
-using keyringcam::camera::CameraSession;
-using keyringcam::camera::DEFAULT_CONFIG;
-using keyringcam::camera::Frame;
-using keyringcam::camera::SessionState;
-using keyringcam::camera::StillResult;
-using keyringcam::camera::testing::FakeCameraBackend;
-using keyringcam::camera::testing::FakeCameraScript;
-using keyringcam::camera::testing::StillMode;
+using kcam::camera::CameraConfig;
+using kcam::camera::CameraSession;
+using kcam::camera::DEFAULT_CONFIG;
+using kcam::camera::Frame;
+using kcam::camera::SessionState;
+using kcam::camera::StillResult;
+using kcam::camera::testing::FakeCameraBackend;
+using kcam::camera::testing::FakeCameraScript;
+using kcam::camera::testing::StillMode;
 using std::chrono::milliseconds;
 
 namespace {

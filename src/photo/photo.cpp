@@ -11,7 +11,7 @@
 #include "looks/apply_lut.h"
 #include "photo/jpeg.h"
 
-namespace keyringcam::photo {
+namespace kcam::photo {
 namespace {
 
 namespace fs = std::filesystem;
@@ -207,4 +207,4 @@ std::variant<fs::path, std::string> save_photo(const camera::Frame& frame,
   return path;
 }
 
-}  // namespace keyringcam::photo
+}  // namespace kcam::photo

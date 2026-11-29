@@ -5,7 +5,7 @@
 #include "looks/apply_lut.h"
 #include "looks/colour.h"
 
-namespace keyringcam::looks {
+namespace kcam::looks {
 
 std::vector<std::uint16_t> build_preview_table(const CubeLut& lut) {
   std::vector<std::uint16_t> table(PREVIEW_TABLE_SIZE);
@@ -15,4 +15,4 @@ std::vector<std::uint16_t> build_preview_table(const CubeLut& lut) {
   return table;
 }
 
-}  // namespace keyringcam::looks
+}  // namespace kcam::looks

@@ -8,9 +8,9 @@
 
 #include "camera/camera_backend.h"
 
-namespace keyringcam::camera {
+namespace kcam::camera {
 
 // Uses the first camera libcamera reports. Nothing is opened until configure().
 std::unique_ptr<CameraBackend> make_libcamera_backend();
 
-}  // namespace keyringcam::camera
+}  // namespace kcam::camera

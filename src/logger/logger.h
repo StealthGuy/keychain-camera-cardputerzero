@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// One line per message on stderr ("keyringcam WARN: ..."), which the device's journal keeps.
+// One line per message on stderr ("keychain-camera WARN: ..."), which the device's journal keeps.
 // Messages use fmt's {} placeholders: logger::warn("cannot open {}", path).
 
 #pragma once

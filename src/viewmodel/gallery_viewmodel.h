@@ -31,7 +31,7 @@ class GalleryViewModel {
   void delete_photo_();
   void publish_();
 
-  keyringcam::ui::Gallery gallery_;
+  kcam::ui::Gallery gallery_;
   bool confirm_delete_ = false;  // the next 8 deletes the photo
   reactive::StringSubject<32> position_;
   reactive::IntSubject fullscreen_subject_;

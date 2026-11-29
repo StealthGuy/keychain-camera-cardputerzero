@@ -5,7 +5,7 @@ table in the `.cube` text format. DaVinci Resolve, many photo editors and most f
 use this format.
 
 !!! tip "Add your own"
-    Copy any 3D `.cube` file to `~/.config/keyringcam/looks/` and restart Keychain Camera.
+    Copy any 3D `.cube` file to `~/.config/keychain-camera/looks/` and restart Keychain Camera.
 
 ## What a `.cube` file looks like
 
@@ -77,8 +77,8 @@ name says (for example, that Mono really is grey). CI checks that the files matc
 
 ## How looks are found
 
-Keychain Camera reads its built-in looks (`/usr/share/keyringcam/looks` on the device), then your own
-folder, `~/.config/keyringcam/looks` (or `$XDG_CONFIG_HOME/keyringcam/looks`). The rules:
+Keychain Camera reads its built-in looks (`/usr/share/keychain-camera/looks` on the device), then your own
+folder, `~/.config/keychain-camera/looks` (or `$XDG_CONFIG_HOME/keychain-camera/looks`). The rules:
 
 - every file ending in `.cube` (in any case: `.CUBE` works too) directly inside a folder is a look;
   subfolders are not searched;

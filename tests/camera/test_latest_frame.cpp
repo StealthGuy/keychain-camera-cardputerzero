@@ -9,8 +9,8 @@
 
 #include "camera/latest_frame.h"
 
-using keyringcam::camera::Frame;
-using keyringcam::camera::LatestFrame;
+using kcam::camera::Frame;
+using kcam::camera::LatestFrame;
 
 namespace {
 

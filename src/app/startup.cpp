@@ -32,16 +32,16 @@ std::filesystem::path home_folder() {
   return home != nullptr && home[0] == '/' ? home : "/tmp";
 }
 
-std::filesystem::path photos_folder() { return home_folder() / "Pictures" / "KeyringCam"; }
+std::filesystem::path photos_folder() { return home_folder() / "Pictures" / "KeychainCamera"; }
 
 std::filesystem::path screenshots_folder() { return home_folder() / "Pictures" / "Screenshots"; }
 
 std::filesystem::path config_folder() {
   if (const char* xdg = std::getenv("XDG_CONFIG_HOME"); xdg != nullptr && xdg[0] == '/') {
-    return std::filesystem::path(xdg) / "keyringcam";
+    return std::filesystem::path(xdg) / "keychain-camera";
   }
   if (const char* home = std::getenv("HOME"); home != nullptr && home[0] == '/') {
-    return std::filesystem::path(home) / ".config" / "keyringcam";
+    return std::filesystem::path(home) / ".config" / "keychain-camera";
   }
   return {};
 }
@@ -49,8 +49,8 @@ std::filesystem::path config_folder() {
 std::filesystem::path settings_file(const std::filesystem::path& system_file) {
   const std::filesystem::path folder = config_folder();
   std::error_code error;
-  if (!folder.empty() && std::filesystem::is_regular_file(folder / "keyringcam.conf", error)) {
-    return folder / "keyringcam.conf";
+  if (!folder.empty() && std::filesystem::is_regular_file(folder / "keychain-camera.conf", error)) {
+    return folder / "keychain-camera.conf";
   }
   return system_file;
 }

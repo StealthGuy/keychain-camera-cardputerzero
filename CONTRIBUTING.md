@@ -39,7 +39,7 @@ cmake --workflow --preset linux-x86-64-test-tsan   # ThreadSanitizer, for code t
 All three must pass. While you work, rebuild and rerun only the tests you care about:
 
 ```bash
-cmake --build --preset linux-x86-64-dbg --target keyringcam_tests
+cmake --build --preset linux-x86-64-dbg --target kcam_tests
 ctest --preset linux-x86-64-dbg -R "title"         # tests whose name matches "title"
 ```
 
@@ -63,21 +63,21 @@ Device builds compile the same unit tests for ARM, plus contract tests that driv
 (`tests/device/`). Run them on the device with the camera free (no camera app open):
 
 ```bash
-cmake --preset cp0-cross -DKEYRINGCAM_BUILD_TESTS=ON
-cmake --build --preset cp0-cross-rel --target keyringcam_tests keyringcam_device_tests
-scp -r build/cp0-cross/tests/Release/keyringcam_*tests assets pi@<device-ip>:/tmp/
-ssh pi@<device-ip> 'KEYRINGCAM_ASSETS_DIR=/tmp/assets /tmp/keyringcam_tests && /tmp/keyringcam_device_tests'
+cmake --preset cp0-cross -DKCAM_BUILD_TESTS=ON
+cmake --build --preset cp0-cross-rel --target kcam_tests kcam_device_tests
+scp -r build/cp0-cross/tests/Release/kcam_*tests assets pi@<device-ip>:/tmp/
+ssh pi@<device-ip> 'KCAM_ASSETS_DIR=/tmp/assets /tmp/kcam_tests && /tmp/kcam_device_tests'
 ```
 
-The unit tests need the assets (looks and fonts), hence `KEYRINGCAM_ASSETS_DIR`. To check the whole app on the
-device without a keyboard, run it with `KEYRINGCAM_SCREENSHOT_AND_QUIT=1`, and `KEYRINGCAM_SCREENSHOT_KEYS` to press keys
+The unit tests need the assets (looks and fonts), hence `KCAM_ASSETS_DIR`. To check the whole app on the
+device without a keyboard, run it with `KCAM_SCREENSHOT_AND_QUIT=1`, and `KCAM_SCREENSHOT_KEYS` to press keys
 first: `6` takes a photo (the screenshot waits until it is saved), `4` opens the gallery.
 The device tests also check that the keyboard is found.
 
-To look at a real photo, add `KEYRINGCAM_SAVE_STILL=/tmp/still.yuv` before
-`keyringcam_device_tests`. Then convert it on your PC with
+To look at a real photo, add `KCAM_SAVE_STILL=/tmp/still.yuv` before
+`kcam_device_tests`. Then convert it on your PC with
 `magick -size 1640x1232 -depth 8 -sampling-factor 4:2:0 -colorspace sRGB yuv:still.yuv still.png`.
-`KEYRINGCAM_SAVE_PREVIEW=/tmp/frame.rgb565` likewise saves one raw 144 × 108 viewfinder frame
+`KCAM_SAVE_PREVIEW=/tmp/frame.rgb565` likewise saves one raw 144 × 108 viewfinder frame
 (native little-endian RGB565).
 
 ### The test-driven workflow
@@ -100,18 +100,18 @@ something, break that line of code on purpose: at least one test must fail.
 | Compiler | `-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror` | always on |
 
 To capture the simulator screen (for example for documentation), run
-`SDL_RENDER_VSYNC=0 KEYRINGCAM_SCREENSHOT_AND_QUIT=1 ./build/linux-x86-64/Debug/keyringcam`
+`SDL_RENDER_VSYNC=0 KCAM_SCREENSHOT_AND_QUIT=1 ./build/linux-x86-64/Debug/keychain-camera`
 (without `SDL_RENDER_VSYNC=0` the capture can wait forever while the PC screen is off or locked). It saves a 320×170 PNG
 to `~/Pictures/Screenshots` and exits. In the simulator window, the PC keys 4 to 8 and Esc are
-the same keys, F1 is Fn+H (help) and F12 is Fn+J (screenshot). Add `KEYRINGCAM_SCREENSHOT_KEYS=<keys>` to press keys 4 to 8 first,
+the same keys, F1 is Fn+H (help) and F12 is Fn+J (screenshot). Add `KCAM_SCREENSHOT_KEYS=<keys>` to press keys 4 to 8 first,
 for example `77` for two looks forward or `47` for the second photo in the gallery. The store screenshots in `docs/assets/screenshots/` are made this way.
 
 Run clang-tidy as part of the build:
 
 ```bash
-cmake --preset linux-x86-64 -DKEYRINGCAM_CLANG_TIDY=ON
-cmake --build --preset linux-x86-64-dbg --target keyringcam_tests
-cmake --preset linux-x86-64 -DKEYRINGCAM_CLANG_TIDY=OFF   # back to fast builds
+cmake --preset linux-x86-64 -DKCAM_CLANG_TIDY=ON
+cmake --build --preset linux-x86-64-dbg --target kcam_tests
+cmake --preset linux-x86-64 -DKCAM_CLANG_TIDY=OFF   # back to fast builds
 ```
 
 The camera driver and the device tests only build for the CardputerZero. Check them with the

@@ -20,10 +20,10 @@
 #include "support/test_paths.h"
 #include "viewmodel/camera_viewmodel.h"
 
-using keyringcam::looks::CubeLut;
-using keyringcam::looks::Look;
-using keyringcam::looks::read_last_look;
-using keyringcam::looks::write_last_look;
+using kcam::looks::CubeLut;
+using kcam::looks::Look;
+using kcam::looks::read_last_look;
+using kcam::looks::write_last_look;
 using viewmodel::CameraViewModel;
 using viewmodel::Key;
 
@@ -32,7 +32,7 @@ namespace {
 constexpr std::uint32_t SEED = 7;
 
 std::vector<Look> builtin_looks() {
-  auto library = keyringcam::looks::load_looks({builtin_looks_dir()});
+  auto library = kcam::looks::load_looks({builtin_looks_dir()});
   REQUIRE(library.problems.empty());
   return std::move(library.looks);  // cool, faded, mono, pop, warm
 }
@@ -243,7 +243,7 @@ TEST_CASE("keys that belong to the app do nothing on the camera page") {
 
 TEST_CASE("the viewfinder source is shared with the screen") {
   Camera camera;
-  keyringcam::camera::LatestFrame frames;
+  kcam::camera::LatestFrame frames;
   CHECK(camera.vm.viewfinder() == nullptr);
   camera.vm.set_viewfinder(&frames);
   CHECK(camera.vm.viewfinder() == &frames);

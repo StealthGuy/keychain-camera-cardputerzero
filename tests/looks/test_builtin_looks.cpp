@@ -12,11 +12,11 @@
 #include "looks/look_library.h"
 #include "support/test_paths.h"
 
-using keyringcam::looks::apply_lut;
-using keyringcam::looks::load_looks;
-using keyringcam::looks::Look;
-using keyringcam::looks::LookLibrary;
-using keyringcam::looks::Rgb;
+using kcam::looks::apply_lut;
+using kcam::looks::load_looks;
+using kcam::looks::Look;
+using kcam::looks::LookLibrary;
+using kcam::looks::Rgb;
 
 namespace {
 

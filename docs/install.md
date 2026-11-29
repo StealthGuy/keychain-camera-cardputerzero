@@ -15,7 +15,7 @@ sudo apt install -y build-essential cmake ninja-build git \
   libpng-dev libjpeg-dev libfmt-dev libsdl2-dev libfreetype-dev zlib1g-dev
 
 cmake --workflow --preset linux-x86-64-test   # build and run the unit tests
-./build/linux-x86-64/Debug/keyringcam         # start the simulator
+./build/linux-x86-64/Debug/keychain-camera         # start the simulator
 ```
 
 The first configure downloads LVGL 9.5, doctest and miniaudio. The PC keys `4` to `8` and `Esc`
@@ -27,7 +27,7 @@ The device build cross-compiles on your PC and produces a Debian package:
 
 ```bash
 sudo apt install crossbuild-essential-arm64   # once
-cmake --workflow --preset cp0-cross-package   # creates dist/KeyringCam_0.1.0_rev1_arm64.deb
+cmake --workflow --preset cp0-cross-package   # creates dist/KeychainCamera_0.1.0_rev1_arm64.deb
 ```
 
 Copy the package to the CardputerZero and install it:
@@ -36,9 +36,9 @@ Copy the package to the CardputerZero and install it:
 REMOTE_USER=pi REMOTE_HOST=<device-ip> ./deploy.sh   # copies the newest package to the device
 
 # on the CardputerZero
-sudo apt install ./KeyringCam_<version>_rev1_arm64.deb
+sudo apt install ./KeychainCamera_<version>_rev1_arm64.deb
 ```
 
 Keychain Camera then appears in the launcher. The package depends on `libcamera0.7` and
 `libcamera-ipa`, which the CardputerZero image already has. To remove it, run
-`sudo apt remove keyringcam`; your photos and looks in your home folder stay.
+`sudo apt remove keychain-camera`; your photos and looks in your home folder stay.

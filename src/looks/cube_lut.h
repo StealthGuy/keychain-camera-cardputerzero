@@ -18,7 +18,7 @@
 #include <variant>
 #include <vector>
 
-namespace keyringcam::looks {
+namespace kcam::looks {
 
 constexpr int MIN_CUBE_SIZE = 2;
 constexpr int MAX_CUBE_SIZE = 65;
@@ -43,4 +43,4 @@ struct CubeError {
 // Parses the full text of a .cube file. Never throws on malformed input.
 std::variant<CubeLut, CubeError> parse_cube(std::string_view text);
 
-}  // namespace keyringcam::looks
+}  // namespace kcam::looks

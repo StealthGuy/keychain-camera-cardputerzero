@@ -12,7 +12,7 @@
 
 #include "camera/camera_backend.h"
 
-namespace keyringcam::camera {
+namespace kcam::camera {
 
 enum class SessionState {
   IDLE,     // created, not started yet
@@ -59,4 +59,4 @@ class CameraSession {
   bool released_ = false;
 };
 
-}  // namespace keyringcam::camera
+}  // namespace kcam::camera

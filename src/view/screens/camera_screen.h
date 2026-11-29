@@ -35,7 +35,7 @@ class CameraScreen : public PageScreen {
   viewmodel::CameraViewModel& camera_;
   std::vector<std::uint16_t> scene_;  // the test scene or the latest camera frame
   std::vector<std::uint16_t> table_;  // the current look's preview table; empty for Natural
-  keyringcam::camera::Frame frame_;
+  kcam::camera::Frame frame_;
   Rgb565Image viewfinder_;
   lv_obj_t* simulation_;
   lv_timer_t* timer_;

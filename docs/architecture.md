@@ -88,8 +88,8 @@ CI fails below 90%). The rest is one of these, on purpose:
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `USE_DESKTOP` | `ON` | the desktop simulator; `OFF` builds for the CardputerZero (the `cp0-cross` preset) |
-| `KEYRINGCAM_BUILD_TESTS` | `ON` | the tests; device builds also get `keyringcam_device_tests` |
-| `KEYRINGCAM_SANITIZE` | `ON` on desktop | AddressSanitizer and UBSan in Debug builds |
-| `KEYRINGCAM_CLANG_TIDY` | `OFF` | run clang-tidy while compiling |
-| `APP_CONFIG_FILE` | `config/keyringcam.conf` (desktop), `/etc/keyringcam.conf` (device) | default settings |
+| `KCAM_BUILD_TESTS` | `ON` | the tests; device builds also get `kcam_device_tests` |
+| `KCAM_SANITIZE` | `ON` on desktop | AddressSanitizer and UBSan in Debug builds |
+| `KCAM_CLANG_TIDY` | `OFF` | run clang-tidy while compiling |
+| `APP_CONFIG_FILE` | `config/keychain-camera.conf` (desktop), `/etc/keychain-camera.conf` (device) | default settings |
 | `APP_FRAMEBUFFER_DEVICE` | `/dev/fb0` | the CardputerZero's screen |

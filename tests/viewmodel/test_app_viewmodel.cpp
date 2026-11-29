@@ -29,7 +29,7 @@ namespace {
 struct App {
   App() {
     ensure_lvgl();
-    vm.camera().set_looks(keyringcam::looks::load_looks({builtin_looks_dir()}).looks);
+    vm.camera().set_looks(kcam::looks::load_looks({builtin_looks_dir()}).looks);
     for (const char* name : {"KC_20261121_120000.jpg", "KC_20261122_120000.jpg"}) {
       std::ofstream(photos / name) << "x";
     }

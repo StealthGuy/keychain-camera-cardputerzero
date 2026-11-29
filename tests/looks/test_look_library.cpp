@@ -11,9 +11,9 @@
 #include "support/temp_dir.h"
 
 namespace fs = std::filesystem;
-using keyringcam::looks::load_looks;
-using keyringcam::looks::LookLibrary;
-using keyringcam::looks::MAX_CUBE_FILE_BYTES;
+using kcam::looks::load_looks;
+using kcam::looks::LookLibrary;
+using kcam::looks::MAX_CUBE_FILE_BYTES;
 
 namespace {
 

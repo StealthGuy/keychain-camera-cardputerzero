@@ -19,7 +19,7 @@ namespace platform {
 std::optional<std::string> write_png(const std::filesystem::path& path,
                                      const lv_draw_buf_t& snapshot);
 
-// Saves `screen` as keyringcam_YYYYMMDD_HHMMSS.png in `folder` (created if needed).
+// Saves `screen` as kcam_YYYYMMDD_HHMMSS.png in `folder` (created if needed).
 // Returns the new file, or why it could not be saved.
 std::variant<std::filesystem::path, std::string>
 save_screenshot(lv_obj_t* screen, const std::filesystem::path& folder, const std::tm& when);

@@ -1,6 +1,6 @@
 # Using Keychain Camera
 
-![Keychain Camera with the Warm Afternoon look](assets/screenshots/keyringcam-warm-light.png)
+![Keychain Camera with the Warm Afternoon look](assets/screenshots/keychain-camera-warm-light.png)
 
 The screen has three parts: the viewfinder on the left, the current look on the right, and five
 keys at the bottom. Everything works from the keyboard.
@@ -25,7 +25,7 @@ The screen stays quiet. The line under the look only appears when there is somet
 | You see | It means |
 | --- | --- |
 | `…` | A photo is being taken; looks are locked until it is saved |
-| `Saved` | The photo is in `~/Pictures/KeyringCam` |
+| `Saved` | The photo is in `~/Pictures/KeychainCamera` |
 | `Not saved` | The photo could not be written (for example, the card is full) |
 | `Camera error` | The camera did not deliver a photo in time |
 | `No camera` | There is no camera, as in the desktop simulator |
@@ -57,8 +57,8 @@ In the desktop simulator there is no camera: the viewfinder shows a generated sc
 ## Light and dark
 
 The theme follows `dark_mode` (`yes` or `no`) in the `[application]` section of
-`~/.config/keyringcam/keyringcam.conf`, or of `/etc/keyringcam.conf` when you have no file of your
-own. In the simulator it is `config/keyringcam.conf` in the repository.
+`~/.config/keychain-camera/keychain-camera.conf`, or of `/etc/keychain-camera.conf` when you have no file of your
+own. In the simulator it is `config/keychain-camera.conf` in the repository.
 
-![Mono look in dark mode](assets/screenshots/keyringcam-mono-dark.png)
-![Pop look in dark mode](assets/screenshots/keyringcam-pop-dark.png)
+![Mono look in dark mode](assets/screenshots/keychain-camera-mono-dark.png)
+![Pop look in dark mode](assets/screenshots/keychain-camera-pop-dark.png)

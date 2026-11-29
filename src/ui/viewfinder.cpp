@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace keyringcam::ui {
+namespace kcam::ui {
 
 bool fit_frame(const camera::Frame& frame, int width, int height, std::vector<std::uint16_t>& out) {
   const std::int64_t src_w = frame.size.width;
@@ -39,4 +39,4 @@ bool fit_frame(const camera::Frame& frame, int width, int height, std::vector<st
   return true;
 }
 
-}  // namespace keyringcam::ui
+}  // namespace kcam::ui

@@ -14,8 +14,8 @@
 #include "support/temp_dir.h"
 
 namespace fs = std::filesystem;
-using keyringcam::camera::Frame;
-using keyringcam::photo::Image;
+using kcam::camera::Frame;
+using kcam::photo::Image;
 
 namespace {
 
@@ -28,7 +28,7 @@ fs::path orange_jpeg(const fs::path& folder, int width, int height) {
     image.rgb.insert(image.rgb.end(), {240, 140, 30});
   }
   const fs::path path = folder / "orange.jpg";
-  REQUIRE_FALSE(keyringcam::photo::write_jpeg(path, image, 90).has_value());
+  REQUIRE_FALSE(kcam::photo::write_jpeg(path, image, 90).has_value());
   return path;
 }
 
@@ -49,7 +49,7 @@ TEST_CASE("photos are listed newest first, JPEG files only") {
   touch(dir.path() / "notes.txt");
   fs::create_directories(dir.path() / "folder.jpg");
 
-  const auto photos = keyringcam::photo::list_photos(dir.path());
+  const auto photos = kcam::photo::list_photos(dir.path());
 
   REQUIRE(photos.size() == 4);
   CHECK(photos[0].filename() == "holiday.JPEG");  // names sort by time; others by name
@@ -60,14 +60,14 @@ TEST_CASE("photos are listed newest first, JPEG files only") {
 
 TEST_CASE("a missing folder has no photos") {
   const TempDir dir;
-  CHECK(keyringcam::photo::list_photos(dir.path() / "missing").empty());
+  CHECK(kcam::photo::list_photos(dir.path() / "missing").empty());
 }
 
 TEST_CASE("a 2 MP photo is decoded at 1/8 for a 144x108 preview") {
   const TempDir dir;
   const fs::path path = orange_jpeg(dir.path(), 1640, 1232);
 
-  const auto preview = keyringcam::photo::read_preview(path, 144, 108);
+  const auto preview = kcam::photo::read_preview(path, 144, 108);
 
   REQUIRE(std::holds_alternative<Frame>(preview));
   const Frame& frame = std::get<Frame>(preview);
@@ -82,7 +82,7 @@ TEST_CASE("a 2 MP photo is decoded at 1/8 for a 144x108 preview") {
 
 TEST_CASE("a small photo is not scaled below the requested size") {
   const TempDir dir;
-  const auto preview = keyringcam::photo::read_preview(orange_jpeg(dir.path(), 160, 120), 144, 108);
+  const auto preview = kcam::photo::read_preview(orange_jpeg(dir.path(), 160, 120), 144, 108);
   REQUIRE(std::holds_alternative<Frame>(preview));
   CHECK(std::get<Frame>(preview).size.width == 160);
 }
@@ -91,7 +91,7 @@ TEST_CASE("a damaged or missing photo gives an error") {
   const TempDir dir;
   const fs::path broken = dir.path() / "broken.jpg";
   std::ofstream(broken) << "not a jpeg";
-  CHECK(std::holds_alternative<std::string>(keyringcam::photo::read_preview(broken, 144, 108)));
+  CHECK(std::holds_alternative<std::string>(kcam::photo::read_preview(broken, 144, 108)));
   CHECK(std::holds_alternative<std::string>(
-      keyringcam::photo::read_preview(dir.path() / "missing.jpg", 144, 108)));
+      kcam::photo::read_preview(dir.path() / "missing.jpg", 144, 108)));
 }

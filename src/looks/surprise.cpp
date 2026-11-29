@@ -2,7 +2,7 @@
 
 #include "looks/surprise.h"
 
-namespace keyringcam::looks {
+namespace kcam::looks {
 
 std::optional<std::size_t> draw_surprise(std::size_t look_count,
                                          std::optional<std::size_t> current,
@@ -21,4 +21,4 @@ std::optional<std::size_t> draw_surprise(std::size_t look_count,
   return drawn;
 }
 
-}  // namespace keyringcam::looks
+}  // namespace kcam::looks

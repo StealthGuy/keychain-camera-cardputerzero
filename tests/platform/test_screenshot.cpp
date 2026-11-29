@@ -46,7 +46,7 @@ TEST_CASE("a screenshot is a PNG of the screen, named from the time, never overw
 
   const auto first = save_screenshot(screen, dir / "new", fixed_time());
   REQUIRE(std::holds_alternative<fs::path>(first));
-  CHECK(std::get<fs::path>(first) == dir / "new" / "keyringcam_20261129_090507.png");
+  CHECK(std::get<fs::path>(first) == dir / "new" / "kcam_20261129_090507.png");
 
   png_image image{};
   image.version = PNG_IMAGE_VERSION;
@@ -63,7 +63,7 @@ TEST_CASE("a screenshot is a PNG of the screen, named from the time, never overw
 
   const auto second = save_screenshot(screen, dir / "new", fixed_time());
   REQUIRE(std::holds_alternative<fs::path>(second));
-  CHECK(std::get<fs::path>(second).filename() == "keyringcam_20261129_090507_2.png");
+  CHECK(std::get<fs::path>(second).filename() == "kcam_20261129_090507_2.png");
   lv_obj_delete(screen);
 }
 

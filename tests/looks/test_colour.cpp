@@ -7,9 +7,9 @@
 
 #include "looks/colour.h"
 
-using keyringcam::looks::Rgb;
-using keyringcam::looks::rgb565_to_rgb;
-using keyringcam::looks::rgb_to_rgb565;
+using kcam::looks::Rgb;
+using kcam::looks::rgb565_to_rgb;
+using kcam::looks::rgb_to_rgb565;
 
 namespace {
 

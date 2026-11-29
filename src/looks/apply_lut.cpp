@@ -8,7 +8,7 @@
 
 #include "looks/colour.h"
 
-namespace keyringcam::looks {
+namespace kcam::looks {
 namespace {
 
 float lerp(float a, float b, float t) { return a + (b - a) * t; }
@@ -58,4 +58,4 @@ Rgb apply_lut(const CubeLut& lut, Rgb input) {
   return {clamp_unit(out.r), clamp_unit(out.g), clamp_unit(out.b)};
 }
 
-}  // namespace keyringcam::looks
+}  // namespace kcam::looks

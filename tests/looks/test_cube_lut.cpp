@@ -7,9 +7,9 @@
 
 #include "looks/cube_lut.h"
 
-using keyringcam::looks::CubeError;
-using keyringcam::looks::CubeLut;
-using keyringcam::looks::parse_cube;
+using kcam::looks::CubeError;
+using kcam::looks::CubeLut;
+using kcam::looks::parse_cube;
 
 namespace {
 
