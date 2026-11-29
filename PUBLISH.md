@@ -59,12 +59,12 @@ cmake -DPACKAGE_FILE=dist/KeyringCam_0.1.0_rev1_arm64.deb \
 - [x] Four clean 320 × 170 screenshots
 - [x] No credentials, tokens or private server details in the repository
 - [ ] Identity fields above filled in and the package rebuilt
-- [x] On a CardputerZero (2026-11-28): 119/119 unit tests built for ARM and 10/10 camera
-      contract tests, repeated runs. One unit-test run failed once right after installing the
-      package, while the launcher restarted; it did not happen again in 21 later runs, also
-      under camera load. Watch for it in CI
+- [x] On a CardputerZero (2026-11-29): 139/139 unit tests built for ARM in 100 runs in a row,
+      and 10/10 camera contract tests. A rare earlier failure was a bug in the `LatestFrame`
+      thread test (frame numbers wrapped at 256 when the reader fell behind), now fixed
 - [x] Package installed on the device; the app shows the live viewfinder with the look,
-      takes photos and saves them upright, with the look, in `~/Pictures/KeyringCam`
+      takes photos and saves them upright, with the look, in `~/Pictures/KeyringCam`; the
+      gallery shows them and asks before deleting (screenshots of the real photos)
 - [x] Store screenshots taken on the device. They show the room they were taken in: retake
       them (`KEYRINGCAM_SCREENSHOT_AND_QUIT=1`, see CONTRIBUTING.md) if you prefer another view
 - [ ] Open Keyring Cam once from the launcher and try the keys by hand (the device checks

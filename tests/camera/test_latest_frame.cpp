@@ -4,6 +4,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <optional>
 #include <thread>
 
 #include "camera/latest_frame.h"
@@ -13,9 +14,19 @@ using keyringcam::camera::LatestFrame;
 
 namespace {
 
-constexpr int FRAMES = 2000;
+constexpr unsigned FRAMES = 2000;
 
-Frame frame_with(std::uint8_t value) { return Frame{{1, 1}, {value, value}}; }
+// A frame numbered 0..65535 in its two bytes, so numbers never wrap around within a test.
+Frame frame_with(unsigned number) {
+  Frame frame{{1, 1}, {}};
+  frame.bytes.push_back(static_cast<std::uint8_t>(number & 0xFFU));
+  frame.bytes.push_back(static_cast<std::uint8_t>(number >> 8U));
+  return frame;
+}
+
+unsigned number_of(const Frame& frame) {
+  return static_cast<unsigned>(frame.bytes[0]) | (static_cast<unsigned>(frame.bytes[1]) << 8U);
+}
 
 }  // namespace
 
@@ -50,24 +61,25 @@ TEST_CASE("only the newest frame is kept") {
 TEST_CASE("frames from another thread arrive in order and the last one is not lost") {
   LatestFrame latest;
   std::thread camera([&latest] {
-    for (int i = 0; i < FRAMES; ++i) {
-      latest.put(frame_with(static_cast<std::uint8_t>(i % 256)));
+    for (unsigned i = 0; i < FRAMES; ++i) {
+      latest.put(frame_with(i));
     }
   });
 
   Frame out;
-  int taken           = 0;
-  int previous        = -1;
+  unsigned taken = 0;
+  std::optional<unsigned> previous;
   bool ordered        = true;
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
   while (taken < FRAMES && std::chrono::steady_clock::now() < deadline) {
     if (latest.take(out)) {
-      const int value = out.bytes[0];
-      ordered         = ordered && (value > previous || previous - value > 128);  // allow wrap
-      previous        = value;
+      // Frames may be skipped (only the newest is kept) but never go back in time.
+      const unsigned number = number_of(out);
+      ordered               = ordered && (!previous || number > *previous);
+      previous              = number;
       ++taken;
     }
-    if (out.bytes.size() == 2 && out.bytes[0] == static_cast<std::uint8_t>((FRAMES - 1) % 256)) {
+    if (out.bytes.size() == 2 && number_of(out) == FRAMES - 1) {
       break;
     }
     std::this_thread::yield();
@@ -76,5 +88,5 @@ TEST_CASE("frames from another thread arrive in order and the last one is not lo
 
   CHECK(ordered);
   REQUIRE(out.bytes.size() == 2);
-  CHECK(out.bytes[0] == static_cast<std::uint8_t>((FRAMES - 1) % 256));
+  CHECK(number_of(out) == FRAMES - 1);
 }
