@@ -53,6 +53,9 @@ public:
     using PhotoResult  = std::future<std::optional<std::string>>;
     using PhotoHandler = std::function<PhotoResult(const keyringcam::looks::CubeLut* look)>;
 
+    // Where the look in use is remembered between runs. Call before set_looks, which goes
+    // back to the remembered look; every change of look is then saved there.
+    void set_last_look_file(std::filesystem::path file);
     void set_looks(std::vector<keyringcam::looks::Look> looks);
     void set_photo_handler(PhotoHandler handler);
     lv_subject_t* look_name_subject();
@@ -85,6 +88,7 @@ public:
 private:
     void publish_all();
     void publish_camera();
+    void remember_look();
     void publish_gallery();
     void press_in_gallery(NavKey key);
     void delete_current_photo();
@@ -102,8 +106,10 @@ private:
     PhotoResult pending_photo_;
     keyringcam::camera::LatestFrame* viewfinder_ = nullptr;
     keyringcam::ui::Gallery gallery_;
+    std::filesystem::path last_look_file_;
+    std::string saved_look_id_;  // the look id in last_look_file_, as far as we know
     std::filesystem::path photos_folder_;
-    reactive::StringSubject<16> gallery_position_subject_;
+    reactive::StringSubject<32> gallery_position_subject_;
     bool confirm_delete_ = false;  // the next 8 in the gallery deletes the photo
     std::mt19937 rng_{std::random_device{}()};
     reactive::StringSubject<48> look_name_subject_;

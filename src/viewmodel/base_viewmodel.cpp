@@ -5,8 +5,10 @@
  */
 
 #include "base_viewmodel.h"
+#include "looks/last_look.h"
 #include "photo/album.h"
 
+#include <algorithm>
 #include <chrono>
 #include <system_error>
 #include <utility>
@@ -21,7 +23,7 @@ constexpr const char* kStatusNothingToDraw = "No looks";
 constexpr const char* kStatusNoCamera      = "No camera";
 constexpr const char* kStatusPhotoSaved    = "Saved";
 constexpr const char* kStatusNoPhotos      = "No photos";
-constexpr const char* kStatusDelete        = "Delete?";
+constexpr const char* kStatusDelete        = "Click again\nto delete";  // two lines fit beside the photo
 constexpr const char* kStatusNotDeleted    = "Not deleted";
 
 int page_to_int(model::AppPage page) {
@@ -86,6 +88,10 @@ void BaseViewModel::publish_all() {
     current_page_subject_.set(page_to_int(model_.current_page()));
 }
 
+void BaseViewModel::set_last_look_file(std::filesystem::path file) {
+    last_look_file_ = std::move(file);
+}
+
 void BaseViewModel::set_looks(std::vector<keyringcam::looks::Look> looks) {
     looks_ = std::move(looks);
     std::vector<std::string> names;
@@ -94,6 +100,17 @@ void BaseViewModel::set_looks(std::vector<keyringcam::looks::Look> looks) {
         names.push_back(look.name);
     }
     camera_ = keyringcam::ui::CameraModel(std::move(names));
+    saved_look_id_.clear();
+    if (!last_look_file_.empty()) {
+        const std::string id = keyringcam::looks::read_last_look(last_look_file_);
+        const auto found = std::find_if(looks_.begin(), looks_.end(), [&id](const auto& look) {
+            return look.id == id;
+        });
+        if (found != looks_.end()) {
+            camera_.select_look(static_cast<std::size_t>(found - looks_.begin()) + 1);
+            saved_look_id_ = id;
+        }
+    }
     camera_status_subject_.set(kStatusReady);
     publish_camera();
 }
@@ -278,6 +295,19 @@ void BaseViewModel::publish_camera() {
         std::to_string(camera_.current_look() + 1) + "/" + std::to_string(camera_.look_count());
     look_position_subject_.set(position.c_str());
     look_index_subject_.set(static_cast<int32_t>(camera_.current_look()));
+    remember_look();
+}
+
+// Saves the look in use when it changes. A remembered look that is gone (Natural is shown
+// instead) stays in the file until the user picks another look.
+void BaseViewModel::remember_look() {
+    const std::size_t index = camera_.current_look();
+    std::string id = index == 0 ? std::string() : looks_[index - 1].id;
+    if (last_look_file_.empty() || id == saved_look_id_) {
+        return;
+    }
+    keyringcam::looks::write_last_look(last_look_file_, id);  // if it fails, only the memory is lost
+    saved_look_id_ = std::move(id);
 }
 
 } // namespace viewmodel

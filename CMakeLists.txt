@@ -644,6 +644,7 @@ add_library(${PROJECT_NAME}_looks STATIC
     src/looks/apply_lut.cpp
     src/looks/colour.cpp
     src/looks/cube_lut.cpp
+    src/looks/last_look.cpp
     src/looks/look_library.cpp
     src/looks/preview_table.cpp
     src/looks/surprise.cpp

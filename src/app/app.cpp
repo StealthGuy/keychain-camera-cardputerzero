@@ -316,6 +316,9 @@ int Application::run() {
     }
 
     viewmodel::BaseViewModel view_model;
+    if (const auto looks_folder = user_looks_folder(); !looks_folder.empty()) {
+        view_model.set_last_look_file(looks_folder.parent_path() / "last_look");
+    }
     view_model.set_looks(load_app_looks(assets));
     view_model.set_photos_folder(keyringcam::photo::photos_folder());
     const std::string user_config_path = writable_config_path();

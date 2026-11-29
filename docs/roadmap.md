@@ -18,6 +18,7 @@ described it. Hardware steps were also checked by contract tests on a CardputerZ
 | 9 | Package and store listing | Only the app's files in the `.deb`; the store validator passes |
 | 10 | Gallery | Newest first, JPEG files only; previews decoded at 1/8 scale; keys 4 to 8 and ESC do the right thing on each page |
 | 11 | Delete a photo | `8` asks, `8` again deletes; any other key or ESC cancels; nothing to delete in an empty gallery |
+| 12 | Remember the look | Saved in `~/.config/keyringcam/last_look` on every change; a look that is gone falls back to Natural without forgetting it |
 
 ## Ideas for later
 

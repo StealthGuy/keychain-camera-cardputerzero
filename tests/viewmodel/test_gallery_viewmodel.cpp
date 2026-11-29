@@ -31,6 +31,8 @@ void ensure_lvgl() {
 
 std::string text(lv_subject_t* subject) { return lv_subject_get_string(subject); }
 
+constexpr const char* CONFIRM_DELETE = "Click again\nto delete";
+
 class PhotoFolder {
  public:
   explicit PhotoFolder(int photos) {
@@ -157,7 +159,7 @@ TEST_CASE("in the gallery 8 asks, and 8 again deletes the photo") {
   const fs::path newest = *vm.gallery_photo();
 
   vm.press(Key::Extra);
-  CHECK(text(vm.gallery_position_subject()) == "Delete?");
+  CHECK(text(vm.gallery_position_subject()) == CONFIRM_DELETE);
   CHECK(fs::exists(newest));
 
   vm.press(Key::Extra);
@@ -192,7 +194,7 @@ TEST_CASE("any other key or ESC cancels a delete, and does nothing else") {
   CHECK(vm.current_page() == AppPage::Gallery);
 
   vm.press(Key::Extra);  // asking again starts over
-  CHECK(text(vm.gallery_position_subject()) == "Delete?");
+  CHECK(text(vm.gallery_position_subject()) == CONFIRM_DELETE);
   vm.press(Key::Right);
   CHECK(std::distance(fs::directory_iterator(folder.path()), fs::directory_iterator{}) == 2);
 }
@@ -209,7 +211,7 @@ TEST_CASE("leaving the gallery forgets a pending delete") {
   REQUIRE(vm.current_page() == AppPage::Camera);
   vm.press(Key::Mode);
   vm.press(Key::Extra);  // asks, it does not delete
-  CHECK(text(vm.gallery_position_subject()) == "Delete?");
+  CHECK(text(vm.gallery_position_subject()) == CONFIRM_DELETE);
   CHECK_FALSE(fs::is_empty(folder.path()));
 }
 

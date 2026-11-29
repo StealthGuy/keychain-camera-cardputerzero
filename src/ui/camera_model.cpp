@@ -34,6 +34,12 @@ void CameraModel::previous_look() {
   }
 }
 
+void CameraModel::select_look(std::size_t index) {
+  if (index < names_.size()) {
+    current_ = index;
+  }
+}
+
 bool CameraModel::surprise(std::mt19937& rng) {
   if (shutter_ != ShutterState::READY) {
     return false;

@@ -6,6 +6,7 @@
 #include <doctest/doctest.h>
 
 #include <chrono>
+#include <filesystem>
 #include <future>
 #include <optional>
 #include <string>
@@ -14,6 +15,7 @@
 
 #include "base_viewmodel.h"
 #include "camera/latest_frame.h"
+#include "looks/last_look.h"
 #include "looks/look_library.h"
 #include "lvgl.h"
 #include "test_paths.h"
@@ -187,4 +189,77 @@ TEST_CASE("the viewfinder source is shared with the screen") {
   CHECK(vm.viewfinder() == nullptr);
   vm.set_viewfinder(&frames);
   CHECK(vm.viewfinder() == &frames);
+}
+
+namespace {
+
+std::filesystem::path temp_look_file() {
+  static int counter = 0;
+  const auto stamp   = std::chrono::steady_clock::now().time_since_epoch().count();
+  return std::filesystem::temp_directory_path() /
+         ("keyringcam-vm-" + std::to_string(stamp) + "-" + std::to_string(counter++)) / "last_look";
+}
+
+struct LookFile {
+  std::filesystem::path path = temp_look_file();
+  LookFile()                 = default;
+  ~LookFile() {
+    std::error_code ignored;
+    std::filesystem::remove_all(path.parent_path(), ignored);
+  }
+  LookFile(const LookFile&)            = delete;
+  LookFile& operator=(const LookFile&) = delete;
+};
+
+}  // namespace
+
+TEST_CASE("the app opens on the look that was in use last time") {
+  ensure_lvgl();
+  const LookFile file;
+  REQUIRE(keyringcam::looks::write_last_look(file.path, "pop"));
+  BaseViewModel vm;
+  vm.set_last_look_file(file.path);
+  vm.set_looks(builtin_looks());
+
+  CHECK(text(vm.look_name_subject()) == "Pop");
+  CHECK(text(vm.look_position_subject()) == "5/6");
+}
+
+TEST_CASE("every change of look is remembered") {
+  ensure_lvgl();
+  const LookFile file;
+  BaseViewModel vm;
+  vm.set_last_look_file(file.path);
+  vm.set_looks(builtin_looks());
+
+  vm.next_look();
+  CHECK(keyringcam::looks::read_last_look(file.path) == "cool");
+  vm.next_look();
+  CHECK(keyringcam::looks::read_last_look(file.path) == "faded");
+  vm.previous_look();
+  vm.previous_look();
+  CHECK(keyringcam::looks::read_last_look(file.path).empty());  // Natural
+
+  vm.surprise_look();
+  CHECK_FALSE(keyringcam::looks::read_last_look(file.path).empty());
+  BaseViewModel restarted;
+  restarted.set_last_look_file(file.path);
+  restarted.set_looks(builtin_looks());
+  CHECK(text(restarted.look_name_subject()) == text(vm.look_name_subject()));
+}
+
+TEST_CASE("a look that is gone, or no file, starts on Natural and saves nothing") {
+  ensure_lvgl();
+  const LookFile file;
+  REQUIRE(keyringcam::looks::write_last_look(file.path, "deleted-look"));
+  BaseViewModel vm;
+  vm.set_last_look_file(file.path);
+  vm.set_looks(builtin_looks());
+  CHECK(text(vm.look_name_subject()) == "Natural");
+  CHECK(keyringcam::looks::read_last_look(file.path) == "deleted-look");  // kept until a change
+
+  BaseViewModel no_file;
+  no_file.set_looks(builtin_looks());
+  no_file.next_look();
+  CHECK(text(no_file.look_name_subject()) == "Cool Morning");
 }

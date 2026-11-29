@@ -33,6 +33,8 @@ class CameraModel {
   // Move through the looks, wrapping around. Ignored while shooting.
   void next_look();
   void previous_look();
+  // Jumps to a look by index (0 = Natural); an index out of range changes nothing.
+  void select_look(std::size_t index);
 
   // Picks a different real look at random (never Natural). Returns false, changing nothing,
   // when there is no other look or a photo is being taken.

@@ -19,6 +19,7 @@ add_executable(${PROJECT_NAME}_tests
     looks/test_builtin_looks.cpp
     looks/test_colour.cpp
     looks/test_cube_lut.cpp
+    looks/test_last_look.cpp
     looks/test_look_library.cpp
     looks/test_preview_table.cpp
     looks/test_surprise.cpp

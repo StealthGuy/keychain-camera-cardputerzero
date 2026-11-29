@@ -15,6 +15,7 @@ First version.
 - Gallery of the photos taken, newest first, browsed with `5`/`7`; `8` twice deletes a photo.
 - 2 MP photos (1640 × 1232, full sensor field) saved as JPEG with the look in
   `~/Pictures/KeyringCam`, without blocking the screen.
+- The look in use is remembered and comes back the next time the app starts.
 - Five built-in looks: Warm Afternoon, Cool Morning, Mono, Faded Print, Pop.
 - Your own 3D `.cube` looks from `~/.config/keyringcam/looks`; broken files are skipped
   and logged.

@@ -16,7 +16,8 @@ keys at the bottom. Everything works from the keyboard.
 | `Fn` + `H` | Keyboard help | Keyboard help |
 | `Fn` + `J` | Screenshot | Screenshot |
 
-The first look is always **Natural**, the photo without any look. The number under the name shows
+The first look is always **Natural**, the photo without any look. Keyring Cam remembers the
+look you used last and starts on it next time. The number under the name shows
 where you are, for example `2/6`.
 
 The screen stays quiet. The line under the look only appears when there is something to say:
@@ -36,7 +37,7 @@ Press `4` to see your photos, newest first, where the viewfinder was. The number
 shows where you are, for example `2/12`; `No photos` means none have been taken yet. Press `6`, `4`
 or `ESC` to go back and shoot.
 
-To delete a photo, press `8`: the number becomes `Delete?`. Press `8` again to delete it for good,
+To delete a photo, press `8`: the number becomes `Click again to delete`. Press `8` again to delete it for good,
 or any other key or `ESC` to keep it. The gallery then shows the next older photo.
 
 ## Photos

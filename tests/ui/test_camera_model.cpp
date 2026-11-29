@@ -131,3 +131,13 @@ TEST_CASE("finishing when no shot is in progress changes nothing") {
   CHECK(model.shutter() == ShutterState::READY);
   CHECK(model.last_error().empty());
 }
+
+TEST_CASE("a look can be chosen by index, but not past the end") {
+  CameraModel model = three_looks();
+  model.select_look(2);
+  CHECK(model.current_look_name() == "Mono");
+  model.select_look(4);
+  CHECK(model.current_look_name() == "Mono");
+  model.select_look(0);
+  CHECK(model.current_look_name() == NATURAL_LOOK_NAME);
+}
