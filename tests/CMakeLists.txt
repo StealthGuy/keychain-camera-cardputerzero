@@ -11,7 +11,7 @@ set(DOCTEST_NO_INSTALL ON CACHE BOOL "Keep doctest out of the Debian package" FO
 FetchContent_MakeAvailable(doctest)
 include("${doctest_SOURCE_DIR}/scripts/cmake/doctest.cmake")
 
-add_executable(${PROJECT_NAME}_tests
+add_executable(keyringcam_tests
     test_main.cpp
     camera/test_camera_session.cpp
     camera/test_latest_frame.cpp
@@ -29,43 +29,36 @@ add_executable(${PROJECT_NAME}_tests
     ui/test_gallery.cpp
     ui/test_viewfinder.cpp
     view/test_palette.cpp
+    viewmodel/test_app_viewmodel.cpp
     viewmodel/test_camera_viewmodel.cpp
     viewmodel/test_gallery_viewmodel.cpp
 )
-target_link_libraries(${PROJECT_NAME}_tests
-    PRIVATE
-        ${PROJECT_NAME}_camera
-        ${PROJECT_NAME}_looks
-        ${PROJECT_NAME}_ui_model
-        ${PROJECT_NAME}_viewmodel
-        ${PROJECT_NAME}_photo
-        doctest::doctest
-)
-target_compile_definitions(${PROJECT_NAME}_tests
+target_link_libraries(keyringcam_tests PRIVATE keyringcam_app doctest::doctest)
+target_compile_definitions(keyringcam_tests
     PRIVATE
         KEYRINGCAM_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
 )
-target_include_directories(${PROJECT_NAME}_tests
+target_include_directories(keyringcam_tests
     PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}"  # test helpers such as camera/fake_camera_backend.h
+        "${CMAKE_CURRENT_SOURCE_DIR}"  # helpers: support/*.h, camera/fake_camera_backend.h
 )
-keyringcam_strict(${PROJECT_NAME}_tests)
+keyringcam_strict(keyringcam_tests)
 
 if(CMAKE_CROSSCOMPILING)
     # Test binaries for the CardputerZero cannot run here: copy them to the device and run
     # them there (see CONTRIBUTING.md). The device also gets the real-camera contract tests.
-    add_executable(${PROJECT_NAME}_device_tests
+    add_executable(keyringcam_device_tests
         test_main.cpp
         device/test_libcamera_backend.cpp
     )
-    target_link_libraries(${PROJECT_NAME}_device_tests
+    target_link_libraries(keyringcam_device_tests
         PRIVATE
-            ${PROJECT_NAME}_camera_libcamera
-            ${PROJECT_NAME}_camera
+            keyringcam_camera_libcamera
+            keyringcam_camera
             doctest::doctest
     )
-    keyringcam_strict(${PROJECT_NAME}_device_tests)
+    keyringcam_strict(keyringcam_device_tests)
 else()
     # One CTest entry per doctest TEST_CASE, so failures are reported by name.
-    doctest_discover_tests(${PROJECT_NAME}_tests)
+    doctest_discover_tests(keyringcam_tests)
 endif()

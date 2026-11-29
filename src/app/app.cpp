@@ -1,436 +1,173 @@
-/*
- * SPDX-FileCopyrightText: 2026 M5Stack Technology CO LTD
- *
- * SPDX-License-Identifier: MIT
- */
+// SPDX-License-Identifier: MIT
+//
+// Puts Keyring Cam together: the view models, the screen, the keys, the camera and the
+// sound, then runs LVGL until the user exits.
 
-#include "app.h"
-
-#include "application_config.h"
-#include "asset_manager.h"
-#include "camera_link.h"
-#include "shutter_sound.h"
-#include "help_popup.h"
-#include "logger.h"
-#include "linux_input.h"
-#include "screenshot_service.h"
-#include "looks/look_library.h"
-#include "photo/album.h"
-#include "screen_manager.h"
-#include "base_viewmodel.h"
-#include "theme.h"
-#include "toast.h"
+#include "app/app.h"
 
 #include <cstdlib>
-#include <filesystem>
-#include <memory>
-#include <string>
+
+#include "app/camera_link.h"
+#include "app/key_router.h"
+#include "app/screen_manager.h"
+#include "app/shutter_sound.h"
+#include "app/startup.h"
+#include "logger/logger.h"
+#include "looks/look_library.h"
+#include "photo/album.h"
+#include "platform/assets.h"
+#include "platform/screenshot.h"
+#include "view/theme.h"
+#include "view/widgets/help_card.h"
+#include "view/widgets/notice_bar.h"
+#include "viewmodel/app_viewmodel.h"
 
 #if USE_DESKTOP
-#include "desktop_simulator_frame.h"
-#endif
-
-#if !USE_DESKTOP
-#if APP_USE_DRM
-#include "src/drivers/display/drm/lv_linux_drm.h"
+#include "app/desktop_simulator.h"
 #else
+#include "camera/libcamera_backend.h"
+#include "platform/key_input.h"
 #include "src/drivers/display/fb/lv_linux_fbdev.h"
-#endif
-#endif
-
-#ifndef APP_FRAMEBUFFER_DEVICE
-#define APP_FRAMEBUFFER_DEVICE "/dev/fb0"
-#endif
-
-#ifndef APP_DRM_DEVICE
-#define APP_DRM_DEVICE "/dev/dri/card0"
-#endif
-
-#ifndef APP_DRM_CONNECTOR_ID
-#define APP_DRM_CONNECTOR_ID -1
 #endif
 
 #ifndef APP_CONFIG_FILE
-#define APP_CONFIG_FILE "keyringcam.conf"
+#define APP_CONFIG_FILE "/etc/keyringcam.conf"
+#endif
+#ifndef APP_FRAMEBUFFER_DEVICE
+#define APP_FRAMEBUFFER_DEVICE "/dev/fb0"
 #endif
 
 namespace app {
 namespace {
 
-void quit_requested_observer(lv_observer_t* observer, lv_subject_t* subject) {
-    auto* running = static_cast<bool*>(lv_observer_get_user_data(observer));
-    if (running && lv_subject_get_int(subject)) {
-        *running = false;
-    }
-}
+constexpr std::uint32_t LOOP_MS = 5;
 
-struct DarkModePersistence {
-    std::string config_path;
-    bool last_dark_mode;
-};
-
-std::string writable_config_path() {
-#if USE_DESKTOP
-    return APP_CONFIG_FILE;
-#else
-    if (const char* xdg_config_home = std::getenv("XDG_CONFIG_HOME")) {
-        const std::filesystem::path root(xdg_config_home);
-        if (!root.empty() && root.is_absolute()) {
-            return (root / "keyringcam" / "keyringcam.conf").string();
-        }
-    }
-    if (const char* home = std::getenv("HOME")) {
-        const std::filesystem::path root(home);
-        if (!root.empty() && root.is_absolute()) {
-            return (root / ".config" / "keyringcam" / "keyringcam.conf").string();
-        }
-    }
-    return APP_CONFIG_FILE;
-#endif
-}
-
-// The user's own looks live in $XDG_CONFIG_HOME/keyringcam/looks or ~/.config/keyringcam/looks.
-std::filesystem::path user_looks_folder() {
-    for (const char* variable : {"XDG_CONFIG_HOME", "HOME"}) {
-        const char* value = std::getenv(variable);
-        if (value == nullptr || value[0] != '/') {
-            continue;
-        }
-        const std::filesystem::path root(value);
-        return variable[0] == 'X' ? root / "keyringcam" / "looks" : root / ".config" / "keyringcam" / "looks";
-    }
-    return {};
-}
-
-// The first asset root holding `name`, or `name` alone when none does (the caller then logs it).
-std::filesystem::path find_asset(const AssetManager& assets, const std::filesystem::path& name) {
-    for (const auto& root : assets.roots()) {
-        std::error_code error;
-        if (std::filesystem::is_regular_file(root / name, error)) {
-            return root / name;
-        }
-    }
-    return name;
-}
-
-// Built-in looks first, then the user's folder, whose looks replace built-ins with the same id.
-std::vector<keyringcam::looks::Look> load_app_looks(const AssetManager& assets) {
-    std::vector<std::filesystem::path> folders;
-    for (const auto& root : assets.roots()) {
-        std::error_code error;
-        if (std::filesystem::is_directory(root / "looks", error)) {
-            folders.push_back(root / "looks");
-            break;
-        }
-    }
-    if (const auto user_folder = user_looks_folder(); !user_folder.empty()) {
-        folders.push_back(user_folder);
-    }
-    auto library = keyringcam::looks::load_looks(folders);
-    for (const auto& problem : library.problems) {
-        LOG_WARN("look skipped: {} (line {}): {}",
+// The built-in looks, then the user's own: a user look replaces a built-in one with its id.
+std::vector<keyringcam::looks::Look> load_looks(const platform::Assets& assets) {
+  std::vector<std::filesystem::path> folders = {assets.find("looks")};
+  if (const std::filesystem::path config = config_folder(); !config.empty()) {
+    folders.push_back(config / "looks");
+  }
+  auto library = keyringcam::looks::load_looks(folders);
+  for (const auto& problem : library.problems) {
+    logger::warn("look skipped: {} (line {}): {}",
                  problem.path.string(),
                  problem.error.line,
                  problem.error.message);
-    }
-    LOG_INFO("{} looks loaded", library.looks.size());
-    return std::move(library.looks);
+  }
+  logger::info("{} looks loaded", library.looks.size());
+  return std::move(library.looks);
 }
 
-void persist_dark_mode_observer(lv_observer_t* observer, lv_subject_t* subject) {
-    auto* persistence = static_cast<DarkModePersistence*>(lv_observer_get_user_data(observer));
-    if (!persistence) {
-        return;
+void set_up(viewmodel::AppViewModel& app, const platform::Assets& assets) {
+  if (const std::filesystem::path config = config_folder(); !config.empty()) {
+    app.camera().set_last_look_file(config / "last_look");
+  }
+  app.camera().set_looks(load_looks(assets));
+  app.set_photos_folder(keyringcam::photo::photos_folder());
+  app.set_dark_mode(read_dark_mode(settings_file(APP_CONFIG_FILE)).value_or(false));
+  app.set_screenshot_handler([]() -> viewmodel::AppViewModel::ScreenshotResult {
+    auto saved = platform::save_screenshot(lv_screen_active(),
+                                           platform::screenshots_folder(),
+                                           local_time_now());
+    if (const auto* error = std::get_if<std::string>(&saved)) {
+      logger::warn("screenshot failed: {}", *error);
     }
-    const bool dark_mode = lv_subject_get_int(subject) != 0;
-    if (dark_mode == persistence->last_dark_mode) {
-        return;
-    }
-    persistence->last_dark_mode = dark_mode;
-
-    ApplicationConfig config;
-    config.dark_mode = dark_mode;
-    std::string error;
-    if (save_application_config(persistence->config_path, config, error)) {
-        LOG_INFO("saved config: {} (dark_mode={})",
-                 persistence->config_path,
-                 config.dark_mode ? "yes" : "no");
-    } else {
-        LOG_WARN("failed to save config {}: {}", persistence->config_path, error);
-    }
+    return saved;
+  });
 }
-
-class ShortcutController {
-public:
-    ShortcutController(viewmodel::BaseViewModel& view_model, AssetManager& assets)
-        : view_model_(view_model),
-          toast_(std::make_unique<view::widgets::Toast>(lv_layer_top(), view_model, assets)),
-          help_popup_(std::make_unique<view::widgets::HelpPopup>(lv_layer_top(), view_model, assets)) {
-        toast_->build();
-        help_popup_->build();
-        platform::set_global_key_listener(global_key_listener, this);
-        platform::set_key_release_listener(key_release_listener, this);
-    }
-
-    ~ShortcutController() {
-        platform::clear_key_release_listener(key_release_listener, this);
-        platform::clear_global_key_listener(global_key_listener, this);
-    }
-
-private:
-    bool handle_key(uint32_t key, bool long_pressed) {
-        if (key == platform::kKeyPrintScreen) {
-            if (!long_pressed) {
-                const auto result = platform::screenshot::capture_active_screen();
-                if (result.success) {
-                    LOG_INFO("screenshot saved: {}", result.path);
-                    toast_->show_highlighted("Saved to ",
-                                             result.path,
-                                             "",
-                                             view::widgets::ToastTone::Success,
-                                             5200,
-                                             true);
-                }
-                else {
-                    LOG_WARN("screenshot failed: {}", result.error);
-                    toast_->show("Screenshot failed: " + result.error,
-                                 view::widgets::ToastTone::Error,
-                                 3200);
-                }
-            }
-            return true;
-        }
-
-        if (key == platform::kKeyHelp) {
-            if (!long_pressed) {
-                toast_->hide();
-                if (help_popup_->visible()) {
-                    help_popup_->hide();
-                }
-                else {
-                    help_popup_->show(view_model_.current_page());
-                }
-            }
-            return true;
-        }
-
-        if (help_popup_->visible()) {
-            if (key == LV_KEY_ESC && !long_pressed) {
-                help_popup_->hide();
-            }
-            return true;
-        }
-
-        // Key 4 opens the gallery, so only a held ESC exits (from the camera).
-        if (key != LV_KEY_ESC) {
-            return false;
-        }
-
-        if (long_pressed) {
-            if (exit_key_pressed_ == key && exit_armed_) {
-                toast_->hide();
-                view_model_.request_quit();
-            }
-        }
-        else {
-            exit_key_pressed_ = key;
-            exit_armed_ = view_model_.current_page() == model::AppPage::Camera;
-            if (exit_armed_) {
-                toast_->show_persistent_highlighted("Hold ",
-                                                    "ESC",
-                                                    " to exit",
-                                                    view::widgets::ToastTone::Warning);
-            }
-        }
-        return true;
-    }
-
-    void handle_release(uint32_t key) {
-        if (key != exit_key_pressed_) {
-            return;
-        }
-
-        if (exit_armed_) {
-            toast_->hide();
-        }
-        else {
-            view_model_.back();  // a short ESC leaves the gallery
-        }
-        exit_key_pressed_ = 0;
-        exit_armed_ = false;
-    }
-
-    static bool global_key_listener(uint32_t key,
-                                    const char*,
-                                    bool long_pressed,
-                                    void* user_data) {
-        auto* controller = static_cast<ShortcutController*>(user_data);
-        return controller && controller->handle_key(key, long_pressed);
-    }
-
-    static void key_release_listener(uint32_t key, const char*, void* user_data) {
-        auto* controller = static_cast<ShortcutController*>(user_data);
-        if (controller) {
-            controller->handle_release(key);
-        }
-    }
-
-    viewmodel::BaseViewModel& view_model_;
-    std::unique_ptr<view::widgets::Toast> toast_;
-    std::unique_ptr<view::widgets::HelpPopup> help_popup_;
-    uint32_t exit_key_pressed_{0};
-    bool exit_armed_{false};
-};
 
 #if !USE_DESKTOP
-lv_display_t* init_device_display() {
-#if APP_USE_DRM
-    auto* display = lv_linux_drm_create();
-    if (!display) {
-        return nullptr;
-    }
-
-    if (lv_linux_drm_set_file(display, APP_DRM_DEVICE, APP_DRM_CONNECTOR_ID) != LV_RESULT_OK) {
-        lv_display_delete(display);
-        return nullptr;
-    }
-
-    platform::init_key_input(display);
-    return display;
-#else
-    auto* display = lv_linux_fbdev_create();
-    if (!display) {
-        return nullptr;
-    }
-
-    if (lv_linux_fbdev_set_file(display, APP_FRAMEBUFFER_DEVICE) != LV_RESULT_OK) {
-        lv_display_delete(display);
-        return nullptr;
-    }
-
-    platform::init_key_input(display);
-    return display;
-#endif
+lv_display_t* device_display() {
+  lv_display_t* display = lv_linux_fbdev_create();
+  if (display != nullptr &&
+      lv_linux_fbdev_set_file(display, APP_FRAMEBUFFER_DEVICE) != LV_RESULT_OK) {
+    lv_display_delete(display);
+    return nullptr;
+  }
+  return display;
 }
 #endif
 
-} // namespace
-
-int Application::run() {
-    logger::Logger::init();
-    logger::Logger::set_tag("keyringcam");
-
-    lv_init();
-
-    AssetManager assets;
-    for (const auto& root : assets.roots()) {
-        LOG_INFO("asset root: {}", root.string());
+// Development aid, for screenshots without a keyboard: KEYRINGCAM_SCREENSHOT_AND_QUIT=1
+// saves one screenshot once the screen has settled (and a photo is saved), then exits.
+// KEYRINGCAM_SCREENSHOT_KEYS presses keys 4 to 8 first, for example "47".
+class ScreenshotAid {
+ public:
+  explicit ScreenshotAid(viewmodel::AppViewModel& app)
+      : on_(std::getenv("KEYRINGCAM_SCREENSHOT_AND_QUIT") != nullptr) {
+    if (!on_) {
+      return;
     }
-
-    // Before the view model, which plays it, so it outlives every shot.
-    ShutterSound shutter_sound(find_asset(assets, "sounds/shutter.wav"));
-    viewmodel::BaseViewModel view_model;
-    view_model.set_shutter_sound([&shutter_sound] { shutter_sound.play(); });
-    if (const auto looks_folder = user_looks_folder(); !looks_folder.empty()) {
-        view_model.set_last_look_file(looks_folder.parent_path() / "last_look");
+    for (const viewmodel::Key key : keys_from(std::getenv("KEYRINGCAM_SCREENSHOT_KEYS"))) {
+      app.key(key, viewmodel::KeyAction::PRESS);
+      app.key(key, viewmodel::KeyAction::RELEASE);
     }
-    view_model.set_looks(load_app_looks(assets));
-    view_model.set_photos_folder(keyringcam::photo::photos_folder());
-    const std::string user_config_path = writable_config_path();
-    std::string loaded_config_path = APP_CONFIG_FILE;
-    if (user_config_path != APP_CONFIG_FILE) {
-        std::error_code filesystem_error;
-        if (std::filesystem::is_regular_file(user_config_path, filesystem_error)) {
-            loaded_config_path = user_config_path;
-        }
+  }
+  // True once the screenshot is taken and the app should stop.
+  bool done(viewmodel::AppViewModel& app) {
+    if (!on_ || --loops_ > 0 || app.camera().photo_in_progress()) {
+      return false;
     }
+    app.key(viewmodel::Key::SCREENSHOT, viewmodel::KeyAction::PRESS);
+    return true;
+  }
 
-    ApplicationConfig config;
-    std::string config_error;
-    if (load_application_config(loaded_config_path, config, config_error)) {
-        view_model.set_dark_mode(config.dark_mode);
-        LOG_INFO("loaded config: {} (dark_mode={})",
-                 loaded_config_path,
-                 config.dark_mode ? "yes" : "no");
-    } else {
-        LOG_WARN("failed to load config {}: {}; using defaults", loaded_config_path, config_error);
-    }
+ private:
+  bool on_;
+  int loops_ = 200;  // about a second
+};
 
+}  // namespace
+
+int run() {
+  lv_init();
+
+  platform::Assets assets(platform::Assets::default_roots());
+  ShutterSound shutter_sound(assets.find("sounds/shutter.wav"));  // outlives the view model
+  viewmodel::AppViewModel app;
+  app.camera().set_shutter_sound([&shutter_sound] { shutter_sound.play(); });
+  set_up(app, assets);
+
+  KeyRouter router(app);
+  auto on_key = [&router](std::uint32_t code, bool pressed) {
+    router.key(code, pressed, lv_tick_get());
+  };
 #if USE_DESKTOP
-    DesktopSimulatorFrame simulator_frame(assets);
-    auto* display = simulator_frame.display();
+  DesktopSimulator simulator(assets, on_key);
+  simulator.set_dark_mode(lv_subject_get_int(app.dark_mode_subject()) != 0);
+  lv_display_t* display = simulator.display();
+  auto backend          = std::unique_ptr<keyringcam::camera::CameraBackend>();
 #else
-    auto* display = init_device_display();
+  lv_display_t* display = device_display();
+  platform::KeyInput keys(on_key);
+  auto backend = keyringcam::camera::make_libcamera_backend();
 #endif
-    if (!display) {
-        LOG_ERROR("failed to initialize display");
-        return 1;
-    }
+  if (display == nullptr) {
+    logger::error("no display");
+    return 1;
+  }
+  view::apply_lvgl_theme(display,
+                         lv_subject_get_int(app.dark_mode_subject()) != 0,
+                         assets.text_font(14));
 
-    auto* standard_font = assets.load_standard_font(14);
-    view::apply_lvgl_theme(display,
-                           view_model.is_dark_mode(),
-                           standard_font ? standard_font : LV_FONT_DEFAULT);
+  ScreenManager screens(app, assets);
+  view::HelpCard help(lv_layer_top(), app, assets);
+  view::NoticeBar notice(lv_layer_top(), app, assets);
+  CameraLink camera(app.camera(), std::move(backend), keyringcam::photo::photos_folder());
+  ScreenshotAid aid(app);
 
+  logger::info("Keyring Cam started");
+  while (lv_subject_get_int(app.quit_subject()) == 0 && !aid.done(app)
 #if USE_DESKTOP
-    simulator_frame.bind_dark_mode(view_model.dark_mode_subject());
+         && simulator.process_events()
 #endif
-
-    ScreenManager screen_manager(view_model, assets);
-    screen_manager.start();
-    ShortcutController shortcuts(view_model, assets);
-    CameraLink camera(view_model);
-
-    DarkModePersistence dark_mode_persistence{user_config_path, view_model.is_dark_mode()};
-    auto* dark_mode_observer = lv_subject_add_observer(view_model.dark_mode_subject(),
-                                                        persist_dark_mode_observer,
-                                                        &dark_mode_persistence);
-
-    bool running = true;
-    // Development aid: KEYRINGCAM_SCREENSHOT_AND_QUIT=1 saves one screenshot to
-    // ~/Pictures/Screenshots once the screen has settled (and any photo is saved), then exits.
-    // KEYRINGCAM_SCREENSHOT_KEYS presses keys 4-8 first, e.g. "77" = two looks forward.
-    const bool screenshot_and_quit = std::getenv("KEYRINGCAM_SCREENSHOT_AND_QUIT") != nullptr;
-    if (const char* keys = std::getenv("KEYRINGCAM_SCREENSHOT_KEYS"); screenshot_and_quit && keys) {
-        for (const char* key = keys; *key != '\0'; ++key) {
-            if (*key >= '4' && *key <= '8') {
-                view_model.press(static_cast<viewmodel::BaseViewModel::NavKey>(*key - '4'));
-            }
-        }
-    }
-    int loops_until_screenshot = 200;  // about a second at 5 ms per loop
-    auto* quit_observer = lv_subject_add_observer(view_model.quit_requested_subject(),
-                                                  quit_requested_observer,
-                                                  &running);
-
-    LOG_INFO("LVGL app started at {}x{}", lv_display_get_horizontal_resolution(display),
-             lv_display_get_vertical_resolution(display));
-    while (running
-#if USE_DESKTOP
-           && simulator_frame.process_events()
-#endif
-    ) {
-        lv_timer_handler();
-        lv_delay_ms(5);
-        if (screenshot_and_quit && --loops_until_screenshot <= 0 && !view_model.photo_in_progress()) {
-            const auto result = platform::screenshot::capture_active_screen();
-            if (result.success) {
-                LOG_INFO("screenshot saved: {}", result.path);
-            } else {
-                LOG_WARN("screenshot failed: {}", result.error);
-            }
-            running = false;
-        }
-    }
-
-    if (quit_observer) {
-        lv_observer_remove(quit_observer);
-    }
-    if (dark_mode_observer) {
-        lv_observer_remove(dark_mode_observer);
-    }
-
-    return 0;
+  ) {
+    lv_timer_handler();
+    router.tick(lv_tick_get());
+    lv_delay_ms(LOOP_MS);
+  }
+  return 0;
 }
 
-} // namespace app
+}  // namespace app

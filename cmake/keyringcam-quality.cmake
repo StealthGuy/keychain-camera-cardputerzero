@@ -1,9 +1,6 @@
-# Quality gates for code owned by Keyring Cam.
-#
-# The template code keeps the template's settings; everything Keyring Cam adds
-# goes through keyringcam_strict() so it is held to a stricter standard:
-# warnings are errors, Debug builds run AddressSanitizer and UBSan, and
-# clang-tidy can be enabled with -DKEYRINGCAM_CLANG_TIDY=ON.
+# Quality gates for every Keyring Cam target, through keyringcam_strict(): warnings are
+# errors, Debug builds run AddressSanitizer and UBSan, and clang-tidy can run while compiling
+# with -DKEYRINGCAM_CLANG_TIDY=ON.
 
 option(KEYRINGCAM_SANITIZE "Build Keyring Cam code with ASan and UBSan in Debug" ${USE_DESKTOP})
 option(KEYRINGCAM_CLANG_TIDY "Run clang-tidy while compiling Keyring Cam code" OFF)

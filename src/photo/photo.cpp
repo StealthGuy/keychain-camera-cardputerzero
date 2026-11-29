@@ -166,14 +166,22 @@ std::optional<std::string> write_jpeg(const fs::path& path, const Image& image, 
                  : std::string("cannot encode the photo: ") + error.message.data();
 }
 
-fs::path next_photo_path(const fs::path& folder, const std::tm& when) {
-  std::array<char, 32> stamp{};
-  std::strftime(stamp.data(), stamp.size(), "KC_%Y%m%d_%H%M%S", &when);
-  fs::path path = folder / (std::string(stamp.data()) + ".jpg");
+fs::path next_free_path(const fs::path& folder,
+                        const char* prefix,
+                        const std::tm& when,
+                        const char* extension) {
+  std::array<char, 20> stamp{};
+  std::strftime(stamp.data(), stamp.size(), "%Y%m%d_%H%M%S", &when);
+  const std::string stem = prefix + std::string(stamp.data());
+  fs::path path          = folder / (stem + extension);
   for (int n = 2; fs::exists(path); ++n) {
-    path = folder / (std::string(stamp.data()) + "_" + std::to_string(n) + ".jpg");
+    path = folder / (stem + "_" + std::to_string(n) + extension);
   }
   return path;
+}
+
+fs::path next_photo_path(const fs::path& folder, const std::tm& when) {
+  return next_free_path(folder, "KC_", when, ".jpg");
 }
 
 std::variant<fs::path, std::string> save_photo(const camera::Frame& frame,

@@ -51,7 +51,14 @@ std::optional<std::string> write_jpeg(const std::filesystem::path& path,
                                       const Image& image,
                                       int quality);
 
-// KC_YYYYMMDD_HHMMSS.jpg inside `folder`, with _2, _3... added if the name is taken.
+// <prefix>YYYYMMDD_HHMMSS<extension> inside `folder`, with _2, _3... added if the name is
+// taken.
+std::filesystem::path next_free_path(const std::filesystem::path& folder,
+                                     const char* prefix,
+                                     const std::tm& when,
+                                     const char* extension);
+
+// KC_YYYYMMDD_HHMMSS.jpg inside `folder`, never an existing file.
 std::filesystem::path next_photo_path(const std::filesystem::path& folder, const std::tm& when);
 
 // Converts `frame`, applies `look` when not null and saves it in `folder` (created if needed).

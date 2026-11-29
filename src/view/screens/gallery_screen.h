@@ -1,43 +1,34 @@
-/*
- * SPDX-License-Identifier: MIT
- */
+// SPDX-License-Identifier: MIT
+//
+// The gallery page: the photo where the viewfinder is, its position ("2/12") beside it, or
+// the whole photo over the full screen.
 
 #pragma once
 
-#include "base_screen.h"
+#include "view/object.h"
+#include "view/screens/page_screen.h"
+#include "view/widgets/rgb565_image.h"
 
-#include <cstdint>
-#include <vector>
+namespace view {
 
-namespace screen {
+class GalleryScreen : public PageScreen {
+ public:
+  static constexpr int PHOTO_WIDTH  = 144;  // where the viewfinder is
+  static constexpr int PHOTO_HEIGHT = 108;
+  static constexpr int FULL_WIDTH   = 226;  // the whole 4:3 photo, as tall as the screen
+  static constexpr int FULL_HEIGHT  = 170;
 
-// The photos taken so far, newest first: the photo where the viewfinder is, its position
-// ("2/12") beside it, or the whole photo over the full screen.
-class GalleryScreen : public BaseScreen {
-public:
-    GalleryScreen(viewmodel::BaseViewModel& view_model, app::AssetManager& assets);
+  GalleryScreen(viewmodel::AppViewModel& app, platform::Assets& assets);
 
-private:
-    // An RGB565 image the screen draws from its own pixel buffer.
-    struct Picture {
-        Picture(int width, int height);
-        void attach(lv_obj_t* parent);
-        void show(const std::filesystem::path* photo);  // nullptr: blank
-
-        int width;
-        int height;
-        std::vector<uint16_t> pixels;
-        lv_image_dsc_t dsc{};
-        lv_obj_t* image{nullptr};
-    };
-
-    void build_content(lv_obj_t* content) override;
-    void show_current();
-    static void changed_cb(lv_observer_t* observer, lv_subject_t* subject);
-
-    Picture small_;
-    Picture full_;
-    lv_obj_t* full_screen_{nullptr};
+  const Rgb565Image& photo() const;
+  const Rgb565Image& full_photo() const;
+  bool full_screen() const;
+  void refresh();  // draws the photo the gallery shows, small or full screen
+ private:
+  viewmodel::GalleryViewModel& gallery_;
+  Rgb565Image photo_;
+  lv_obj_t* full_screen_;  // black, over everything, holding full_photo_
+  Rgb565Image full_photo_;
 };
 
-} // namespace screen
+}  // namespace view

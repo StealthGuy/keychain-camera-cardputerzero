@@ -1,301 +1,207 @@
 // SPDX-License-Identifier: MIT
 //
-// The five keys and ESC on the camera and in the gallery.
+// The gallery page: browsing, full screen and deleting photos.
 
 #include <doctest/doctest.h>
 
-#include <atomic>
-#include <chrono>
 #include <filesystem>
 #include <fstream>
-#include <future>
-#include <iterator>
-#include <optional>
 #include <string>
 
-#include "base_viewmodel.h"
-#include "lvgl.h"
+#include "support/lvgl_test.h"
+#include "support/temp_dir.h"
+#include "viewmodel/gallery_viewmodel.h"
 
 namespace fs = std::filesystem;
-using model::AppPage;
-using viewmodel::BaseViewModel;
-using Key = viewmodel::BaseViewModel::NavKey;
+using viewmodel::GalleryViewModel;
+using viewmodel::Key;
 
 namespace {
 
-void ensure_lvgl() {
-  if (!lv_is_initialized()) {
-    lv_init();
-  }
-}
-
-std::string text(lv_subject_t* subject) { return lv_subject_get_string(subject); }
-
 constexpr const char* CONFIRM_DELETE = "Click again\nto delete";
 
-class PhotoFolder {
- public:
-  explicit PhotoFolder(int photos) {
-    static std::atomic<int> counter{0};
-    const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
-    path_ = fs::temp_directory_path() /
-            ("keyringcam-gallery-" + std::to_string(stamp) + "-" + std::to_string(counter++));
-    fs::create_directories(path_);
-    for (int i = 1; i <= photos; ++i) {
-      std::ofstream(path_ / ("KC_2026112" + std::to_string(i) + "_120000.jpg")) << "x";
+// A gallery opened on a folder of `count` photos; photo 1 is the oldest.
+struct Gallery {
+  explicit Gallery(int count) {
+    ensure_lvgl();
+    for (int i = 1; i <= count; ++i) {
+      add(i);
     }
+    vm.open(dir.path());
   }
-  ~PhotoFolder() {
-    std::error_code ignored;
-    fs::remove_all(path_, ignored);
+  void add(int i) const { std::ofstream(dir / name(i)) << "x"; }
+  static std::string name(int i) { return "KC_2026112" + std::to_string(i) + "_120000.jpg"; }
+  std::string position() { return text(vm.position_subject()); }
+  bool fullscreen() { return number(vm.fullscreen_subject()) != 0; }
+  std::string photo() const {
+    return vm.photo() != nullptr ? vm.photo()->filename().string() : std::string();
   }
-  PhotoFolder(const PhotoFolder&)            = delete;
-  PhotoFolder& operator=(const PhotoFolder&) = delete;
-  const fs::path& path() const { return path_; }
+  std::ptrdiff_t files() const {
+    return std::distance(fs::directory_iterator(dir.path()), fs::directory_iterator{});
+  }
 
- private:
-  fs::path path_;
+  TempDir dir;
+  GalleryViewModel vm;
 };
 
 }  // namespace
 
-TEST_CASE("key 4 opens the gallery on the newest photo") {
-  ensure_lvgl();
-  const PhotoFolder folder(3);
-  BaseViewModel vm;
-  vm.set_photos_folder(folder.path());
-
-  vm.press(Key::Mode);
-
-  CHECK(vm.current_page() == AppPage::Gallery);
-  CHECK(text(vm.gallery_position_subject()) == "1/3");
-  REQUIRE(vm.gallery_photo() != nullptr);
-  CHECK(vm.gallery_photo()->filename() == "KC_20261123_120000.jpg");
+TEST_CASE("the gallery page opens on the newest photo") {
+  Gallery gallery(3);
+  CHECK(gallery.position() == "1/3");
+  CHECK(gallery.photo() == Gallery::name(3));
+  CHECK_FALSE(gallery.fullscreen());
 }
 
-TEST_CASE("in the gallery 5 and 7 move between photos") {
-  ensure_lvgl();
-  const PhotoFolder folder(3);
-  BaseViewModel vm;
-  vm.set_photos_folder(folder.path());
-  vm.press(Key::Mode);
+TEST_CASE("an empty or missing folder says there are no photos") {
+  Gallery gallery(0);
+  CHECK(gallery.position() == "No photos");
+  CHECK(gallery.vm.photo() == nullptr);
 
-  vm.press(Key::Right);
-  CHECK(text(vm.gallery_position_subject()) == "2/3");
-  vm.press(Key::Right);
-  vm.press(Key::Right);  // stops at the oldest
-  CHECK(text(vm.gallery_position_subject()) == "3/3");
-  vm.press(Key::Left);
-  CHECK(text(vm.gallery_position_subject()) == "2/3");
+  gallery.vm.open(gallery.dir / "missing");
+  CHECK(gallery.position() == "No photos");
 }
 
-TEST_CASE("an empty gallery says so") {
-  ensure_lvgl();
-  const PhotoFolder folder(0);
-  BaseViewModel vm;
-  vm.set_photos_folder(folder.path());
-
-  vm.press(Key::Mode);
-
-  CHECK(vm.current_page() == AppPage::Gallery);
-  CHECK(text(vm.gallery_position_subject()) == "No photos");
-  CHECK(vm.gallery_photo() == nullptr);
+TEST_CASE("5 and 7 move between photos and stop at both ends") {
+  Gallery gallery(3);
+  gallery.vm.press(Key::FIVE);  // already the newest
+  CHECK(gallery.position() == "1/3");
+  gallery.vm.press(Key::SEVEN);
+  CHECK(gallery.position() == "2/3");
+  gallery.vm.press(Key::SEVEN);
+  gallery.vm.press(Key::SEVEN);  // stops at the oldest
+  CHECK(gallery.position() == "3/3");
+  CHECK(gallery.photo() == Gallery::name(1));
+  gallery.vm.press(Key::FIVE);
+  CHECK(gallery.position() == "2/3");
 }
 
-TEST_CASE("key 4 and ESC go back to the camera, and no key takes a photo") {
-  ensure_lvgl();
-  const PhotoFolder folder(1);
-  BaseViewModel vm;
-  vm.set_photos_folder(folder.path());
-  int photos_taken = 0;
-  vm.set_photo_handler([&photos_taken](const keyringcam::looks::CubeLut*) {
-    ++photos_taken;
-    std::promise<std::optional<std::string>> done;
-    done.set_value(std::nullopt);
-    return done.get_future();
-  });
+TEST_CASE("opening again shows new photos and starts over") {
+  Gallery gallery(1);
+  gallery.vm.press(Key::SIX);
+  gallery.vm.press(Key::EIGHT);
+  gallery.add(2);
 
-  vm.press(Key::Mode);
-  REQUIRE(vm.current_page() == AppPage::Gallery);
-  for (const Key key :
-       {Key::Left, Key::Shutter, Key::Shutter, Key::Right, Key::Extra, Key::Extra}) {
-    vm.press(key);
+  gallery.vm.open(gallery.dir.path());
+
+  CHECK(gallery.position() == "1/2");
+  CHECK(gallery.photo() == Gallery::name(2));
+  CHECK_FALSE(gallery.fullscreen());
+  gallery.vm.press(Key::EIGHT);  // a fresh question, not a confirmation
+  CHECK(gallery.files() == 2);
+}
+
+TEST_CASE("6 shows the photo full screen, and 5 and 7 still browse") {
+  Gallery gallery(3);
+  gallery.vm.press(Key::SIX);
+  CHECK(gallery.fullscreen());
+
+  gallery.vm.press(Key::SEVEN);
+  CHECK(gallery.fullscreen());
+  CHECK(gallery.position() == "2/3");
+  gallery.vm.press(Key::FIVE);
+  CHECK(gallery.position() == "1/3");
+}
+
+TEST_CASE("in full screen any other key only leaves full screen") {
+  Gallery gallery(2);
+  for (const Key key : {Key::SIX, Key::EIGHT, Key::FOUR, Key::ESCAPE}) {
+    gallery.vm.press(Key::SIX);
+    REQUIRE(gallery.fullscreen());
+    gallery.vm.press(key);
+    CHECK_FALSE(gallery.fullscreen());
+    CHECK(gallery.position() == "1/2");  // no delete was asked
   }
-  vm.press(Key::Mode);
-  CHECK(vm.current_page() == AppPage::Camera);
-  vm.press(Key::Mode);
-  vm.back();
-  CHECK(vm.current_page() == AppPage::Camera);
-  CHECK(photos_taken == 0);
 }
 
-TEST_CASE("on the camera the keys change looks and take photos, and ESC does nothing") {
-  ensure_lvgl();
-  BaseViewModel vm;
-  vm.set_looks({});
-  int photos_taken = 0;
-  vm.set_photo_handler([&photos_taken](const keyringcam::looks::CubeLut*) {
-    ++photos_taken;
-    std::promise<std::optional<std::string>> done;
-    done.set_value(std::nullopt);
-    return done.get_future();
-  });
-
-  vm.press(Key::Shutter);
-  vm.poll();
-  vm.press(Key::Extra);  // no looks: says so
-  vm.back();
-
-  CHECK(photos_taken == 1);
-  CHECK(text(vm.camera_status_subject()) == "No looks");
-  CHECK(vm.current_page() == AppPage::Camera);
+TEST_CASE("an empty gallery has nothing to show full screen or to delete") {
+  Gallery gallery(0);
+  gallery.vm.press(Key::SIX);
+  CHECK_FALSE(gallery.fullscreen());
+  gallery.vm.press(Key::EIGHT);
+  CHECK(gallery.position() == "No photos");
+  gallery.vm.press(Key::EIGHT);
+  CHECK(gallery.position() == "No photos");
 }
 
-TEST_CASE("in the gallery 8 asks, and 8 again deletes the photo") {
-  ensure_lvgl();
-  const PhotoFolder folder(2);
-  BaseViewModel vm;
-  vm.set_photos_folder(folder.path());
-  vm.press(Key::Mode);
-  REQUIRE(vm.gallery_photo() != nullptr);
-  const fs::path newest = *vm.gallery_photo();
+TEST_CASE("8 asks, and 8 again deletes the photo") {
+  Gallery gallery(2);
+  gallery.vm.press(Key::EIGHT);
+  CHECK(gallery.position() == CONFIRM_DELETE);
+  CHECK(gallery.files() == 2);
 
-  vm.press(Key::Extra);
-  CHECK(text(vm.gallery_position_subject()) == CONFIRM_DELETE);
-  CHECK(fs::exists(newest));
+  gallery.vm.press(Key::EIGHT);
+  CHECK(gallery.files() == 1);
+  CHECK_FALSE(fs::exists(gallery.dir / Gallery::name(2)));
+  CHECK(gallery.position() == "1/1");
+  CHECK(gallery.photo() == Gallery::name(1));
 
-  vm.press(Key::Extra);
-  CHECK_FALSE(fs::exists(newest));
-  CHECK(text(vm.gallery_position_subject()) == "1/1");
-  REQUIRE(vm.gallery_photo() != nullptr);
-  CHECK(vm.gallery_photo()->filename() == "KC_20261121_120000.jpg");
-
-  vm.press(Key::Extra);
-  vm.press(Key::Extra);
-  CHECK(text(vm.gallery_position_subject()) == "No photos");
-  CHECK(fs::is_empty(folder.path()));
-  CHECK(vm.current_page() == AppPage::Gallery);
+  gallery.vm.press(Key::EIGHT);
+  gallery.vm.press(Key::EIGHT);
+  CHECK(gallery.position() == "No photos");
+  CHECK(gallery.files() == 0);
 }
 
-TEST_CASE("any other key or ESC cancels a delete, and does nothing else") {
-  ensure_lvgl();
-  const PhotoFolder folder(2);
-  BaseViewModel vm;
-  vm.set_photos_folder(folder.path());
-  vm.press(Key::Mode);
+TEST_CASE("deleting the oldest photo shows the one before it") {
+  Gallery gallery(3);
+  gallery.vm.press(Key::SEVEN);
+  gallery.vm.press(Key::SEVEN);
+  gallery.vm.press(Key::EIGHT);
+  gallery.vm.press(Key::EIGHT);
+  CHECK(gallery.position() == "2/2");
+  CHECK(gallery.photo() == Gallery::name(2));
+}
 
-  for (const Key key : {Key::Left, Key::Right, Key::Shutter, Key::Mode}) {
-    vm.press(Key::Extra);
-    vm.press(key);
-    CHECK(text(vm.gallery_position_subject()) == "1/2");
-    CHECK(vm.current_page() == AppPage::Gallery);
+TEST_CASE("any other key cancels a delete, and does nothing else") {
+  Gallery gallery(2);
+  for (const Key key : {Key::FIVE, Key::SIX, Key::SEVEN, Key::FOUR}) {
+    gallery.vm.press(Key::EIGHT);
+    gallery.vm.press(key);
+    CHECK(gallery.position() == "1/2");
+    CHECK_FALSE(gallery.fullscreen());
   }
-  vm.press(Key::Extra);
-  vm.back();
-  CHECK(text(vm.gallery_position_subject()) == "1/2");
-  CHECK(vm.current_page() == AppPage::Gallery);
-
-  vm.press(Key::Extra);  // asking again starts over
-  CHECK(text(vm.gallery_position_subject()) == CONFIRM_DELETE);
-  vm.press(Key::Right);
-  CHECK(std::distance(fs::directory_iterator(folder.path()), fs::directory_iterator{}) == 2);
+  gallery.vm.press(Key::EIGHT);  // asking again starts over
+  CHECK(gallery.position() == CONFIRM_DELETE);
+  gallery.vm.press(Key::SEVEN);
+  CHECK(gallery.files() == 2);
 }
 
-TEST_CASE("leaving the gallery forgets a pending delete") {
-  ensure_lvgl();
-  const PhotoFolder folder(1);
-  BaseViewModel vm;
-  vm.set_photos_folder(folder.path());
-  vm.press(Key::Mode);
-  vm.press(Key::Extra);
-  vm.press(Key::Mode);  // cancels
-  vm.press(Key::Mode);  // back to the camera
-  REQUIRE(vm.current_page() == AppPage::Camera);
-  vm.press(Key::Mode);
-  vm.press(Key::Extra);  // asks, it does not delete
-  CHECK(text(vm.gallery_position_subject()) == CONFIRM_DELETE);
-  CHECK_FALSE(fs::is_empty(folder.path()));
+TEST_CASE("cancel ends full screen or a pending delete, and says if there was one") {
+  Gallery gallery(2);
+  CHECK_FALSE(gallery.vm.cancel());
+
+  gallery.vm.press(Key::SIX);
+  CHECK(gallery.vm.cancel());
+  CHECK_FALSE(gallery.fullscreen());
+
+  gallery.vm.press(Key::EIGHT);
+  CHECK(gallery.vm.cancel());
+  CHECK(gallery.position() == "1/2");
+  CHECK_FALSE(gallery.vm.cancel());
+  CHECK(gallery.files() == 2);
 }
 
-TEST_CASE("an empty gallery has nothing to delete") {
-  ensure_lvgl();
-  const PhotoFolder folder(0);
-  BaseViewModel vm;
-  vm.set_photos_folder(folder.path());
-  vm.press(Key::Mode);
+TEST_CASE("a photo that cannot be deleted stays, and the gallery says so") {
+  Gallery gallery(1);
+  // Something that cannot be removed where the photo was, even by root: a folder with a file.
+  fs::remove(gallery.dir / Gallery::name(1));
+  fs::create_directories(gallery.dir / Gallery::name(1));
+  std::ofstream(gallery.dir / Gallery::name(1) / "inside") << "x";
 
-  vm.press(Key::Extra);
-  CHECK(text(vm.gallery_position_subject()) == "No photos");
-  vm.press(Key::Extra);
-  CHECK(text(vm.gallery_position_subject()) == "No photos");
+  gallery.vm.press(Key::EIGHT);
+  gallery.vm.press(Key::EIGHT);
+
+  CHECK(gallery.position() == "Not deleted");
+  CHECK(gallery.photo() == Gallery::name(1));
+  gallery.vm.press(Key::FIVE);
+  CHECK(gallery.position() == "1/1");
 }
 
-namespace {
-
-bool fullscreen(BaseViewModel& vm) {
-  return lv_subject_get_int(vm.gallery_fullscreen_subject()) != 0;
-}
-
-}  // namespace
-
-TEST_CASE("in the gallery 6 shows the photo full screen") {
-  ensure_lvgl();
-  const PhotoFolder folder(3);
-  BaseViewModel vm;
-  vm.set_photos_folder(folder.path());
-  vm.press(Key::Mode);
-  REQUIRE_FALSE(fullscreen(vm));
-
-  vm.press(Key::Shutter);
-  CHECK(fullscreen(vm));
-  CHECK(vm.current_page() == AppPage::Gallery);
-
-  vm.press(Key::Right);  // 5 and 7 still move between photos
-  CHECK(fullscreen(vm));
-  CHECK(text(vm.gallery_position_subject()) == "2/3");
-  vm.press(Key::Left);
-  CHECK(text(vm.gallery_position_subject()) == "1/3");
-}
-
-TEST_CASE("any other key or ESC leaves full screen, and does nothing else") {
-  ensure_lvgl();
-  const PhotoFolder folder(2);
-  BaseViewModel vm;
-  vm.set_photos_folder(folder.path());
-  vm.press(Key::Mode);
-
-  for (const Key key : {Key::Shutter, Key::Mode, Key::Extra}) {
-    vm.press(Key::Shutter);
-    REQUIRE(fullscreen(vm));
-    vm.press(key);
-    CHECK_FALSE(fullscreen(vm));
-    CHECK(vm.current_page() == AppPage::Gallery);
-    CHECK(text(vm.gallery_position_subject()) == "1/2");  // no delete was asked
-  }
-  vm.press(Key::Shutter);
-  vm.back();
-  CHECK_FALSE(fullscreen(vm));
-  CHECK(vm.current_page() == AppPage::Gallery);
-}
-
-TEST_CASE("there is nothing to show full screen in an empty gallery") {
-  ensure_lvgl();
-  const PhotoFolder folder(0);
-  BaseViewModel vm;
-  vm.set_photos_folder(folder.path());
-  vm.press(Key::Mode);
-  vm.press(Key::Shutter);
-  CHECK_FALSE(fullscreen(vm));
-}
-
-TEST_CASE("6 during a pending delete only cancels it") {
-  ensure_lvgl();
-  const PhotoFolder folder(1);
-  BaseViewModel vm;
-  vm.set_photos_folder(folder.path());
-  vm.press(Key::Mode);
-  vm.press(Key::Extra);
-  vm.press(Key::Shutter);
-  CHECK_FALSE(fullscreen(vm));
-  CHECK(text(vm.gallery_position_subject()) == "1/1");
+TEST_CASE("a photo already gone from the card is simply dropped") {
+  Gallery gallery(2);
+  fs::remove(gallery.dir / Gallery::name(2));
+  gallery.vm.press(Key::EIGHT);
+  gallery.vm.press(Key::EIGHT);
+  CHECK(gallery.position() == "1/1");
+  CHECK(gallery.photo() == Gallery::name(1));
 }

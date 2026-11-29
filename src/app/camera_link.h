@@ -1,32 +1,47 @@
-/*
- * SPDX-License-Identifier: MIT
- */
+// SPDX-License-Identifier: MIT
+//
+// Connects a camera to the camera page: the live viewfinder, and photos saved (with the
+// look) to a folder. Without a camera it does nothing, and the page says "No camera".
 
 #pragma once
 
-#include "base_viewmodel.h"
+#include <chrono>
+#include <ctime>
+#include <filesystem>
+#include <functional>
+#include <memory>
+
+#include "camera/camera_backend.h"
 #include "camera/camera_session.h"
 #include "camera/latest_frame.h"
-
-#include <memory>
+#include "viewmodel/camera_viewmodel.h"
 
 namespace app {
 
-// On the CardputerZero: runs the camera, feeds the viewfinder and saves photos to
-// ~/Pictures/KeyringCam. On the desktop there is no camera and it does nothing.
-// Destroy it before the view model; it finishes a photo in progress first.
+std::tm local_time_now();
+
 class CameraLink {
-public:
-    explicit CameraLink(viewmodel::BaseViewModel& view_model);
-    ~CameraLink();
+ public:
+  static constexpr std::chrono::seconds STILL_TIMEOUT{5};
 
-    CameraLink(const CameraLink&) = delete;
-    CameraLink& operator=(const CameraLink&) = delete;
+  CameraLink(viewmodel::CameraViewModel& camera,
+             std::unique_ptr<keyringcam::camera::CameraBackend> backend,  // nullptr: no camera
+             std::filesystem::path photos_folder,
+             std::function<std::tm()> now = local_time_now);
+  ~CameraLink();  // finishes a photo in progress, then stops the camera
+  CameraLink(const CameraLink&)            = delete;
+  CameraLink& operator=(const CameraLink&) = delete;
 
-private:
-    viewmodel::BaseViewModel& view_model_;
-    keyringcam::camera::LatestFrame frames_;
-    std::unique_ptr<keyringcam::camera::CameraSession> session_;
+  bool running() const;
+
+ private:
+  std::optional<std::string> take_photo_(const keyringcam::looks::CubeLut* look);
+
+  viewmodel::CameraViewModel& camera_;
+  std::filesystem::path photos_folder_;
+  std::function<std::tm()> now_;
+  keyringcam::camera::LatestFrame frames_;
+  std::unique_ptr<keyringcam::camera::CameraSession> session_;
 };
 
-} // namespace app
+}  // namespace app

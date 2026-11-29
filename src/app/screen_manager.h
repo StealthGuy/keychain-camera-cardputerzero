@@ -1,46 +1,39 @@
-/*
- * SPDX-FileCopyrightText: 2026 M5Stack Technology CO LTD
- *
- * SPDX-License-Identifier: MIT
- */
+// SPDX-License-Identifier: MIT
+//
+// Shows the screen for the app's page, and swaps it when the page changes.
 
 #pragma once
 
-#include "asset_manager.h"
-#include "base_screen.h"
-#include "base_viewmodel.h"
-#include "lvgl.h"
-
 #include <memory>
+
+#include "view/screens/page_screen.h"
+#include "viewmodel/app_viewmodel.h"
+
+namespace platform {
+class Assets;
+}
 
 namespace app {
 
 class ScreenManager {
-public:
-    ScreenManager(viewmodel::BaseViewModel& view_model, AssetManager& assets);
-    ~ScreenManager();
+ public:
+  ScreenManager(viewmodel::AppViewModel& app, platform::Assets& assets);  // shows the page now
+  ~ScreenManager();
+  ScreenManager(const ScreenManager&)            = delete;
+  ScreenManager& operator=(const ScreenManager&) = delete;
 
-    ScreenManager(const ScreenManager&) = delete;
-    ScreenManager& operator=(const ScreenManager&) = delete;
+  view::PageScreen& screen() const;
+  viewmodel::Page page() const;  // the page on screen
 
-    void start();
-    void show_camera_screen();
-    void show_gallery_screen();
-    void request_page(model::AppPage page);
-    void flush_requested_page();
-    lv_obj_t* current_screen() const;
+ private:
+  void show_page_();
+  static void show_page_later(void* manager);  // for lv_async_call
 
-private:
-    void load_screen(std::unique_ptr<screen::BaseScreen> next_screen);
-
-    viewmodel::BaseViewModel& view_model_;
-    AssetManager& assets_;
-    std::unique_ptr<screen::BaseScreen> current_screen_;
-    lv_observer_t* page_observer_ = nullptr;
-    model::AppPage requested_page_ = model::AppPage::Camera;
-    model::AppPage loaded_page_ = model::AppPage::Camera;
-    bool has_loaded_page_ = false;
-    bool page_switch_scheduled_ = false;
+  viewmodel::AppViewModel& app_;
+  platform::Assets& assets_;
+  viewmodel::Page page_;
+  std::unique_ptr<view::PageScreen> screen_;
+  lv_observer_t* observer_;
 };
 
-} // namespace app
+}  // namespace app

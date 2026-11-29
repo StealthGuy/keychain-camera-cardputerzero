@@ -48,13 +48,10 @@
 #define LV_USE_ASSERT_OBJ                  1
 
 /*====================
-   DRM/KMS
+   DISPLAY: the CardputerZero's screen is a Linux framebuffer (/dev/fb0)
  *====================*/
 
-#ifndef APP_USE_DRM
-#define APP_USE_DRM                        1
-#endif
-#define LV_USE_LINUX_DRM                   APP_USE_DRM
+#define LV_USE_LINUX_DRM                   0
 #define LV_USE_LINUX_FBDEV                 1
 #define LV_LINUX_FBDEV_RENDER_MODE         LV_DISPLAY_RENDER_MODE_PARTIAL
 #define LV_LINUX_FBDEV_BUFFER_COUNT        0
@@ -70,10 +67,10 @@
 #define LV_USE_DRAW_OPENGLES               0
 
 /*====================
-   INPUT
+   INPUT: Keyring Cam reads the keyboard itself (src/platform/key_input.cpp)
  *====================*/
 
-#define LV_USE_EVDEV                       1
+#define LV_USE_EVDEV                       0
 
 /*====================
    FILESYSTEM

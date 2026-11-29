@@ -1,36 +1,29 @@
-/*
- * SPDX-FileCopyrightText: 2026 M5Stack Technology CO LTD
- *
- * SPDX-License-Identifier: MIT
- */
+// SPDX-License-Identifier: MIT
+//
+// Screen geometry, and colours that follow the dark mode setting.
 
 #pragma once
 
 #include "lvgl.h"
+#include "view/colors.h"
 
 namespace view {
 
-constexpr int kScreenWidth    = 320;
-constexpr int kScreenHeight   = 170;
-constexpr int kTitleBarHeight = 30;
-constexpr int kNavBarHeight   = 30;
+constexpr int SCREEN_WIDTH     = 320;
+constexpr int SCREEN_HEIGHT    = 170;
+constexpr int TITLE_BAR_HEIGHT = 30;
+constexpr int KEY_BAR_HEIGHT   = 30;
 
-struct ThemePalette {
-    lv_color_t background;
-    lv_color_t surface;
-    lv_color_t bar;
-    lv_color_t button;
-    lv_color_t border;
-    lv_color_t text;
-    lv_color_t text_disabled;
-    lv_color_t primary;
-    lv_color_t info;
-    lv_color_t success;
-    lv_color_t warning;
-    lv_color_t error;
-};
+lv_color_t rgb(std::uint32_t hex);  // 0xRRGGBB
 
-ThemePalette palette(bool dark_mode);
-void apply_lvgl_theme(lv_display_t* display, bool dark_mode, const lv_font_t* font = LV_FONT_DEFAULT);
+// What an object is, which decides its colours.
+// MARK is a small shape in the text colour, like the dots under the key icons.
+enum class Role { SCREEN, SURFACE, BAR, TEXT, MARK };
 
-} // namespace view
+// Colours `obj` for its role now, and again whenever `dark_mode` (0 or 1) changes.
+void bind_theme(lv_obj_t* obj, lv_subject_t* dark_mode, Role role);
+
+// LVGL's own theme, for anything not coloured by bind_theme.
+void apply_lvgl_theme(lv_display_t* display, bool dark, const lv_font_t* font);
+
+}  // namespace view

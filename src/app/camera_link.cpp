@@ -1,70 +1,73 @@
-/*
- * SPDX-License-Identifier: MIT
- */
+// SPDX-License-Identifier: MIT
 
-#include "camera_link.h"
+#include "app/camera_link.h"
 
-#include "logger.h"
-
-#if !USE_DESKTOP
-#include "camera/libcamera_backend.h"
-#include "photo/album.h"
-#include "photo/photo.h"
-
-#include <chrono>
-#include <ctime>
-#include <filesystem>
 #include <future>
-#endif
+#include <utility>
+#include <variant>
+
+#include "logger/logger.h"
+#include "photo/photo.h"
 
 namespace app {
 
-#if !USE_DESKTOP
-namespace {
+using keyringcam::camera::Frame;
 
-constexpr std::chrono::seconds kStillTimeout{5};
+std::tm local_time_now() {
+  const std::time_t now = std::time(nullptr);
+  std::tm local{};
+  localtime_r(&now, &local);
+  return local;
+}
 
-} // namespace
-#endif
-
-CameraLink::CameraLink(viewmodel::BaseViewModel& view_model) : view_model_(view_model) {
-#if !USE_DESKTOP
-    using keyringcam::camera::Frame;
-    session_ = std::make_unique<keyringcam::camera::CameraSession>(keyringcam::camera::make_libcamera_backend(),
-                                                                   keyringcam::camera::DEFAULT_CONFIG);
-    if (auto error = session_->start([this](const Frame& frame) { frames_.put(frame); })) {
-        LOG_WARN("camera unavailable: {}", *error);
-        session_.reset();
-        return;
-    }
-    view_model_.set_viewfinder(&frames_);
-    view_model_.set_photo_handler([this](const keyringcam::looks::CubeLut* look) {
-        return std::async(std::launch::async, [this, look]() -> std::optional<std::string> {
-            const keyringcam::camera::StillResult still = session_->capture_still(kStillTimeout);
-            if (const auto* error = std::get_if<std::string>(&still)) {
-                LOG_WARN("photo failed: {}", *error);
-                return std::string("Camera error");
-            }
-            const std::time_t now = std::time(nullptr);
-            std::tm local{};
-            localtime_r(&now, &local);
-            const auto saved = keyringcam::photo::save_photo(std::get<Frame>(still), look, keyringcam::photo::photos_folder(), local);
-            if (const auto* error = std::get_if<std::string>(&saved)) {
-                LOG_WARN("photo not saved: {}", *error);
-                return std::string("Not saved");
-            }
-            LOG_INFO("photo saved: {}", std::get<std::filesystem::path>(saved).string());
-            return std::nullopt;
-        });
-    });
-#endif
+CameraLink::CameraLink(viewmodel::CameraViewModel& camera,
+                       std::unique_ptr<keyringcam::camera::CameraBackend> backend,
+                       std::filesystem::path photos_folder,
+                       std::function<std::tm()> now)
+    : camera_(camera),
+      photos_folder_(std::move(photos_folder)),
+      now_(std::move(now)) {
+  if (!backend) {
+    return;
+  }
+  session_ =
+      std::make_unique<keyringcam::camera::CameraSession>(std::move(backend),
+                                                          keyringcam::camera::DEFAULT_CONFIG);
+  if (auto error = session_->start([this](const Frame& frame) { frames_.put(frame); })) {
+    logger::warn("camera unavailable: {}", *error);
+    session_.reset();
+    return;
+  }
+  camera_.set_viewfinder(&frames_);
+  camera_.set_photo_handler([this](const keyringcam::looks::CubeLut* look) {
+    return std::async(std::launch::async, [this, look] { return take_photo_(look); });
+  });
 }
 
 CameraLink::~CameraLink() {
-    view_model_.wait_for_photo();
-    view_model_.set_photo_handler({});
-    view_model_.set_viewfinder(nullptr);
-    session_.reset(); // stops the camera: no frame arrives after this
+  camera_.wait_for_photo();
+  camera_.set_photo_handler({});
+  camera_.set_viewfinder(nullptr);
+  session_.reset();  // stops the camera: no frame arrives after this
 }
 
-} // namespace app
+bool CameraLink::running() const { return session_ != nullptr; }
+
+// Runs on its own thread. Messages are short: they are shown under the look's name.
+std::optional<std::string> CameraLink::take_photo_(const keyringcam::looks::CubeLut* look) {
+  const keyringcam::camera::StillResult still = session_->capture_still(STILL_TIMEOUT);
+  if (const auto* error = std::get_if<std::string>(&still)) {
+    logger::warn("photo failed: {}", *error);
+    return std::string("Camera error");
+  }
+  const auto saved =
+      keyringcam::photo::save_photo(std::get<Frame>(still), look, photos_folder_, now_());
+  if (const auto* error = std::get_if<std::string>(&saved)) {
+    logger::warn("photo not saved: {}", *error);
+    return std::string("Not saved");
+  }
+  logger::info("photo saved: {}", std::get<std::filesystem::path>(saved).string());
+  return std::nullopt;
+}
+
+}  // namespace app

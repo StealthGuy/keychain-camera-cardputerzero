@@ -176,6 +176,18 @@ TEST_CASE("photo names come from the time and never overwrite") {
         dir.path() / "KC_20261128_090507_3.jpg");
 }
 
+TEST_CASE("any file can get a name from the time that never overwrites") {
+  const TempDir dir;
+  const fs::path first =
+      keyringcam::photo::next_free_path(dir.path(), "shot_", fixed_time(), ".png");
+  CHECK(first == dir.path() / "shot_20261128_090507.png");
+  touch(first);
+  CHECK(keyringcam::photo::next_free_path(dir.path(), "shot_", fixed_time(), ".png") ==
+        dir.path() / "shot_20261128_090507_2.png");
+  CHECK(keyringcam::photo::next_free_path(dir.path(), "other_", fixed_time(), ".png") ==
+        dir.path() / "other_20261128_090507.png");
+}
+
 TEST_CASE("saving a photo creates the folder and a readable JPEG with the look") {
   const TempDir dir;
   const fs::path folder = dir.path() / "Pictures" / "KeyringCam";

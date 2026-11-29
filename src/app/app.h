@@ -1,16 +1,10 @@
-/*
- * SPDX-FileCopyrightText: 2026 M5Stack Technology CO LTD
- *
- * SPDX-License-Identifier: MIT
- */
+// SPDX-License-Identifier: MIT
 
 #pragma once
 
 namespace app {
 
-class Application {
-public:
-    int run();
-};
+// Runs Keyring Cam until it is told to exit; returns the process exit code.
+int run();
 
-} // namespace app
+}  // namespace app
