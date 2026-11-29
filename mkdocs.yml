@@ -1,5 +1,9 @@
 site_name: Keychain Camera
 site_description: A tiny rainbow camera for the M5Stack CardputerZero
+site_url: https://stealthguy.github.io/keychain-camera-cardputerzero/
+repo_url: https://github.com/StealthGuy/keychain-camera-cardputerzero
+repo_name: StealthGuy/keychain-camera-cardputerzero
+edit_uri: edit/main/docs/
 copyright: Keychain Camera is MIT licensed. Not affiliated with M5Stack or any camera or film brand.
 
 theme:

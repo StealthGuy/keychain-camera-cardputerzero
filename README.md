@@ -81,7 +81,8 @@ The next time Keychain Camera starts, the look is there. [Looks](docs/looks.md) 
 
 ## Documentation
 
-Built with [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/):
+Online at <https://stealthguy.github.io/keychain-camera-cardputerzero/>. Built with
+[Material for MkDocs](https://squidfunk.github.io/mkdocs-material/):
 `.venv/bin/mkdocs serve` (after the setup in [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 | Page | What you will find |
