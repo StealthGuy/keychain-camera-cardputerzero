@@ -63,16 +63,18 @@ cmake -DPACKAGE_FILE=dist/KeyringCam_0.1.0_rev1_arm64.deb \
       100 runs in a row, and 10/10 camera contract tests. A rare earlier failure was a bug in the
       `LatestFrame` thread test (frame numbers wrapped at 256 when the reader fell behind), now
       fixed
-- [ ] After the rewrite of 2026-11-29 (layers, every key rule in the view models, 266 tests on the
-      PC, 275 tests): run the ARM unit tests and the device tests (camera and
-      keyboard) on the CardputerZero, install the new package, and listen to the shutter
+- [x] After the rewrite (2026-11-29): on the CardputerZero 269/269 ARM unit tests in 20 runs in a
+      row (the six desktop-only tests do not apply), 11/11 device tests (camera and keyboard:
+      `event0` and `event3` found). The new package is installed: the app shows the live
+      viewfinder, saves a photo ("Saved"), shows it full screen in the gallery, and its shutter
+      sound plays through PipeWire to the speaker (`keyringcam` linked to the ES8389 output)
 - [x] Package installed on the device; the app shows the live viewfinder with the look,
       takes photos and saves them upright, with the look, in `~/Pictures/KeyringCam`; the
       gallery shows them and asks before deleting (screenshots of the real photos)
 - [x] Store screenshots taken on the device. They show the room they were taken in: retake
       them (`KEYRINGCAM_SCREENSHOT_AND_QUIT=1`, see CONTRIBUTING.md) if you prefer another view
-- [ ] Open Keyring Cam once from the launcher and try the keys by hand (the device checks
-      ran the app from SSH)
+- [ ] Open Keyring Cam once from the launcher, try the keys by hand and listen to the shutter
+      (the device checks ran the app from SSH and cannot hear)
 - [ ] Repository pushed to GitHub and CI green (CI has not run yet: no remote so far)
 - [ ] Short video of the app running on a real CardputerZero (the store asks for it on a
       first release, in the pull-request comments)

@@ -34,7 +34,7 @@ using viewmodel::KeyAction;
 namespace {
 
 platform::Assets& assets() {
-  static platform::Assets shared({fs::path(KEYRINGCAM_SOURCE_DIR "/assets")});
+  static platform::Assets shared({assets_dir()});
   return shared;
 }
 

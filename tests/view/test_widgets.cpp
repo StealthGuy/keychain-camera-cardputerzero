@@ -29,7 +29,7 @@ using viewmodel::Page;
 namespace {
 
 platform::Assets& assets() {
-  static platform::Assets shared({std::filesystem::path(KEYRINGCAM_SOURCE_DIR "/assets")});
+  static platform::Assets shared({assets_dir()});
   return shared;
 }
 

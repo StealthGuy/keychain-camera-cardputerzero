@@ -40,7 +40,7 @@ TEST_CASE("a file is found in the first folder that has it") {
 TEST_CASE("the default folders start with the repository's assets") {
   const auto roots = Assets::default_roots();
   REQUIRE(roots.size() == 2);
-  CHECK(roots[0] == fs::path(KEYRINGCAM_SOURCE_DIR "/assets"));
+  CHECK(roots[0] == fs::path(KEYRINGCAM_SOURCE_DIR "/assets"));  // where this build came from
   CHECK(roots[1] == fs::path("/usr/share/keyringcam"));
 }
 
@@ -55,12 +55,14 @@ TEST_CASE("fonts are never null, even without any font file") {
     CHECK(assets.icon_font(size) != nullptr);
   }
   CHECK(assets.icon_font(22) == &lv_font_montserrat_18);  // the largest built-in stand-in
-  CHECK(assets.text_font(10) == &lv_font_montserrat_10);
+#if USE_DESKTOP
+  CHECK(assets.text_font(10) == &lv_font_montserrat_10);  // the device has its system font
+#endif
 }
 
 TEST_CASE("the icon font is loaded once per size from the assets") {
   ensure_lvgl();
-  Assets assets({fs::path(KEYRINGCAM_SOURCE_DIR "/assets")});
+  Assets assets({assets_dir()});
   const lv_font_t* icons = assets.icon_font(22);
   CHECK(icons != &lv_font_montserrat_18);  // the real Phosphor font
   CHECK(assets.icon_font(22) == icons);

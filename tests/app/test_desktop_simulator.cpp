@@ -52,7 +52,7 @@ TEST_CASE("the PC keys 4 to 8, Esc, F1 and F12 stand for the CardputerZero's key
 TEST_CASE("the simulator passes PC key presses and releases on, without repeats") {
   ensure_lvgl();
   const ScopedEnv driver("SDL_VIDEODRIVER", "dummy");
-  const platform::Assets assets({std::filesystem::path(KEYRINGCAM_SOURCE_DIR "/assets")});
+  const platform::Assets assets({assets_dir()});
   std::vector<std::pair<std::uint32_t, bool>> keys;
   {
     DesktopSimulator simulator(assets, [&keys](std::uint32_t code, bool pressed) {
