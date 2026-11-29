@@ -2,6 +2,7 @@
 
 #include <doctest/doctest.h>
 #include <png.h>
+#include <unistd.h>
 
 #include <ctime>
 #include <fstream>
@@ -90,5 +91,22 @@ TEST_CASE("a PNG that cannot be written gives an error") {
         "cannot write " + (dir / "full.png").string());
   CHECK(fs::is_symlink(dir / "full.png"));  // not removed, as /dev/full itself must not be
   lv_draw_buf_destroy(snapshot);
+  lv_obj_delete(screen);
+}
+
+TEST_CASE("a screenshot into a folder that cannot be written to gives an error") {
+  if (geteuid() == 0) {
+    MESSAGE("skipped: root writes to read-only folders");
+    return;
+  }
+  ensure_lvgl();
+  const TempDir dir;
+  const fs::path folder = dir.subfolder("read-only");
+  fs::permissions(folder, fs::perms::owner_read | fs::perms::owner_exec);
+  lv_obj_t* screen  = red_screen();
+  const auto result = save_screenshot(screen, folder, fixed_time());
+  fs::permissions(folder, fs::perms::owner_all);
+  REQUIRE(std::holds_alternative<std::string>(result));
+  CHECK(std::get<std::string>(result).find("cannot create") == 0);
   lv_obj_delete(screen);
 }

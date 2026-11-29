@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 #include <doctest/doctest.h>
+#include <unistd.h>
 
 #include <cstdio>
 #include <ctime>
@@ -263,4 +264,20 @@ TEST_CASE("YUYV rows are read with their stride and the padding is dropped") {
 
   REQUIRE(out.bytes.size() == 8);
   CHECK(out.bytes == std::vector<std::uint8_t>(8, 0));
+}
+
+TEST_CASE("a folder that cannot be written to gives an error and no photo") {
+  if (geteuid() == 0) {
+    MESSAGE("skipped: root writes to read-only folders");
+    return;
+  }
+  const TempDir dir;
+  const fs::path folder = dir.subfolder("read-only");
+  fs::permissions(folder, fs::perms::owner_read | fs::perms::owner_exec);
+  const auto result =
+      keyringcam::photo::save_photo(flat_frame(4, 2, 128, 128, 128), nullptr, folder, fixed_time());
+  fs::permissions(folder, fs::perms::owner_all);
+  REQUIRE(std::holds_alternative<std::string>(result));
+  CHECK(std::get<std::string>(result).find("cannot create") == 0);
+  CHECK(fs::is_empty(folder));
 }

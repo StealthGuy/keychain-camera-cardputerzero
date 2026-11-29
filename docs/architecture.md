@@ -68,6 +68,21 @@ camera there is no handler, and the page says "No camera".
 
 The audio of the shutter sound is the only thing checked by ear, on the device.
 
+### What the tests do not reach, and why
+
+About 96% of the lines run in the PC tests (`cmake --workflow --preset linux-x86-64-test-coverage`;
+CI fails below 90%). The rest is one of these, on purpose:
+
+| Lines | Why they are not run on the PC |
+| --- | --- |
+| Closing braces, `default:` of a lambda, `= default` destructors | gcov counts them, but there is nothing to run |
+| The keyboard's ioctl and the reading of a real keyboard | need a real keyboard; `tests/device/` finds it on the CardputerZero |
+| The libcamera backend | needs the camera; its 10 contract tests run on the CardputerZero |
+| Writing to a folder that cannot be written to | the test skips itself when run as root (CI's container), which ignores permissions |
+| libpng and libjpeg failing to start, LVGL out of memory, SDL without a screen | cannot be caused from a test |
+| The shutter sound playing, or not finding an audio device | depends on the machine: one of the two runs on any given PC |
+| The CardputerZero's screen in `app.cpp` | the PC runs the simulator instead |
+
 ## Build options
 
 | Option | Default | Meaning |

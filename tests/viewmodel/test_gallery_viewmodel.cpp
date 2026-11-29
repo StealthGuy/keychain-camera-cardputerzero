@@ -205,3 +205,13 @@ TEST_CASE("a photo already gone from the card is simply dropped") {
   CHECK(gallery.position() == "1/1");
   CHECK(gallery.photo() == Gallery::name(1));
 }
+
+TEST_CASE("the app's own keys do nothing to the gallery page") {
+  Gallery gallery(2);
+  gallery.vm.press(Key::SEVEN);
+  for (const Key key : {Key::FOUR, Key::ESCAPE, Key::HELP, Key::SCREENSHOT}) {
+    gallery.vm.press(key);
+  }
+  CHECK(gallery.position() == "2/2");
+  CHECK_FALSE(gallery.fullscreen());
+}
