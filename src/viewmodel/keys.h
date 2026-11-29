@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The keys Keyring Cam listens to. FOUR to EIGHT are the keys 4 to 8 under the five icons
+// The keys Keychain Camera listens to. FOUR to EIGHT are the keys 4 to 8 under the five icons
 // at the bottom of the screen; what each one does depends on the page.
 
 #pragma once

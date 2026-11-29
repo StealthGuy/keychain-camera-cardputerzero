@@ -1,9 +1,9 @@
-# Quality gates for every Keyring Cam target, through keyringcam_strict(): warnings are
+# Quality gates for every Keychain Camera target, through keyringcam_strict(): warnings are
 # errors, Debug builds run AddressSanitizer and UBSan, and clang-tidy can run while compiling
 # with -DKEYRINGCAM_CLANG_TIDY=ON.
 
-option(KEYRINGCAM_SANITIZE "Build Keyring Cam code with ASan and UBSan in Debug" ${USE_DESKTOP})
-option(KEYRINGCAM_CLANG_TIDY "Run clang-tidy while compiling Keyring Cam code" OFF)
+option(KEYRINGCAM_SANITIZE "Build Keychain Camera code with ASan and UBSan in Debug" ${USE_DESKTOP})
+option(KEYRINGCAM_CLANG_TIDY "Run clang-tidy while compiling Keychain Camera code" OFF)
 
 if(KEYRINGCAM_CLANG_TIDY)
     find_program(KEYRINGCAM_CLANG_TIDY_EXE

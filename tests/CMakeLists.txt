@@ -1,4 +1,4 @@
-# Unit tests for Keyring Cam. Run with: cmake --workflow --preset linux-x86-64-test
+# Unit tests for Keychain Camera. Run with: cmake --workflow --preset linux-x86-64-test
 
 FetchContent_Declare(
     doctest

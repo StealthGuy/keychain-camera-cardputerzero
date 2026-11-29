@@ -1,11 +1,11 @@
 {
-  "app_name": "Keyring Cam",
+  "app_name": "Keychain Camera",
   "package_name": "keyringcam",
   "version": "0.1.0",
-  "description": "Retro keyring-style camera for CardputerZero with surprise film looks",
+  "description": "Retro keychain-style camera for CardputerZero with surprise film looks",
   "store": {
     "summary": "Tiny rainbow camera: 2 MP photos, film looks and a surprise button",
-    "description": "Keyring Cam turns the CardputerZero into a tiny keychain-style camera. Pick a look with 5 and 7, press 8 for a surprise look, 6 to take a photo and 4 to look back at your photos (6 full screen, 8 deletes one). Photos are saved as 2 MP JPEGs with the look applied in ~/Pictures/KeyringCam. Five looks are built in (Warm Afternoon, Cool Morning, Mono, Faded Print, Pop); drop your own 3D .cube files into ~/.config/keyringcam/looks to add more. No network, no account: everything stays on the device.",
+    "description": "Keychain Camera turns the CardputerZero into a tiny keychain-style camera. Pick a look with 5 and 7, press 8 for a surprise look, 6 to take a photo and 4 to look back at your photos (6 full screen, 8 deletes one). Photos are saved as 2 MP JPEGs with the look applied in ~/Pictures/KeyringCam. Five looks are built in (Warm Afternoon, Cool Morning, Mono, Faded Print, Pop); drop your own 3D .cube files into ~/.config/keyringcam/looks to add more. No network, no account: everything stays on the device.",
     "categories": [
       "Media",
       "Creative & Office"
@@ -18,12 +18,12 @@
     ],
     "icon": "assets/images/keyringcam_256.png",
     "license": "MIT",
-    "source_repo": "TODO: your public source repository URL",
+    "source_repo": "https://github.com/StealthGuy/keychain-camera-cardputerzero",
     "author": {
-      "github": "TODO-your-github-login",
-      "display_name": "TODO: Your Name"
+      "github": "StealthGuy",
+      "display_name": "StealthGuy"
     },
-    "share_code": "KRCM",
+    "share_code": "KCAM",
     "permissions": {
       "camera": true,
       "microphone": false,

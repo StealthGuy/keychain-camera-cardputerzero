@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// Owns a camera backend and enforces Keyring Cam's camera rules:
+// Owns a camera backend and enforces Keychain Camera's camera rules:
 // configure once, report every failure, never wait without a deadline, release once.
 
 #pragma once

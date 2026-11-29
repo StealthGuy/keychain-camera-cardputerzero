@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The photos Keyring Cam has taken: where they are, which ones, and small previews.
+// The photos Keychain Camera has taken: where they are, which ones, and small previews.
 
 #pragma once
 

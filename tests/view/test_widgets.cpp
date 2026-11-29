@@ -96,7 +96,7 @@ TEST_CASE("the title bar shows the name, the time and only what the device has")
   int reads = 0;
   const view::TitleBar bar(
       w.parent.get(),
-      "Keyring Cam",
+      "Keychain Camera",
       w.app.dark_mode_subject(),
       assets(),
       [&] {
@@ -110,7 +110,7 @@ TEST_CASE("the title bar shows the name, the time and only what the device has")
         return when;
       });
   CHECK(reads == 1);
-  CHECK(nth_label(bar.obj(), 0) == "Keyring Cam");
+  CHECK(nth_label(bar.obj(), 0) == "Keychain Camera");
 
   lv_obj_t* row     = lv_obj_get_child(bar.obj(), -1);  // wifi, ethernet, battery, %, time
   lv_obj_t* wifi    = lv_obj_get_child(row, 0);

@@ -4,7 +4,7 @@
 
 namespace app {
 
-// Runs Keyring Cam until it is told to exit; returns the process exit code.
+// Runs Keychain Camera until it is told to exit; returns the process exit code.
 int run();
 
 }  // namespace app

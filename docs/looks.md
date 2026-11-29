@@ -1,11 +1,11 @@
 # Looks
 
-A **look** is a colour style applied to your photos. Keyring Cam stores every look as a 3D lookup
+A **look** is a colour style applied to your photos. Keychain Camera stores every look as a 3D lookup
 table in the `.cube` text format. DaVinci Resolve, many photo editors and most free "film LUT" packs
 use this format.
 
 !!! tip "Add your own"
-    Copy any 3D `.cube` file to `~/.config/keyringcam/looks/` and restart Keyring Cam.
+    Copy any 3D `.cube` file to `~/.config/keyringcam/looks/` and restart Keychain Camera.
 
 ## What a `.cube` file looks like
 
@@ -29,7 +29,7 @@ Red changes fastest, then green, then blue.
 
 ## Rules
 
-Keyring Cam accepts a strict, well-defined subset of the format.
+Keychain Camera accepts a strict, well-defined subset of the format.
 
 | Line | Rule |
 | --- | --- |
@@ -50,7 +50,7 @@ look better.
 
 ## When a file is rejected
 
-Keyring Cam never guesses. If a file breaks a rule, it reports the line and the reason, for example:
+Keychain Camera never guesses. If a file breaks a rule, it reports the line and the reason, for example:
 
 | Problem | Message |
 | --- | --- |
@@ -61,7 +61,7 @@ Keyring Cam never guesses. If a file breaks a rule, it reports the line and the 
 
 ## Built-in looks
 
-Keyring Cam ships five looks of its own, released under the MIT licence like the rest of the app:
+Keychain Camera ships five looks of its own, released under the MIT licence like the rest of the app:
 
 | Look | What it does |
 | --- | --- |
@@ -77,7 +77,7 @@ name says (for example, that Mono really is grey). CI checks that the files matc
 
 ## How looks are found
 
-Keyring Cam reads its built-in looks (`/usr/share/keyringcam/looks` on the device), then your own
+Keychain Camera reads its built-in looks (`/usr/share/keyringcam/looks` on the device), then your own
 folder, `~/.config/keyringcam/looks` (or `$XDG_CONFIG_HOME/keyringcam/looks`). The rules:
 
 - every file ending in `.cube` (in any case: `.CUBE` works too) directly inside a folder is a look;
@@ -103,7 +103,7 @@ The surprise key works like opening a blind box: it picks one of your looks at r
 
 ## How a look is applied
 
-Each pixel's colour is looked up in the table with **trilinear interpolation**. Keyring Cam finds
+Each pixel's colour is looked up in the table with **trilinear interpolation**. Keychain Camera finds
 the small cube of eight grid points around the colour and blends them by distance. This means:
 
 - a colour that falls exactly on a grid point gets exactly the value written in the file;
@@ -119,4 +119,4 @@ added later, if real looks show a visible difference.
 ## Only use looks you may share
 
 Many LUTs found online have a licence that forbids redistribution. You can use them privately on
-your own device. Keyring Cam itself will only ship looks under a licence that allows it.
+your own device. Keychain Camera itself will only ship looks under a licence that allows it.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The looks shipped with Keyring Cam (assets/looks) must all load cleanly and behave as
+// The looks shipped with Keychain Camera (assets/looks) must all load cleanly and behave as
 // their names promise.
 
 #include <doctest/doctest.h>

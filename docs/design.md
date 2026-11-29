@@ -12,7 +12,7 @@
 ## Colours
 
 The identity mixes Japanese paper and ink with the rainbow stripes of 1970s and 1980s instant and
-pocket cameras. These are generic retro colours. Keyring Cam uses no logos, names or trade dress
+pocket cameras. These are generic retro colours. Keychain Camera uses no logos, names or trade dress
 of real camera or film brands.
 
 | Swatch | Name | Hex | Use |
@@ -38,7 +38,7 @@ The CardputerZero has 512 MB of RAM, and only 64 MB is reserved for camera and g
 
 Some camera apps switch the sensor into a different mode for every photo and ask for large new
 buffers each time. When that request fails, they can hang until the system kills them.
-Keyring Cam avoids this by design:
+Keychain Camera avoids this by design:
 
 - It sets up the viewfinder and the photo stream **once**, at start-up.
 - If the memory is not available, it shows a clear error. It does not retry blindly.
@@ -75,7 +75,7 @@ responding while a photo is taken and saved. Closing the app waits for a photo i
 the camera is released.
 
 The camera is asked for a 144 × 108 viewfinder in YUYV, the format the CardputerZero's image
-processor delivers (it has no RGB565 output), and Keyring Cam converts it to RGB565 for the
+processor delivers (it has no RGB565 output), and Keychain Camera converts it to RGB565 for the
 screen. The sensor is mounted upside down, so the camera is configured with a 180° rotation,
 done by the sensor itself at no cost. If the camera cannot meet any of this, it says so instead
 of showing a wrong image.
@@ -87,7 +87,7 @@ on the simulated scene.
 ### The viewfinder uses a precomputed table
 
 The screen shows 16-bit RGB565 colours, so there are only 65,536 colours it can display. When a look
-is chosen, Keyring Cam computes the result for every one of them once (a 128 KB table). After that,
+is chosen, Keychain Camera computes the result for every one of them once (a 128 KB table). After that,
 each viewfinder pixel costs a single table read. The tests check all 65,536 entries against the
 full-quality path, so the preview shows the same colours the photo will have, at 16-bit precision.
 

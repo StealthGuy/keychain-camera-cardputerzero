@@ -1,6 +1,6 @@
 # Architecture
 
-Keyring Cam is a few small libraries in layers. Each one only uses the layers above it in this
+Keychain Camera is a few small libraries in layers. Each one only uses the layers above it in this
 table, so every part can be built and tested on its own.
 
 | Layer | Folder | What it does | Knows about |

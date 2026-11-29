@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Generate Keyring Cam's shutter sound: a 2000s pocket digital camera.
+"""Generate Keychain Camera's shutter sound: a 2000s pocket digital camera.
 
 Two short focus beeps, then the fake shutter every compact camera played: a sharp click and
 a softer clack. Everything is synthesised here (fixed seed), so running the script again

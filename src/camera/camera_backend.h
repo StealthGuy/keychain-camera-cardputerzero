@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The boundary between Keyring Cam and a camera implementation: libcamera on the
+// The boundary between Keychain Camera and a camera implementation: libcamera on the
 // CardputerZero, a fake in tests.
 
 #pragma once
@@ -24,7 +24,7 @@ struct CameraConfig {
   Size still;
 };
 
-// The only configuration Keyring Cam uses: a viewfinder the size of the on-screen one and
+// The only configuration Keychain Camera uses: a viewfinder the size of the on-screen one and
 // full-field 2 MP stills (the IMX219 2x2 binned mode), set up once so the camera never
 // needs new buffers later.
 constexpr CameraConfig DEFAULT_CONFIG{{144, 108}, {1640, 1232}};

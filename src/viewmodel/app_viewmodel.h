@@ -37,7 +37,7 @@ class AppViewModel {
   using ScreenshotResult  = std::variant<std::filesystem::path, std::string>;
   using ScreenshotHandler = std::function<ScreenshotResult()>;
 
-  static constexpr const char* TITLE = "Keyring Cam";
+  static constexpr const char* TITLE = "Keychain Camera";
 
   explicit AppViewModel(std::uint32_t seed = std::random_device{}());
 

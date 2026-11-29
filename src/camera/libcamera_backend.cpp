@@ -216,7 +216,7 @@ class LibcameraBackend : public CameraBackend {
     stream.bufferCount = buffers;
   }
 
-  // validate() may change what was asked for; only exactly what Keyring Cam needs will do.
+  // validate() may change what was asked for; only exactly what Keychain Camera needs will do.
   std::optional<std::string> check_streams_(const CameraConfig& config) {
     if (configuration_->validate() == libcamera::CameraConfiguration::Invalid) {
       return std::string("the camera rejected the configuration");

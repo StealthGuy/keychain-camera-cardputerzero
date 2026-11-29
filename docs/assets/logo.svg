@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-  <title>Keyring Cam</title>
+  <title>Keychain Camera</title>
   <!-- washi paper tile -->
   <rect width="256" height="256" rx="48" fill="#F5EFE3"/>
-  <!-- keyring: ink disc with a paper hole, plus a link to the body -->
+  <!-- keychain ring: ink disc with a paper hole, plus a link to the body -->
   <circle cx="60" cy="52" r="22" fill="#1E1C1A"/>
   <circle cx="60" cy="52" r="13" fill="#F5EFE3"/>
   <rect x="55" y="68" width="10" height="24" rx="5" fill="#1E1C1A"/>

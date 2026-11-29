@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// Keyring Cam's files (fonts, looks, sounds) and the fonts made from them.
+// Keychain Camera's files (fonts, looks, sounds) and the fonts made from them.
 
 #pragma once
 

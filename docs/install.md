@@ -1,6 +1,6 @@
 # Install
 
-Once published, install Keyring Cam from the CardputerZero App Store (share code `KRCM`).
+Once published, install Keychain Camera from the CardputerZero App Store (share code `KCAM`).
 You can also build it from source.
 
 ## Desktop simulator
@@ -39,6 +39,6 @@ REMOTE_USER=pi REMOTE_HOST=<device-ip> ./deploy.sh   # copies the newest package
 sudo apt install ./KeyringCam_<version>_rev1_arm64.deb
 ```
 
-Keyring Cam then appears in the launcher. The package depends on `libcamera0.7` and
+Keychain Camera then appears in the launcher. The package depends on `libcamera0.7` and
 `libcamera-ipa`, which the CardputerZero image already has. To remove it, run
 `sudo apt remove keyringcam`; your photos and looks in your home folder stay.

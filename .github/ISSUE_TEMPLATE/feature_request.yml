@@ -1,5 +1,5 @@
 name: Feature request
-description: Propose an idea. Keyring Cam keeps very few features, so explain why this one matters.
+description: Propose an idea. Keychain Camera keeps very few features, so explain why this one matters.
 labels: [enhancement]
 body:
   - type: textarea

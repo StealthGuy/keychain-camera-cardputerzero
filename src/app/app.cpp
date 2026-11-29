@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// Puts Keyring Cam together: the view models, the screen, the keys, the camera and the
+// Puts Keychain Camera together: the view models, the screen, the keys, the camera and the
 // sound, then runs LVGL until the user exits.
 
 #include "app/app.h"
@@ -158,7 +158,7 @@ int run() {
   CameraLink camera(app.camera(), std::move(backend), photos_folder());
   ScreenshotAid aid(app);
 
-  logger::info("Keyring Cam started");
+  logger::info("Keychain Camera started");
   while (lv_subject_get_int(app.quit_subject()) == 0 && !aid.done(app)
 #if USE_DESKTOP
          && simulator.process_events()

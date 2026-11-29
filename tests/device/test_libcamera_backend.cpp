@@ -42,7 +42,7 @@ std::string error_of(const StillResult& result) {
 
 }  // namespace
 
-TEST_CASE("the camera accepts Keyring Cam's configuration") {
+TEST_CASE("the camera accepts Keychain Camera's configuration") {
   const auto backend = make_libcamera_backend();
   const auto error   = backend->configure(DEFAULT_CONFIG);
   CHECK_MESSAGE(!error.has_value(), error.value_or(""));

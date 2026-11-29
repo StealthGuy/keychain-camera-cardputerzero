@@ -1,6 +1,6 @@
-# Using Keyring Cam
+# Using Keychain Camera
 
-![Keyring Cam with the Warm Afternoon look](assets/screenshots/keyringcam-warm-light.png)
+![Keychain Camera with the Warm Afternoon look](assets/screenshots/keyringcam-warm-light.png)
 
 The screen has three parts: the viewfinder on the left, the current look on the right, and five
 keys at the bottom. Everything works from the keyboard.
@@ -16,7 +16,7 @@ keys at the bottom. Everything works from the keyboard.
 | `Fn` + `H` | Keyboard help | Keyboard help |
 | `Fn` + `J` | Screenshot | Screenshot |
 
-The first look is always **Natural**, the photo without any look. Keyring Cam remembers the
+The first look is always **Natural**, the photo without any look. Keychain Camera remembers the
 look you used last and starts on it next time. The number under the name shows
 where you are, for example `2/6`.
 

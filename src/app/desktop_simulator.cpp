@@ -57,7 +57,7 @@ DesktopSimulator::DesktopSimulator(const platform::Assets& assets, platform::Key
     logger::error("SDL_Init failed: {}", SDL_GetError());
     return;
   }
-  window_ = SDL_CreateWindow("Keyring Cam",
+  window_ = SDL_CreateWindow("Keychain Camera",
                              SDL_WINDOWPOS_CENTERED,
                              SDL_WINDOWPOS_CENTERED,
                              CASE_WIDTH,

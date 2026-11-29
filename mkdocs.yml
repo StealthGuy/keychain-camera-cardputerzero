@@ -1,6 +1,6 @@
-site_name: Keyring Cam
+site_name: Keychain Camera
 site_description: A tiny rainbow camera for the M5Stack CardputerZero
-copyright: Keyring Cam is MIT licensed. Not affiliated with M5Stack or any camera or film brand.
+copyright: Keychain Camera is MIT licensed. Not affiliated with M5Stack or any camera or film brand.
 
 theme:
   name: material
@@ -42,7 +42,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Install: install.md
-  - Using Keyring Cam: usage.md
+  - Using Keychain Camera: usage.md
   - Looks: looks.md
   - Design: design.md
   - Architecture: architecture.md

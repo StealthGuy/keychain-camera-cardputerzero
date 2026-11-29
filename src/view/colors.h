@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// Keyring Cam's colours (docs/design.md): washi paper, sumi ink and a rainbow ribbon.
+// Keychain Camera's colours (docs/design.md): washi paper, sumi ink and a rainbow ribbon.
 // Text contrast is checked by tests/view/test_palette.cpp.
 
 #pragma once

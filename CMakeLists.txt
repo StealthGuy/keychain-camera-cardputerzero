@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 #
-# Keyring Cam. Presets in CMakePresets.json; the libraries are listed in src/CMakeLists.txt.
+# Keychain Camera. Presets in CMakePresets.json; the libraries are listed in src/CMakeLists.txt.
 
 cmake_minimum_required(VERSION 3.31)
 project(keyringcam VERSION 0.1.0 LANGUAGES C CXX)

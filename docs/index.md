@@ -1,11 +1,11 @@
-# Keyring Cam
+# Keychain Camera
 
-![Keyring Cam logo](assets/logo.svg){ width="140" align=right }
+![Keychain Camera logo](assets/logo.svg){ width="140" align=right }
 
 **A tiny rainbow camera for the M5Stack CardputerZero.**
 Point, shoot, and let a surprise film look decide how the memory feels.
 
-Keyring Cam is inspired by the tiny keychain cameras sold in surprise boxes. It does very few
+Keychain Camera is inspired by the tiny keychain cameras sold in surprise boxes. It does very few
 things, and each of them is covered by tests:
 
 - **Shoot** 2-megapixel photos using the full field of view of the built-in camera.
@@ -13,13 +13,13 @@ things, and each of them is covered by tests:
 - **Surprise me**: one key draws a random look.
 - **Bring your own looks**: any 3D `.cube` file you add joins the draw.
 
-![Keyring Cam with the Warm Afternoon look](assets/screenshots/keyringcam-warm-light.png)
+![Keychain Camera with the Warm Afternoon look](assets/screenshots/keyringcam-warm-light.png)
 
 ## Where to go next
 
 | I want to… | Read |
 | --- | --- |
-| Learn the keys | [Using Keyring Cam](usage.md) |
+| Learn the keys | [Using Keychain Camera](usage.md) |
 | Install it or try the simulator | [Install](install.md) |
 | Make or convert my own looks | [Looks](looks.md) |
 | Understand the colours and the technical choices | [Design](design.md) |

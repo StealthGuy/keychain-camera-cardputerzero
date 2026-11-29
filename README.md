@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/assets/logo.svg" alt="Keyring Cam logo: a black pocket camera with a rainbow ribbon and a keyring" width="160">
+  <img src="docs/assets/logo.svg" alt="Keychain Camera logo: a black pocket camera with a rainbow ribbon and a keyring" width="160">
 </p>
 
-<h1 align="center">Keyring Cam</h1>
+<h1 align="center">Keychain Camera</h1>
 
 <p align="center">
-  <img src="docs/assets/screenshots/keyringcam-warm-light.png" alt="Keyring Cam screen with the Warm Afternoon look" width="320">
-  <img src="docs/assets/screenshots/keyringcam-pop-dark.png" alt="Keyring Cam screen with the Pop look in dark mode" width="320">
+  <img src="docs/assets/screenshots/keyringcam-warm-light.png" alt="Keychain Camera screen with the Warm Afternoon look" width="320">
+  <img src="docs/assets/screenshots/keyringcam-pop-dark.png" alt="Keychain Camera screen with the Pop look in dark mode" width="320">
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
 
 ## What does this project do?
 
-Keyring Cam turns the CardputerZero into a pocket camera in the spirit of the tiny keychain
+Keychain Camera turns the CardputerZero into a pocket camera in the spirit of the tiny keychain
 cameras sold in surprise boxes: simple, cheerful and a little unpredictable.
 
 - **Shoot** 2 MP photos (1640 × 1232, the full sensor field), saved as JPEG, with the
@@ -50,7 +50,7 @@ Photos go to `~/Pictures/KeyringCam`. Nothing leaves the device: no network, no 
 
 | You want to… | Do this |
 | --- | --- |
-| Use it on the CardputerZero | Install from the App Store (share code `KRCM`) once published, or build the package: see [Install](docs/install.md) |
+| Use it on the CardputerZero | Install from the App Store (share code `KCAM`) once published, or build the package: see [Install](docs/install.md) |
 | Try it on your PC | Build the desktop simulator, see [Quick start](#quick-start) |
 
 ## Quick start
@@ -61,7 +61,7 @@ On Debian 13 or Ubuntu with CMake 3.31 or newer:
 sudo apt install -y build-essential cmake ninja-build git \
   libpng-dev libjpeg-dev libfmt-dev libsdl2-dev libfreetype-dev zlib1g-dev
 
-git clone <this-repository> keyringcam && cd keyringcam
+git clone https://github.com/StealthGuy/keychain-camera-cardputerzero.git && cd keychain-camera-cardputerzero
 
 cmake --workflow --preset linux-x86-64-test   # build and run the tests
 ./build/linux-x86-64/Debug/keyringcam         # the 320×170 screen in a window
@@ -76,7 +76,7 @@ mkdir -p ~/.config/keyringcam/looks
 cp "My Film.cube" ~/.config/keyringcam/looks/
 ```
 
-The next time Keyring Cam starts, the look is there. [Looks](docs/looks.md) explains which
+The next time Keychain Camera starts, the look is there. [Looks](docs/looks.md) explains which
 `.cube` files are accepted.
 
 ## Documentation
@@ -86,7 +86,7 @@ Built with [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/):
 
 | Page | What you will find |
 | --- | --- |
-| [Using Keyring Cam](docs/usage.md) | The screen, the keys, where photos go |
+| [Using Keychain Camera](docs/usage.md) | The screen, the keys, where photos go |
 | [Install](docs/install.md) | On the device and in the simulator |
 | [Looks](docs/looks.md) | Built-in looks and your own `.cube` files |
 | [Design](docs/design.md) | Colours, principles and technical decisions |
@@ -102,7 +102,7 @@ style and how to open a pull request. Use the issue tracker for bugs and ideas.
 
 ## Credits and license
 
-Keyring Cam is released under the [MIT License](LICENSE).
+Keychain Camera is released under the [MIT License](LICENSE).
 
 - Started from the [CardputerZero application template](https://github.com/CardputerZero/template)
   by M5Stack (MIT).
@@ -111,5 +111,5 @@ Keyring Cam is released under the [MIT License](LICENSE).
 - Icons: [Phosphor](https://phosphoricons.com) (MIT).
 - Sound playback: [miniaudio](https://miniaud.io) (public domain or MIT-0). The shutter sound is
   synthesised by `tools/make_sounds.py`.
-- Keyring Cam is an independent project. It is not affiliated with M5Stack, or with any camera
+- Keychain Camera is an independent project. It is not affiliated with M5Stack, or with any camera
   or film brand.

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 #
-# Keyring Cam in layers, each a library that only uses the ones above it:
+# Keychain Camera in layers, each a library that only uses the ones above it:
 #
 #   looks, camera, logger     colour looks, camera sessions, logging: plain C++
 #   photo, ui                 photo files and pure screen logic

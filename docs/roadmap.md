@@ -1,6 +1,6 @@
 # Roadmap
 
-Keyring Cam 0.1.0 was built one step at a time, test-first. A step was done when its tests passed
+Keychain Camera 0.1.0 was built one step at a time, test-first. A step was done when its tests passed
 in Debug (with AddressSanitizer and UBSan), Release and ThreadSanitizer, and the documentation
 described it. Hardware steps were also checked by contract tests on a CardputerZero.
 

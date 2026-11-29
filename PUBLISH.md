@@ -4,21 +4,16 @@ Keep this file up to date when package metadata, listing copy, assets or submiss
 change. Portal: <https://dev.cardputer.cc/#/upload>, or `czdev publish` from
 [CardputerZero AppBuilder](https://github.com/CardputerZero/AppBuilder).
 
-## Before publishing: fill in your identity
-
-These fields are left as `TODO` on purpose: they depend on your GitHub account, which is not
-configured on this machine. The store rejects any `TODO`. The package maintainer is already set
-from your git identity (`StealthGuy <146075663+StealthGuy@users.noreply.github.com>` in
-`cmake/cm0-package.cmake`); change it there if you prefer another address in the public `.deb`.
+## Identity
 
 | Where | Field | Value |
 | --- | --- | --- |
-| `app-builder.json` | `store.author.github` | your GitHub login |
-| `app-builder.json` | `store.author.display_name` | the name shown in the store |
-| `app-builder.json` | `store.source_repo` | the public URL of this repository |
-| `README.md` | clone URL in Quick start | the same URL |
+| `app-builder.json` | `store.author.github` | `StealthGuy` |
+| `app-builder.json` | `store.author.display_name` | `StealthGuy` |
+| `app-builder.json` | `store.source_repo` | <https://github.com/StealthGuy/keychain-camera-cardputerzero> |
+| `cmake/cm0-package.cmake` | Maintainer | `StealthGuy <146075663+StealthGuy@users.noreply.github.com>` |
 
-Then rebuild and validate:
+Rebuild and validate after any change here:
 
 ```bash
 cmake --workflow --preset cp0-cross-package --fresh   # --fresh picks up changed settings
@@ -38,10 +33,11 @@ cmake -DPACKAGE_FILE=dist/KeyringCam_0.1.0_rev1_arm64.deb \
 
 ## Listing (from `app-builder.json`)
 
-- Name: Keyring Cam
+- Name: Keychain Camera (the only store title containing "camera" on 2026-11-29)
 - Summary: Tiny rainbow camera: 2 MP photos, film looks and a surprise button
 - Categories: Media, Creative & Office
-- Share code: `KRCM` (checked unused in the store registry on 2026-11-28)
+- Share code: `KCAM` (checked unused in the store registry on 2026-11-29; type `kcam` in the
+  store to open the app)
 - Licence: MIT
 - Permissions: camera only
 
@@ -58,7 +54,7 @@ cmake -DPACKAGE_FILE=dist/KeyringCam_0.1.0_rev1_arm64.deb \
 - [x] APPLaunch `.desktop`, executable and PNG icon are inside the package
 - [x] Four clean 320 × 170 screenshots
 - [x] No credentials, tokens or private server details in the repository
-- [ ] Identity fields above filled in and the package rebuilt
+- [x] Identity fields above filled in and the package rebuilt
 - [x] On a CardputerZero (2026-11-29, before the rewrite): 139/139 unit tests built for ARM in
       100 runs in a row, and 10/10 camera contract tests. A rare earlier failure was a bug in the
       `LatestFrame` thread test (frame numbers wrapped at 256 when the reader fell behind), now
@@ -73,7 +69,7 @@ cmake -DPACKAGE_FILE=dist/KeyringCam_0.1.0_rev1_arm64.deb \
       gallery shows them and asks before deleting (screenshots of the real photos)
 - [x] Store screenshots taken on the device. They show the room they were taken in: retake
       them (`KEYRINGCAM_SCREENSHOT_AND_QUIT=1`, see CONTRIBUTING.md) if you prefer another view
-- [ ] Open Keyring Cam once from the launcher, try the keys by hand and listen to the shutter
+- [ ] Open Keychain Camera once from the launcher, try the keys by hand and listen to the shutter
       (the device checks ran the app from SSH and cannot hear)
 - [ ] Repository pushed to GitHub and CI green (CI has not run yet: no remote so far)
 - [ ] Short video of the app running on a real CardputerZero (the store asks for it on a

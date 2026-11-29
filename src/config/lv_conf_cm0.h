@@ -67,7 +67,7 @@
 #define LV_USE_DRAW_OPENGLES               0
 
 /*====================
-   INPUT: Keyring Cam reads the keyboard itself (src/platform/key_input.cpp)
+   INPUT: Keychain Camera reads the keyboard itself (src/platform/key_input.cpp)
  *====================*/
 
 #define LV_USE_EVDEV                       0

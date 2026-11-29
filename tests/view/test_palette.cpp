@@ -71,7 +71,7 @@ TEST_CASE("dark mode picks the dark scheme") {
   CHECK(view::color::DARK.background == view::color::LIGHT.text);  // sumi both ways
 }
 
-TEST_CASE("the rainbow ribbon has five distinct colours in Keyring Cam order") {
+TEST_CASE("the rainbow ribbon has five distinct colours in Keychain Camera order") {
   const std::set<std::uint32_t> distinct(view::color::RIBBON.begin(), view::color::RIBBON.end());
   CHECK(distinct.size() == 5);
   CHECK(view::color::RIBBON[0] == 0xE63B2EU);  // aka, red first

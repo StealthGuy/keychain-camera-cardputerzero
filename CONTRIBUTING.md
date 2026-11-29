@@ -1,6 +1,6 @@
-# Contributing to Keyring Cam
+# Contributing to Keychain Camera
 
-Thank you for helping. Keyring Cam has one rule above all others:
+Thank you for helping. Keychain Camera has one rule above all others:
 
 > **What is not tested is broken.** Every change to behaviour starts with a failing test.
 
