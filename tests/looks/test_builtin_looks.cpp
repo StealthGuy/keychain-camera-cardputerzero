@@ -10,7 +10,7 @@
 
 #include "looks/apply_lut.h"
 #include "looks/look_library.h"
-#include "test_paths.h"
+#include "support/test_paths.h"
 
 using keyringcam::looks::apply_lut;
 using keyringcam::looks::load_looks;

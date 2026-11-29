@@ -4,3 +4,4 @@ clang-format==23.1.5
 clang-tidy==23.1.4
 mkdocs-material==9.8.2
 pre-commit==4.7.0
+gcovr==8.8

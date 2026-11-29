@@ -18,7 +18,7 @@
 #include "looks/last_look.h"
 #include "looks/look_library.h"
 #include "lvgl.h"
-#include "test_paths.h"
+#include "support/test_paths.h"
 
 using keyringcam::looks::load_looks;
 using keyringcam::looks::Look;

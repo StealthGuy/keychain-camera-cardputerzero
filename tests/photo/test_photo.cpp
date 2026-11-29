@@ -2,8 +2,6 @@
 
 #include <doctest/doctest.h>
 
-#include <atomic>
-#include <chrono>
 #include <cstdio>
 #include <ctime>
 #include <filesystem>
@@ -13,6 +11,7 @@
 
 #include "photo/jpeg.h"
 #include "photo/photo.h"
+#include "support/temp_dir.h"
 
 namespace fs = std::filesystem;
 using keyringcam::camera::Frame;
@@ -48,27 +47,6 @@ std::tm fixed_time() {
   when.tm_sec  = 7;
   return when;
 }
-
-class TempDir {
- public:
-  TempDir() {
-    static std::atomic<int> counter{0};
-    const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
-    path_ = fs::temp_directory_path() /
-            ("keyringcam-photo-" + std::to_string(stamp) + "-" + std::to_string(counter++));
-    fs::create_directories(path_);
-  }
-  ~TempDir() {
-    std::error_code ignored;
-    fs::remove_all(path_, ignored);
-  }
-  TempDir(const TempDir&)            = delete;
-  TempDir& operator=(const TempDir&) = delete;
-  const fs::path& path() const { return path_; }
-
- private:
-  fs::path path_;
-};
 
 void touch(const fs::path& path) {
   FILE* file = std::fopen(path.c_str(), "w");
