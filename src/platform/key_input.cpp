@@ -2,7 +2,6 @@
 
 #include "platform/key_input.h"
 
-#include <dirent.h>
 #include <fcntl.h>
 #include <linux/input.h>
 #include <sys/ioctl.h>
@@ -10,9 +9,7 @@
 
 #include <algorithm>
 #include <array>
-#include <cerrno>
-#include <cstring>
-#include <string>
+#include <system_error>
 
 #include "logger/logger.h"
 
@@ -60,27 +57,25 @@ std::optional<std::uint32_t> code_for_evdev(std::uint16_t evdev_code) {
   }
 }
 
-KeyInput::KeyInput(KeyListener listener)
+KeyInput::KeyInput(KeyListener listener, const std::filesystem::path& folder)
     : listener_(std::move(listener)) {
-  DIR* dir = opendir("/dev/input");
-  if (dir == nullptr) {
-    logger::warn("no /dev/input: {}", std::strerror(errno));
-    return;
-  }
-  while (const dirent* entry = readdir(dir)) {
-    if (std::strncmp(entry->d_name, "event", 5) != 0) {
+  std::error_code error;
+  for (std::filesystem::directory_iterator it(folder, error), end; !error && it != end;
+       it.increment(error)) {
+    if (it->path().filename().string().rfind("event", 0) != 0) {
       continue;
     }
-    const std::string path = std::string("/dev/input/") + entry->d_name;
-    const int fd           = open(path.c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+    const int fd = open(it->path().c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
     if (fd >= 0 && has_app_keys(fd)) {
-      logger::info("keyboard: {}", path);
+      logger::info("keyboard: {}", it->path().string());
       fds_.push_back(fd);
     } else if (fd >= 0) {
       close(fd);
     }
   }
-  closedir(dir);
+  if (fds_.empty()) {
+    logger::warn("no keyboard in {}", folder.string());
+  }
   timer_ = lv_timer_create(
       [](lv_timer_t* timer) { static_cast<KeyInput*>(lv_timer_get_user_data(timer))->read_(); },
       POLL_MS,
@@ -98,18 +93,21 @@ KeyInput::~KeyInput() {
 
 std::size_t KeyInput::keyboards() const { return fds_.size(); }
 
-// Auto-repeat (value 2) is left out: holding a key is detected by time, not by repeats.
-void KeyInput::read_() {
+void read_key_events(int fd, const KeyListener& listener) {
   input_event event{};
-  for (const int fd : fds_) {
-    while (read(fd, &event, sizeof(event)) == static_cast<ssize_t>(sizeof(event))) {
-      if (event.type != EV_KEY || event.value == 2) {
-        continue;
-      }
-      if (const auto code = code_for_evdev(event.code)) {
-        listener_(*code, event.value == 1);
-      }
+  while (read(fd, &event, sizeof(event)) == static_cast<ssize_t>(sizeof(event))) {
+    if (event.type != EV_KEY || event.value == 2) {  // 2: auto-repeat
+      continue;
     }
+    if (const auto code = code_for_evdev(event.code)) {
+      listener(*code, event.value == 1);
+    }
+  }
+}
+
+void KeyInput::read_() {
+  for (const int fd : fds_) {
+    read_key_events(fd, listener_);
   }
 }
 

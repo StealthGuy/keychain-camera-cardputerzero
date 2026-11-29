@@ -12,6 +12,7 @@
 #include <utility>
 #include <vector>
 
+#include "camera/i420_layout.h"
 #include "photo/photo.h"
 
 namespace keyringcam::camera {
@@ -175,29 +176,55 @@ class LibcameraBackend : public CameraBackend {
     return std::nullopt;
   }
 
+  // Asks for a YUYV viewfinder and YUV420 stills, upside down (the CardputerZero's IMX219 is
+  // mounted that way; the sensor flips at no cost), then applies what the camera accepted.
   std::optional<std::string> configure_streams_(const CameraConfig& config) {
     configuration_ = camera_->generateConfiguration(
         {libcamera::StreamRole::Viewfinder, libcamera::StreamRole::StillCapture});
     if (!configuration_ || configuration_->size() != 2) {
       return std::string("the camera cannot stream a viewfinder and stills together");
     }
-    libcamera::StreamConfiguration& preview = configuration_->at(0);
-    preview.pixelFormat                     = libcamera::formats::YUYV;  // the ISP has no RGB565
-    preview.size                            = {static_cast<unsigned>(config.preview.width),
-                                               static_cast<unsigned>(config.preview.height)};
-    preview.bufferCount                     = 2;
-    libcamera::StreamConfiguration& still   = configuration_->at(1);
-    still.pixelFormat                       = libcamera::formats::YUV420;
-    still.size                              = {static_cast<unsigned>(config.still.width),
-                                               static_cast<unsigned>(config.still.height)};
-    still.bufferCount                       = 1;
-    // The CardputerZero's IMX219 is mounted upside down; the sensor flips at no cost.
+    request_stream(configuration_->at(0),
+                   libcamera::formats::YUYV,
+                   config.preview,
+                   2);  // no RGB565 in the ISP
+    request_stream(configuration_->at(1), libcamera::formats::YUV420, config.still, 1);
     configuration_->orientation = libcamera::Orientation::Rotate180;
+    if (auto error = check_streams_(config)) {
+      return error;
+    }
+    if (const int ret = camera_->configure(configuration_.get()); ret < 0) {
+      return "cannot configure the camera: " + errno_text(ret);
+    }
+    const libcamera::StreamConfiguration& preview = configuration_->at(0);
+    const libcamera::StreamConfiguration& still   = configuration_->at(1);
+    preview_stream_                               = preview.stream();
+    preview_size_                                 = preview.size;
+    preview_stride_                               = preview.stride;
+    still_stream_                                 = still.stream();
+    still_size_                                   = still.size;
+    still_stride_                                 = still.stride;
+    return std::nullopt;
+  }
 
-    const auto wanted_still = still.size;
+  static void request_stream(libcamera::StreamConfiguration& stream,
+                             const libcamera::PixelFormat& format,
+                             Size size,
+                             unsigned buffers) {
+    stream.pixelFormat = format;
+    stream.size        = {static_cast<unsigned>(size.width), static_cast<unsigned>(size.height)};
+    stream.bufferCount = buffers;
+  }
+
+  // validate() may change what was asked for; only exactly what Keyring Cam needs will do.
+  std::optional<std::string> check_streams_(const CameraConfig& config) {
     if (configuration_->validate() == libcamera::CameraConfiguration::Invalid) {
       return std::string("the camera rejected the configuration");
     }
+    const libcamera::StreamConfiguration& preview = configuration_->at(0);
+    const libcamera::StreamConfiguration& still   = configuration_->at(1);
+    const libcamera::Size wanted_still{static_cast<unsigned>(config.still.width),
+                                       static_cast<unsigned>(config.still.height)};
     if (configuration_->orientation != libcamera::Orientation::Rotate180) {
       return std::string("the camera cannot rotate its image by 180 degrees");
     }
@@ -208,15 +235,6 @@ class LibcameraBackend : public CameraBackend {
       return "the camera cannot take " + wanted_still.toString() + " YUV420 stills (it offers " +
              still.toString() + ")";
     }
-    if (const int ret = camera_->configure(configuration_.get()); ret < 0) {
-      return "cannot configure the camera: " + errno_text(ret);
-    }
-    still_stream_   = still.stream();
-    still_size_     = still.size;
-    still_stride_   = still.stride;
-    preview_stream_ = preview.stream();
-    preview_size_   = preview.size;
-    preview_stride_ = preview.stride;
     return std::nullopt;
   }
 
@@ -338,44 +356,21 @@ class LibcameraBackend : public CameraBackend {
 
   // Copies the Y, U and V planes into one packed I420 frame, leaving out row padding.
   StillResult copy_still_(const libcamera::FrameBuffer& buffer) const {
-    const std::size_t width         = still_size_.width;
-    const std::size_t height        = still_size_.height;
-    const std::size_t stride        = still_stride_;
-    const std::size_t chroma_stride = stride / 2;
-    const auto& planes              = buffer.planes();
-
-    // Three planes (Y, U, V) or one plane holding all three in that order.
-    struct Component {
-      std::size_t offset;
-      std::size_t stride;
-      std::size_t width;
-      std::size_t height;
-      std::size_t plane;
-    };
-    const bool split                          = planes.size() == 3;
-    const std::size_t u_at                    = split ? 0 : stride * height;
-    const std::size_t v_at                    = split ? 0 : u_at + chroma_stride * (height / 2);
-    const std::array<Component, 3> components = {{
-        {0, stride, width, height, 0},
-        {u_at, chroma_stride, width / 2, height / 2, split ? 1U : 0U},
-        {v_at, chroma_stride, width / 2, height / 2, split ? 2U : 0U},
-    }};
-    if (planes.empty() || (!split && planes.size() != 1)) {
+    const auto& planes = buffer.planes();
+    const auto regions =
+        i420_regions(planes.size(), still_size_.width, still_size_.height, still_stride_);
+    if (!regions) {
       return std::string("unexpected photo buffer layout");
     }
-
-    Frame frame{{static_cast<int>(width), static_cast<int>(height)}, {}};
-    frame.bytes.reserve(width * height * 3 / 2);
-    for (const Component& component : components) {
-      const libcamera::FrameBuffer::Plane& plane = planes[component.plane];
+    Frame frame{{static_cast<int>(still_size_.width), static_cast<int>(still_size_.height)}, {}};
+    frame.bytes.reserve(std::size_t{still_size_.width} * still_size_.height * 3 / 2);
+    for (const PlaneRegion& region : *regions) {
+      const libcamera::FrameBuffer::Plane& plane = planes[region.plane];
       const MappedPlane mapped(plane.fd.get(), plane.offset, plane.length);
       if (!mapped.valid()) {
         return std::string("cannot read the photo buffer");
       }
-      for (std::size_t row = 0; row < component.height; ++row) {
-        const std::uint8_t* line = mapped.data() + component.offset + row * component.stride;
-        frame.bytes.insert(frame.bytes.end(), line, line + component.width);
-      }
+      append_rows(mapped.data(), region, frame.bytes);
     }
     return frame;
   }

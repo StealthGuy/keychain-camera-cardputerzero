@@ -114,6 +114,15 @@ cmake --build --preset linux-x86-64-dbg --target keyringcam_tests
 cmake --preset linux-x86-64 -DKEYRINGCAM_CLANG_TIDY=OFF   # back to fast builds
 ```
 
+The camera driver and the device tests only build for the CardputerZero. Check them with the
+cross build's compile database:
+
+```bash
+cmake --build --preset cp0-cross-rel
+.venv/bin/clang-tidy -p build/cp0-cross --extra-arg=--target=aarch64-linux-gnu \
+  src/camera/libcamera_backend.cpp tests/device/*.cpp
+```
+
 Conventions:
 
 - C++17, names in `lower_case`, types in `CamelCase`, constants in `UPPER_CASE`.

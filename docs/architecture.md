@@ -60,7 +60,8 @@ camera there is no handler, and the page says "No camera".
 | Logic | Plain unit tests, no screen |
 | View models | Real LVGL subjects, no display |
 | Widgets and screens | A headless LVGL display and a test clock (`tests/support/lvgl_test.h`) that only moves when a test calls `advance()` |
-| Camera | A scripted fake camera (`tests/camera/fake_camera_backend.h`); the real one in `tests/device/` |
+| Camera | A scripted fake camera (`tests/camera/fake_camera_backend.h`); the photo buffer layout as plain code; the real camera in `tests/device/` |
+| Keyboard | Real evdev events written into a pipe; finding the keyboard itself in `tests/device/` |
 | Battery and network | A made-up `/sys` and `/proc` in a temporary folder |
 | Simulator | SDL's `dummy` video driver and real SDL events |
 | The whole app | The real program, run once by CTest with a photo and keys, which must exit cleanly |

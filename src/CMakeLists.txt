@@ -31,6 +31,7 @@ keyringcam_library(looks
 )
 keyringcam_library(camera
     camera/camera_session.cpp
+    camera/i420_layout.cpp
     camera/latest_frame.cpp
     LINKS Threads::Threads
 )

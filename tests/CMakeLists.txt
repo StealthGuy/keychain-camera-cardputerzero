@@ -19,6 +19,7 @@ add_executable(keyringcam_tests
     app/test_shutter_sound.cpp
     app/test_startup.cpp
     camera/test_camera_session.cpp
+    camera/test_i420_layout.cpp
     camera/test_latest_frame.cpp
     looks/test_apply_lut.cpp
     looks/test_builtin_looks.cpp

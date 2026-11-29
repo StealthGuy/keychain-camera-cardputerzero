@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <optional>
 #include <vector>
@@ -23,11 +24,15 @@ using KeyListener = std::function<void(std::uint32_t code, bool pressed)>;
 // HELP_KEY or SCREENSHOT_KEY.
 std::optional<std::uint32_t> code_for_evdev(std::uint16_t evdev_code);
 
-// Opens every keyboard under /dev/input that has the app's keys and reads it from an LVGL
-// timer. Stops when the returned object is destroyed.
+// Reads every evdev event waiting on `fd` (opened non-blocking) and tells `listener` about the
+// app's keys going down or up. Auto-repeats are left out: a hold is detected by time.
+void read_key_events(int fd, const KeyListener& listener);
+
+// Opens every keyboard in `folder` (event* devices that have the app's keys) and reads them
+// from an LVGL timer. Stops when the object is destroyed.
 class KeyInput {
  public:
-  explicit KeyInput(KeyListener listener);
+  explicit KeyInput(KeyListener listener, const std::filesystem::path& folder = "/dev/input");
   ~KeyInput();
   KeyInput(const KeyInput&)            = delete;
   KeyInput& operator=(const KeyInput&) = delete;
