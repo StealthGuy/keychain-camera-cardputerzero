@@ -74,6 +74,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Install pinned developer tools
         run: python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+      - name: Let git work in the checkout (owned by the runner, used by root in the container)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: pre-commit (formatting and file hygiene)
         run: .venv/bin/pre-commit run --all-files --show-diff-on-failure
       - name: Built-in looks and the shutter sound match their generators
