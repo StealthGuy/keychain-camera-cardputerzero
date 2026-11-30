@@ -74,9 +74,10 @@ cmake -DPACKAGE_FILE=dist/KeychainCamera_0.1.0_rev1_arm64.deb \
       (the device checks ran the app from SSH and cannot hear)
 - [x] Repository pushed to <https://github.com/StealthGuy/keychain-camera-cardputerzero> and CI
       green on all six jobs (2026-11-29); history checked free of personal data
-- [ ] On the CardputerZero, after the rename to `keychain-camera`: remove the old `keyringcam`
-      package, run the ARM and device tests, install `KeychainCamera_0.1.0_rev1_arm64.deb`, move
-      `~/Pictures/KeyringCam` to `~/Pictures/KeychainCamera`, and check the app again
+- [x] On the CardputerZero after the rename (2026-11-30): 272/272 ARM unit tests in 20 runs in a
+      row and 11/11 device tests; old `keyringcam` purged, `keychain-camera` installed, the 8 photos
+      and the remembered look moved to `~/Pictures/KeychainCamera` and `~/.config/keychain-camera`;
+      the app opens on the remembered look and the gallery shows the 8 photos
 - [x] Short video of the app on a real CardputerZero, sound removed, posted in the pull request
       on 2026-11-30 (recorded with the build before the rename; the maintainer was told)
 - [x] You approved the submission (sent from the developer portal on 2026-11-30)
@@ -96,10 +97,7 @@ cmake -DPACKAGE_FILE=dist/KeychainCamera_0.1.0_rev1_arm64.deb \
 
 ### Still to do
 
-1. On the CardputerZero: remove the old `keyringcam`, install
-   `dist/KeychainCamera_0.1.0_rev1_arm64.deb`, run the ARM and device tests, move
-   `~/Pictures/KeyringCam` to `~/Pictures/KeychainCamera`.
-2. Open it from the launcher, try every key and listen to the shutter.
+1. Open it from the launcher, try every key and listen to the shutter.
 3. Record 20–30 s with a phone (launcher, looks, a photo with its sound, gallery, full
    screen) and post it as a comment in pull request 1143.
 4. After the merge: type `kcam` in the store on the device to check it opens, fix the summary,
