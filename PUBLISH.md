@@ -79,8 +79,28 @@ cmake -DPACKAGE_FILE=dist/KeychainCamera_0.1.0_rev1_arm64.deb \
       `~/Pictures/KeyringCam` to `~/Pictures/KeychainCamera`, and check the app again
 - [ ] Short video of the app running on a real CardputerZero (the store asks for it on a
       first release, in the pull-request comments)
-- [ ] You approved the submission
+- [x] You approved the submission (sent from the developer portal on 2026-11-30)
 
 ## Submission result
 
-- Status: `not submitted`
+- Status: **submitted, waiting for the demo video** (2026-11-30)
+- Pull request: <https://github.com/CardputerZero/packages/pull/1143>
+- Automated checks: all passed. As a first release it is merged by hand, after a maintainer
+  has watched a short video of the app on a real CardputerZero posted in the pull request.
+  Later versions merge automatically.
+- Package name `keychain-camera` now belongs to @StealthGuy.
+- Store listing as submitted: categories Media and Lifestyle; the summary has a typo
+  ("surpsurprise"). Fix it after the merge with a store-info update in the portal (no new
+  version needed), or ask the maintainer in the pull request:
+  `A tiny rainbow keychain camera: film looks, a surprise button and your LUTs`
+
+### Still to do
+
+1. On the CardputerZero: remove the old `keyringcam`, install
+   `dist/KeychainCamera_0.1.0_rev1_arm64.deb`, run the ARM and device tests, move
+   `~/Pictures/KeyringCam` to `~/Pictures/KeychainCamera`.
+2. Open it from the launcher, try every key and listen to the shutter.
+3. Record 20–30 s with a phone (launcher, looks, a photo with its sound, gallery, full
+   screen) and post it as a comment in pull request 1143.
+4. After the merge: type `kcam` in the store on the device to check it opens, fix the summary,
+   and mark this file as published.
