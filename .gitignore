@@ -152,3 +152,9 @@ TODO
 # Keychain Camera developer environment and generated docs
 .venv/
 /site/
+
+# Local scratch files (videos, recordings): never committed
+/tmp/
+
+# Local scratch files (videos, recordings): never committed
+/tmp/
