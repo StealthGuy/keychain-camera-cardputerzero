@@ -77,13 +77,13 @@ cmake -DPACKAGE_FILE=dist/KeychainCamera_0.1.0_rev1_arm64.deb \
 - [ ] On the CardputerZero, after the rename to `keychain-camera`: remove the old `keyringcam`
       package, run the ARM and device tests, install `KeychainCamera_0.1.0_rev1_arm64.deb`, move
       `~/Pictures/KeyringCam` to `~/Pictures/KeychainCamera`, and check the app again
-- [ ] Short video of the app running on a real CardputerZero (the store asks for it on a
-      first release, in the pull-request comments)
+- [x] Short video of the app on a real CardputerZero, sound removed, posted in the pull request
+      on 2026-11-30 (recorded with the build before the rename; the maintainer was told)
 - [x] You approved the submission (sent from the developer portal on 2026-11-30)
 
 ## Submission result
 
-- Status: **submitted, waiting for the demo video** (2026-11-30)
+- Status: **submitted, video posted, waiting for a maintainer to merge** (2026-11-30)
 - Pull request: <https://github.com/CardputerZero/packages/pull/1143>
 - Automated checks: all passed. As a first release it is merged by hand, after a maintainer
   has watched a short video of the app on a real CardputerZero posted in the pull request.
