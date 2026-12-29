@@ -62,7 +62,7 @@ KeyInput::KeyInput(KeyListener listener, const std::filesystem::path& folder)
   std::error_code error;
   for (std::filesystem::directory_iterator it(folder, error), end; !error && it != end;
        it.increment(error)) {
-    if (it->path().filename().string().rfind("event", 0) != 0) {
+    if (!it->path().filename().string().starts_with("event")) {
       continue;
     }
     const int fd = open(it->path().c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);

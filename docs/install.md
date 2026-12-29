@@ -27,6 +27,7 @@ The device build cross-compiles on your PC and produces a Debian package:
 
 ```bash
 sudo apt install crossbuild-essential-arm64   # once
+./tools/prepare_sysroot.sh                    # once: the device SDK with libcamera 0.8
 cmake --workflow --preset cp0-cross-package   # creates dist/KeychainCamera_0.1.0_rev1_arm64.deb
 ```
 
@@ -39,6 +40,11 @@ REMOTE_USER=pi REMOTE_HOST=<device-ip> ./deploy.sh   # copies the newest package
 sudo apt install ./KeychainCamera_<version>_rev1_arm64.deb
 ```
 
-Keychain Camera then appears in the launcher. The package depends on `libcamera0.7` and
-`libcamera-ipa`, which the CardputerZero image already has. To remove it, run
+Keychain Camera then appears in the launcher. To remove it, run
 `sudo apt remove keychain-camera`; your photos and looks in your home folder stay.
+
+The package depends on `libcamera-ipa` and on the libcamera it was built with. The device SDK
+ships libcamera 0.7, but an updated CardputerZero has 0.8 and cannot keep both, so
+`prepare_sysroot.sh` replaces the SDK's copy with the one from the Raspberry Pi archive. When
+the device moves to a newer libcamera, run
+`LIBCAMERA_VERSION=<version> ./tools/prepare_sysroot.sh` and build again with `--fresh`.

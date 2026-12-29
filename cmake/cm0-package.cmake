@@ -5,6 +5,7 @@
 # Packaging and install layout for CardputerZero Debian builds.
 
 include(GNUInstallDirs)
+include("${CMAKE_CURRENT_LIST_DIR}/libcamera-package.cmake")
 
 set(APP_DISPLAY_NAME "KeychainCamera" CACHE STRING "Name of the .deb file (no spaces)")
 set(APP_LAUNCHER_NAME "Keychain Camera" CACHE STRING "The name shown in the launcher")
@@ -93,7 +94,11 @@ set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "${APP_DEBIAN_ARCHITECTURE}")
 set(CPACK_DEBIAN_PACKAGE_MAINTAINER "${APP_MAINTAINER}")
 set(CPACK_DEBIAN_PACKAGE_SECTION "utils")
 set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
-set(APP_DEBIAN_DEPENDS "libc6, libstdc++6, libgcc-s1, libfreetype6, libpng16-16, libjpeg62-turbo, zlib1g, libcamera0.7, libcamera-ipa")
+set(APP_DEBIAN_DEPENDS "libc6, libstdc++6, libgcc-s1, libfreetype6, libpng16-16, libjpeg62-turbo, zlib1g")
+if(NOT USE_DESKTOP)
+    kcam_libcamera_package("${cm0_camera_LIBRARY}" APP_LIBCAMERA_PACKAGE)
+    string(APPEND APP_DEBIAN_DEPENDS ", ${APP_LIBCAMERA_PACKAGE}, libcamera-ipa")
+endif()
 if(FMT_INCLUDE_DIR AND FMT_LIBRARY)
     string(APPEND APP_DEBIAN_DEPENDS ", libfmt10")
 endif()

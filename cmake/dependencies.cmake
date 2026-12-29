@@ -64,8 +64,12 @@ else()
     cm0_library(cm0_png HEADER png.h HEADER_DIRS "${CM0_SYSROOT}/usr/include/libpng16" NAMES png16)
     cm0_library(cm0_jpeg HEADER jpeglib.h NAMES jpeg)
     cm0_library(cm0_freetype HEADER ft2build.h HEADER_DIRS "${CM0_SYSROOT}/usr/include/freetype2" NAMES freetype)
-    cm0_library(cm0_camera HEADER libcamera/camera.h NAMES camera)
-    cm0_library(cm0_camera_base HEADER libcamera/camera.h NAMES camera-base)
+    # The BSP has usr/include/libcamera/camera.h; Raspberry Pi's libcamera-dev puts the same
+    # file one folder deeper, in usr/include/libcamera/libcamera/.
+    cm0_library(cm0_camera HEADER libcamera/camera.h
+        HEADER_DIRS "${CM0_SYSROOT}/usr/include/libcamera" NAMES camera)
+    cm0_library(cm0_camera_base HEADER libcamera/camera.h
+        HEADER_DIRS "${CM0_SYSROOT}/usr/include/libcamera" NAMES camera-base)
     set_target_properties(cm0_png PROPERTIES INTERFACE_LINK_LIBRARIES cm0_zlib)
     set_target_properties(cm0_freetype PROPERTIES INTERFACE_LINK_LIBRARIES "cm0_png;cm0_zlib")
     add_library(kcam::jpeg ALIAS cm0_jpeg)
