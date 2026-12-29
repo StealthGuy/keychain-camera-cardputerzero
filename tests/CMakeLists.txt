@@ -81,6 +81,14 @@ else()
     # One CTest entry per doctest TEST_CASE, so failures are reported by name.
     doctest_discover_tests(kcam_tests)
 
+    add_test(NAME "the package depends on the libcamera it was linked with"
+        COMMAND "${CMAKE_COMMAND}"
+            -DWORK=${CMAKE_CURRENT_BINARY_DIR}/libcamera-package
+            -DCC=${CMAKE_C_COMPILER}
+            -DCMAKE_READELF=${CMAKE_READELF}
+            -DCMAKE_DIR=${PROJECT_SOURCE_DIR}/cmake
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/test_libcamera_package.cmake")
+
     # The whole app, end to end, in the desktop simulator without a window.
     add_test(NAME "the app starts, shows a photo full screen, takes a screenshot and exits"
         COMMAND "${CMAKE_COMMAND}"

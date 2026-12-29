@@ -25,6 +25,8 @@ First version.
 
 ### Fixed
 
+- The package installs again on a CardputerZero updated to libcamera 0.8. It depended on
+  `libcamera0.7`, which can no longer be installed there.
 - Holding ESC in the gallery now exits, as it does on the camera.
 - Pressing 8 while a photo is being taken no longer says "No looks".
 - "Saved" no longer stays on screen after you pick another look.
@@ -33,6 +35,7 @@ First version.
 
 ### Changed
 
+- The code is built as C++20, which the libcamera 0.8 headers need.
 - The code is organised in layers (looks and camera, photo and UI logic, view models, platform,
   view, app) with every key rule in one tested place; see `docs/architecture.md`.
 - The desktop simulator uses the PC keyboard: 4 to 8, Esc, F1 for help and F12 for a screenshot.

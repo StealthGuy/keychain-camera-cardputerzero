@@ -17,7 +17,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.1.0-F39237?style=flat-square" alt="Version 0.1.0">
   <img src="https://img.shields.io/badge/license-MIT-43A35B?style=flat-square" alt="License: MIT">
-  <img src="https://img.shields.io/badge/C%2B%2B-17-2C7FB8?style=flat-square" alt="C++17">
+  <img src="https://img.shields.io/badge/C%2B%2B-20-2C7FB8?style=flat-square" alt="C++20">
   <img src="https://img.shields.io/badge/tests-test--driven-E63B2E?style=flat-square" alt="Test-driven">
 </p>
 

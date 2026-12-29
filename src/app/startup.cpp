@@ -68,7 +68,7 @@ std::optional<bool> read_dark_mode(const std::filesystem::path& file) {
       section = text.substr(1, text.size() - 2);
       continue;
     }
-    if (section != "application" || text.rfind("dark_mode=", 0) != 0) {
+    if (section != "application" || !text.starts_with("dark_mode=")) {
       continue;
     }
     const std::string value = text.substr(std::string("dark_mode=").size());

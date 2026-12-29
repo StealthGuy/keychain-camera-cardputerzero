@@ -125,7 +125,7 @@ cmake --build --preset cp0-cross-rel
 
 Conventions:
 
-- C++17, names in `lower_case`, types in `CamelCase`, constants in `UPPER_CASE`.
+- C++20, names in `lower_case`, types in `CamelCase`, constants in `UPPER_CASE`.
 - Randomness is passed in as a generator, never created inside logic. Tests seed it with a
   constant so they are reproducible; `tests/.clang-tidy` allows exactly that, and nothing else.
 - Each folder of `src/` is one layer; a layer only uses the layers above it
